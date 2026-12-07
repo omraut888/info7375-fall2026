@@ -69,6 +69,56 @@ record contradicts the order.
 **What was changed in response** (each in FRICTIONAL.md entry 14, after this
 section was committed): see section 2b.
 
+## 2b. What was changed in response
+
+Details, and what was deliberately not fixed, in
+[FRICTIONAL.md entry 14](../FRICTIONAL.md "quote: ## 14. What the cold review changed (audit note section 2b)").
+
+| # | Change | Evidence |
+|---|---|---|
+| R1 | `execute` and live `approve` lose `--now`; an approval dated before its proposal is refused | tests failing first ([logs/14d](../logs/14d_review_fixes_failing.txt "quote: FAILED (failures=3)")); commit `3d571e7` |
+| R2 | the run report's `"constructed": true` is honoured even if the pointer omits it | same log and commit |
+| R3 | skip-all baseline recorded; C1 reworded | [logs/07b](../logs/07b_eval_run_with_baseline.txt "quote: BASELINE skip-everything (audit note R3): real 32/32 vs screen 30/32") |
+| R3, R4 | dated amendment, nothing above it edited | [APPROVAL.md 9a](../APPROVAL.md "quote: ### 9a. Amendment after the cold review") |
+| R5, R6 | README states pending logs and the commit span | [README.md](../README.md "quote: commit order shows staging order, not writing order") |
+| R7 | C3b and C8 say "rehearsal dry-run" | [CLAIMS.md](../CLAIMS.md "quote: a rehearsal dry-run of the gate") |
+| R8–R11 | REGISTER.md rows and owners section | [REGISTER.md](../REGISTER.md "quote: **four full, unredacted copies**") |
+| R12 | C11's absent-check spacing | [logs/14e](../logs/14e_claims_check_after_review.txt "quote: absent, as claimed") |
+| — | wrong-gate harness re-run on the fixed gate | [logs/05c](../logs/05c_gate_tests_vs_wrong_gates_after_review.txt "quote: js5.gate                               ran 33, failures  0, errors 0") |
+
 ## 3. Gap Account
 
-*(Appended after the review.)*
+*What neither my self-checks nor this reviewer could reach.* The reviewer
+was the same model family as the builder, reading the same files with the
+same tools. It found nine things I did not predict, which is the reason to
+have one; it cannot find what a file-reading Claude cannot see.
+
+1. **Om's intent and Om's approval.** Nothing in this repo has been
+   approved by Om. Whether he would approve a two-posting shortlist he
+   already rejected, or want the gate's thresholds (5, 72 h, 24 h, 48 h), is
+   a judgment only he can make. Every "the gate works" result is under a
+   rehearsal approval by the agent itself.
+2. **Today's boards.** No network call was made. Whether the two postings
+   are still open, changed, or were ever right for Priya is unknown; the
+   gate's DEFER says exactly that and no more. `tools/live_recheck.py` is
+   untested against real hosts.
+3. **Identity.** `--as om` is a string. Neither reviewer nor checker can
+   tell who typed it; the register states this, it does not solve it.
+4. **Shared blind spots.** Builder and reviewer share training, habits and
+   probably the same misreadings of a posting. The hard labels that are not
+   Om's are a Claude's (three of them mine). A disagreement between two
+   Claudes is informative; an agreement is weak.
+5. **Dates and order.** Git dates are set by the machine and can be
+   rewritten; commit order is staging order. "Written before" is supported
+   by order and content, not proven.
+6. **Whether the links say what the sentences around them say.** The link
+   checker proves the quoted text exists at the target; it cannot judge
+   whether my sentence represents that text fairly, and some quotes are my
+   own prose in another file of this repo.
+7. **Usefulness to a real job seeker.** The screen beats doing nothing only
+   on postings I wrote. On real data its value is not shown (APPROVAL.md
+   9a). A person searching for a job would need it to *find* something, and
+   no real posting tonight was worth finding.
+8. **Events outside the repo.** Anything that happened in the terminal and
+   was not logged (a command run and its output discarded) is invisible to
+   a reviewer reading files. The logs are what I chose to keep.

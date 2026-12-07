@@ -233,3 +233,67 @@ reverse it.
   requests and wrote only under a temp root; the sibling fingerprint was
   unchanged afterwards.
 - **Source:** Claude Code.
+
+## 14. What the cold review changed (audit note section 2b)
+
+- **Date:** 2026-12-07, after the audit note's part 2 (`54c19ac`) recorded
+  each finding and my judgment *before* any fix.
+- **R1 (high), fixed test-first** (`logs/14d_review_fixes_failing.txt`: 3
+  tests failing for the right reasons, then 97 OK). `execute` and
+  `approve --mode live` no longer accept `--now`; the gate's `not_expired`
+  check now refuses an approval dated before its proposal's `created_at`; a
+  `--now` without a timezone stops with a message instead of a TypeError.
+  **Not fixed, and why:** `js5.gate.decide/execute` still take `now` as a
+  parameter. The gate is a pure function (PLAN.md R3) and Python callers can
+  pass anything; the CLI is the supported way to act. `propose`, rehearsal
+  `approve`, `revoke`, `gate` (dry run) and `pause` keep `--now` for tests
+  and the pinned trigger. `tests/test_cli.py`'s end-to-end test now runs on
+  the real clock with a source stamped "now".
+- **R2 (high), fixed test-first.** `source.load` marks a `js2_run` source
+  CONSTRUCTED if *either* the pointer or the run report says so; neither can
+  un-say it. **Not fixed:** the trigger re-stamps copies of 7-day-old data
+  with the trigger time, so its EXECUTEs pass `fresh` on old content; that is
+  what makes P2–P6 possible at all, and the snapshots are labelled
+  CONSTRUCTED in both files. The README and packet now say so (R7 wording).
+- **R3 (high), not a code bug; the framing changed.** `tools/run_eval.py`
+  now records a skip-everything baseline (`logs/07b`): real 32/32 vs screen
+  30/32, hard 27/27 vs 25/27, CONSTRUCTED 6/10 vs 8/10. C1 and the README
+  say the skip rate is not evidence of judgment; APPROVAL.md gets a dated
+  section 9a; nothing above it was edited. Every other eval number is
+  byte-identical to before (checked by diffing `eval_result.json` minus the
+  new key).
+- **R4:** APPROVAL.md 9a. **R5:** README says `logs/16` is written at the
+  end; `SIGNOFF-DRAFT.md` is copied in before the final commit (untracked).
+  **R6:** README states the ~30-minute commit span and that commit order is
+  staging order. **R7:** C3b and C8 say "rehearsal dry-run"; the claim
+  checker re-verified both and the link checker caught the two packet quotes
+  that still used the old wording (fixed). **R8–R11:** REGISTER.md. **R12:**
+  C11's `absent` regex tolerates any JSON spacing (checked against a live
+  record in both spacings). The link-quote and import-scan limits are
+  stated in the Gap Account, not fixed.
+- **Wrong-gate harness re-run** because the gate changed (`logs/05c`): 33
+  tests, W1 7 / W2 6 / W3 5 failures, 0 errors, the real gate 0. C9 points
+  at 05c.
+- **Trigger reproducibility.** A fresh-clone re-run used to differ (the
+  committed wrong-gate deliveries made W1–W3 REFUSE "already delivered").
+  `tools/trigger.py` now clears `logs/trigger/wrong_gate_outbox/` first. A
+  fresh clone at `3d571e7`/`0e6111c` reproduced every exit of all 7
+  scenarios × 4 gates, with the R2 fix in place.
+- **Source:** the reviewer's findings; fixes and judgments Claude Code.
+
+## 15. Closing state
+
+- **Date:** 2026-12-07 (UTC, end of session).
+- Full suite 97 OK (`logs/15`); claims 11/11 SUPPORTED (`logs/14e`); links
+  all verified on this machine (sibling links need JS1–JS4 beside this
+  folder); sibling fingerprint at end identical to start (`logs/16` vs
+  `logs/00`, comment line excepted).
+- `SIGNOFF-DRAFT.md` is in the folder and **untracked**, as in JS1 and JS4:
+  the decision and sign-off are Om's. In a clone, the brief's link to it
+  fails until Om commits his version.
+- **Open, for Om:** every `[[ ]]` in SIGNOFF-DRAFT.md; whether to run
+  `tools/live_recheck.py` (the only network command; never run); whether
+  to approve or reject the real proposal live; FRICTIONAL.md entry 8
+  (ranking rewards keyword stuffing); the Gap Account's eight items.
+- Nothing pushed. No remote configured.
+- **Source:** Claude Code.

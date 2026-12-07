@@ -26,6 +26,9 @@ them; they were tightened
 | Wrong gates caught 7/6/5, 0 errors | [logs/05b](../logs/05b_gate_tests_vs_wrong_gates_rerun.txt "quote: js5.wrong_gate_w3_proposal_file        ran 32, failures  5, errors 0  -> CAUGHT by 5 of 32 tests") |
 | The edited posting refused by digest | [CLAIMS.md C5](../CLAIMS.md "quote: the real gate refused with a digest mismatch naming exactly that posting, and delivered nothing.") |
 | Authorization rule vs JS4's Claude labels 10/14 | [APPROVAL.md section 9](../APPROVAL.md "quote: 10 of 14 agree on category.") |
+| Wrong gates still caught on the fixed gate (33 tests) | [logs/05c](../logs/05c_gate_tests_vs_wrong_gates_after_review.txt "quote: js5.wrong_gate_w3_proposal_file        ran 33, failures  5, errors 0  -> CAUGHT by 5 of 33 tests") |
+| Full suite at the end: 97 tests OK | [logs/15](../logs/15_full_suite_final.txt "quote: Ran 97 tests") |
+| Siblings JS1–JS4 unchanged: end lines identical to `logs/00`'s start lines (each sibling's git HEAD, file count and content hash) | [logs/16](../logs/16_sibling_fingerprint_end.txt "quote: js4-plan-evidence-memory c603950e96d0fa79bfc7db3171aae1f1a89c0fa7 278 c8fffbabcd894376dd02547ce2870d8326327de9c02e2437e80a180a21b8600e") |
 
 ## What the evidence does not show
 
