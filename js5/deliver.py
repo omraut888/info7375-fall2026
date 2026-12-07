@@ -20,7 +20,9 @@ def write(proposal, result, mode, outbox):
     lines += [f"# Shortlist for Priya Nair ({policy.ACTION})", "",
               f"- approved digest: `{result['approved_digest']}`",
               f"- approval: `{result['approval_id']}` ({mode}); proposal `{proposal['proposal_id']}`",
-              f"- source: `{proposal['scope']['source_run']}`, fetched {proposal['scope']['as_of']}",
+              f"- proposal built from: `{proposal['scope']['source_run']}`, fetched {proposal['scope']['as_of']}",
+              f"- re-verified against: `{(result.get('source') or {}).get('label')}`, fetched {(result.get('source') or {}).get('fetched_at')}"
+              + (" (CONSTRUCTED source)" if (result.get('source') or {}).get('constructed') else ""),
               f"- gate decided at {result['now']}: {result['exit']}", ""]
     decisions = result.get("decisions") or {}
     chosen = list(proposal["items"]) + [nd for nd in proposal.get("needs_decision") or []

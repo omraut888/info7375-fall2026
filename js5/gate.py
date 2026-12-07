@@ -130,6 +130,7 @@ def decide(proposal, records, source, now, mode, register, paused=False, binding
                      f"current source {source['label']} fetched {age.total_seconds() / 3600:.1f} h ago"
                      + ("" if fresh else f" (> {policy.FRESHNESS_HOURS} h): stop and ask a person to authorize a live re-check")))
     r = _result(checks, approved, recomputed, changed, a, mode, now)
+    r["source"] = {"label": source["label"], "fetched_at": source["fetched_at"], "constructed": bool(source.get("constructed"))}
     r["verified_proposal"] = rebuilt   # what execute() delivers: re-read from the source, digest-checked
     return r
 
