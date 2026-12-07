@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+state/.*.lock
+# The constructed mutated snapshot is regenerated deterministically by the trigger
+# (its sha256 is recorded in logs); see PREDICTION.md.
+evidence/
