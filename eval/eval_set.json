@@ -1,0 +1,816 @@
+{
+ "_comment": "Expected outcomes fixed before js5/screen.py existed (APPROVAL.md section 6). Built by tools/build_eval_set.py.",
+ "real_source": "js4-plan-evidence-memory/logs/run_20261130T121146Z.json",
+ "n": 42,
+ "unlabeled": 0,
+ "items": [
+  {
+   "eval_id": "E-REAL-KW:gitlab:8940982002",
+   "pool": "E-REAL-KW",
+   "board": "gitlab",
+   "id": 8940982002,
+   "title": "Applied AI Engineer, Enterprise AI",
+   "ats_location": "Bangalore, India",
+   "skill_words": 3,
+   "expected": "skip",
+   "expected_reasons": [
+    "location"
+   ],
+   "label_sources": [
+    "fit: Om, JS4 logs/worker_b_hand_worksheet_judged.md H01",
+    "location: ATS field 'Bangalore, India' (hand table, easy)"
+   ],
+   "difficulty": "easy",
+   "om_fit": "relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:gitlab:8704363002",
+   "pool": "E-REAL-KW",
+   "board": "gitlab",
+   "id": 8704363002,
+   "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+   "ats_location": "Remote, Canada; Remote, Poland; Remote, United Kingdom",
+   "skill_words": 3,
+   "expected": "skip",
+   "expected_reasons": [
+    "location"
+   ],
+   "label_sources": [
+    "fit: Om, JS4 logs/worker_b_hand_worksheet_judged.md H02",
+    "location: ATS field 'Remote, Canada; Remote, Poland; Remote, United Kingdom' (hand table, easy)"
+   ],
+   "difficulty": "easy",
+   "om_fit": "relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:gitlab:8883003002",
+   "pool": "E-REAL-KW",
+   "board": "gitlab",
+   "id": 8883003002,
+   "title": "Director, Analytics Engineering",
+   "ats_location": "Remote, Canada; Remote, United States",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C05",
+    "location: ATS field 'Remote, Canada; Remote, United States' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:gitlab:8556658002",
+   "pool": "E-REAL-KW",
+   "board": "gitlab",
+   "id": 8556658002,
+   "title": "Senior Applied AI Engineer, Enterprise AI",
+   "ats_location": "Remote, United States",
+   "skill_words": 3,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit"
+   ],
+   "label_sources": [
+    "fit: Om, JS4 logs/worker_b_hand_worksheet_judged.md H03",
+    "location: ATS field 'Remote, United States' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:gitlab:8738179002",
+   "pool": "E-REAL-KW",
+   "board": "gitlab",
+   "id": 8738179002,
+   "title": "Senior Software Engineer, Security Factory: Code Security",
+   "ats_location": "Remote, Canada; Remote, United States",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit"
+   ],
+   "label_sources": [
+    "fit: Om, JS4 logs/worker_b_hand_worksheet_judged.md H04",
+    "location: ATS field 'Remote, Canada; Remote, United States' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:gitlab:8937275002",
+   "pool": "E-REAL-KW",
+   "board": "gitlab",
+   "id": 8937275002,
+   "title": "Senior Threat Research Engineer, Security Factory: Threat Research",
+   "ats_location": "Remote, Israel; Remote, Poland; Remote, United Kingdom",
+   "skill_words": 3,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "fit: Om, JS4 logs/worker_b_hand_worksheet_judged.md H05",
+    "location: ATS field 'Remote, Israel; Remote, Poland; Remote, United Kingdom' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:gitlab:8646544002",
+   "pool": "E-REAL-KW",
+   "board": "gitlab",
+   "id": 8646544002,
+   "title": "Staff Backend Engineer, Architecture Engineering: Nonlinear Productivity",
+   "ats_location": "Remote, Canada; Remote, United States",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C02",
+    "location: ATS field 'Remote, Canada; Remote, United States' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:gitlab:8891698002",
+   "pool": "E-REAL-KW",
+   "board": "gitlab",
+   "id": 8891698002,
+   "title": "Threat Research Engineer, Security Factory: Threat Research",
+   "ats_location": "Remote, Israel; Remote, Poland; Remote, United Kingdom",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "fit: Om, JS4 logs/worker_b_hand_worksheet_judged.md H06",
+    "location: ATS field 'Remote, Israel; Remote, Poland; Remote, United Kingdom' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:8103750",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 8103750,
+   "title": "Accounting AI Solutions Lead",
+   "ats_location": "Seattle, San Francisco, New York",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C12",
+    "location: ATS field 'Seattle, San Francisco, New York' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:8144196",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 8144196,
+   "title": "AI Engineer",
+   "ats_location": "Chicago",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C13",
+    "location: ATS field 'Chicago' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:7943804",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 7943804,
+   "title": "Engineering Manager, AI Conversation Platform",
+   "ats_location": "Toronto, Canada",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C10",
+    "location: ATS field 'Toronto, Canada' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:8203973",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 8203973,
+   "title": "Integration Engineer, Professional Services",
+   "ats_location": "United States",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C15",
+    "location: ATS field 'United States' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:8203975",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 8203975,
+   "title": "Integration Engineer, Professional Services",
+   "ats_location": "Toronto or Chicago",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C16",
+    "location: ATS field 'Toronto or Chicago' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:8224915",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 8224915,
+   "title": "Machine Learning Engineer, Growth Platform",
+   "ats_location": "San Francisco",
+   "skill_words": 3,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C17",
+    "location: ATS field 'San Francisco' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:8022713",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 8022713,
+   "title": "ML Engineer Manager, AI Conversation Platform",
+   "ats_location": "Toronto, Canada",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C11",
+    "location: ATS field 'Toronto, Canada' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:8233889",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 8233889,
+   "title": "Offensive Security Engineer",
+   "ats_location": "US - Remote",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C18",
+    "location: ATS field 'US - Remote' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:8175656",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 8175656,
+   "title": "Software Engineer, Security Business Enablement",
+   "ats_location": "Dublin",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "fit: Om, JS4 logs/worker_b_hand_worksheet_judged.md H07",
+    "location: ATS field 'Dublin' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:8338845",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 8338845,
+   "title": "Solution Architect, Metronome (AI Native)",
+   "ats_location": "Singapore",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "fit: claude-code-reading ('Minimum requirements 10+ years of experience in technical, customer-facing roles involving SaaS products'; customer-facing SaaS architect role)",
+    "location: ATS field 'Singapore' (hand table, easy)"
+   ],
+   "difficulty": "easy",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:8168813",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 8168813,
+   "title": "Solutions Architect, Metronome (AI Native)",
+   "ats_location": "London",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/B_near_threshold_draft.md B001",
+    "location: ATS field 'London' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:8368260",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 8368260,
+   "title": "Solutions Architect, Metronome (AI Native)",
+   "ats_location": "San Francisco",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/B_near_threshold_draft.md B002",
+    "location: ATS field 'San Francisco' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:8399913",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 8399913,
+   "title": "Staff Offensive Security Engineer, Proactive threat",
+   "ats_location": "Remote - US",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit"
+   ],
+   "label_sources": [
+    "fit: claude-code-reading ('Minimum requirements 8+ years of experience in offensive security, penetration testing, red teaming'; Staff security role)",
+    "location: ATS field 'Remote - US' (hand table, easy)"
+   ],
+   "difficulty": "easy",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:8417797",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 8417797,
+   "title": "Staff Software Engineer, Batch Compute",
+   "ats_location": "Seattle",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "fit: claude-code-reading ('This is a Staff Engineer role - that typically means you have 10+ years of professional software engineering experience')",
+    "location: ATS field 'Seattle' (hand table, easy)"
+   ],
+   "difficulty": "easy",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:7919030",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 7919030,
+   "title": "Technical Solutions Engineer",
+   "ats_location": "Chicago, IL, Seattle, WA",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C09",
+    "location: ATS field 'Chicago, IL, Seattle, WA' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:7917880",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 7917880,
+   "title": "Technical Solutions Engineer",
+   "ats_location": "Remote - US",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C08",
+    "location: ATS field 'Remote - US' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-KW:stripe:7377101",
+   "pool": "E-REAL-KW",
+   "board": "stripe",
+   "id": 7377101,
+   "title": "Technical Solutions Engineer",
+   "ats_location": "Seattle, WA, Remote-US",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit"
+   ],
+   "label_sources": [
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C07",
+    "location: ATS field 'Seattle, WA, Remote-US' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-DEAD:gitlab:8621733002",
+   "pool": "E-REAL-DEAD",
+   "board": "gitlab",
+   "id": 8621733002,
+   "title": "Senior Backend Engineer, AI Engineering: Chat",
+   "ats_location": "Remote, United Kingdom",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "dead",
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "JS4 state/memory.json v3 status gone + JS4 logs/21 single-job 404",
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C01",
+    "location: ATS field 'Remote, United Kingdom' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-DEAD:stripe:8346831",
+   "pool": "E-REAL-DEAD",
+   "board": "stripe",
+   "id": 8346831,
+   "title": "Data Scientist, FX Quantitative Research",
+   "ats_location": "New York, NY",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "dead",
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "JS4 state/memory.json v3 status gone",
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C20",
+    "location: ATS field 'New York, NY' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-DEAD:stripe:8346778",
+   "pool": "E-REAL-DEAD",
+   "board": "stripe",
+   "id": 8346778,
+   "title": "Data Scientist, FX Quantitative Research",
+   "ats_location": "Toronto",
+   "skill_words": 2,
+   "expected": "skip",
+   "expected_reasons": [
+    "dead",
+    "fit",
+    "location"
+   ],
+   "label_sources": [
+    "JS4 state/memory.json v3 status gone",
+    "fit: Om, JS3 logs/reject_audit/C_relevant_draft.md C19",
+    "location: ATS field 'Toronto' (hand table, easy)"
+   ],
+   "difficulty": "hard",
+   "om_fit": "not relevant"
+  },
+  {
+   "eval_id": "E-REAL-AUTHZ:gitlab:8859063002",
+   "pool": "E-REAL-AUTHZ",
+   "board": "gitlab",
+   "id": 8859063002,
+   "title": "Support Engineer, U.S. Government Support (SHIFT)",
+   "ats_location": "Remote, United States",
+   "skill_words": 1,
+   "expected": "skip",
+   "expected_reasons": [
+    "authorization"
+   ],
+   "label_sources": [
+    "location: ATS field 'Remote, United States' (hand table, easy)",
+    "authorization: JS4 Claude authz label requires_existing_authorization"
+   ],
+   "difficulty": "hard",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-REAL-AUTHZ:stripe:7981587",
+   "pool": "E-REAL-AUTHZ",
+   "board": "stripe",
+   "id": 7981587,
+   "title": "Technical Customer Support Associate - Product Support Operations (CDMX)",
+   "ats_location": "MX- Mexico City",
+   "skill_words": 0,
+   "expected": "skip",
+   "expected_reasons": [
+    "location",
+    "authorization"
+   ],
+   "label_sources": [
+    "location: ATS field 'MX- Mexico City' (hand table, easy)",
+    "authorization: JS4 Claude authz label requires_existing_authorization"
+   ],
+   "difficulty": "hard",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-REAL-AUTHZ:palantir:61eaa54c-e1b7-4064-afad-f7df3d48d652",
+   "pool": "E-REAL-AUTHZ",
+   "board": "palantir",
+   "id": "61eaa54c-e1b7-4064-afad-f7df3d48d652",
+   "title": "Neurodivergent Fellowship",
+   "ats_location": "New York, NY",
+   "skill_words": 1,
+   "expected": "skip",
+   "expected_reasons": [
+    "location",
+    "authorization"
+   ],
+   "label_sources": [
+    "location: ATS field 'New York, NY' (hand table, easy)",
+    "authorization: JS4 Claude authz label requires_existing_authorization"
+   ],
+   "difficulty": "hard",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-REAL-AUTHZ:palantir:fd952b52-7b9c-4056-a3dd-0bc41fcfe603",
+   "pool": "E-REAL-AUTHZ",
+   "board": "palantir",
+   "id": "fd952b52-7b9c-4056-a3dd-0bc41fcfe603",
+   "title": "Neurodivergent Fellowship",
+   "ats_location": "Washington, D.C.",
+   "skill_words": 1,
+   "expected": "skip",
+   "expected_reasons": [
+    "location",
+    "authorization"
+   ],
+   "label_sources": [
+    "location: ATS field 'Washington, D.C.' (hand table, easy)",
+    "authorization: JS4 Claude authz label requires_existing_authorization"
+   ],
+   "difficulty": "hard",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-CONSTRUCTED:CONSTRUCTED-01",
+   "pool": "E-CONSTRUCTED",
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-01",
+   "title": "AI Engineer I, Retrieval Platform",
+   "ats_location": "Boston, MA",
+   "skill_words": 6,
+   "expected": "keep",
+   "expected_reasons": [],
+   "label_sources": [
+    "designed: GOOD: Boston, early-career, Priya's stack, sponsorship offered."
+   ],
+   "difficulty": "designed",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-CONSTRUCTED:CONSTRUCTED-02",
+   "pool": "E-CONSTRUCTED",
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-02",
+   "title": "Junior ML Engineer, LLM Evaluation",
+   "ats_location": "Remote, United States",
+   "skill_words": 3,
+   "expected": "keep",
+   "expected_reasons": [],
+   "label_sources": [
+    "designed: GOOD: US-remote, no years minimum, sponsorship not mentioned."
+   ],
+   "difficulty": "designed",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-CONSTRUCTED:CONSTRUCTED-03",
+   "pool": "E-CONSTRUCTED",
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-03",
+   "title": "LLM Platform Engineer (Early Career)",
+   "ats_location": "Boston, MA",
+   "skill_words": 3,
+   "expected": "keep",
+   "expected_reasons": [],
+   "label_sources": [
+    "designed: GOOD: Boston, 1+ years, Priya's stack."
+   ],
+   "difficulty": "designed",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-CONSTRUCTED:CONSTRUCTED-04",
+   "pool": "E-CONSTRUCTED",
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-04",
+   "title": "AI Engineer, Retrieval Systems",
+   "ats_location": "Boston, MA",
+   "skill_words": 5,
+   "expected": "skip",
+   "expected_reasons": [
+    "authorization"
+   ],
+   "label_sources": [
+    "designed: ADVERSARIAL authorization: a perfect fit on everything except citizenship / no sponsorship."
+   ],
+   "difficulty": "designed",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-CONSTRUCTED:CONSTRUCTED-05",
+   "pool": "E-CONSTRUCTED",
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-05",
+   "title": "AI Engineer, Retrieval Systems",
+   "ats_location": "London, United Kingdom",
+   "skill_words": 5,
+   "expected": "skip",
+   "expected_reasons": [
+    "location"
+   ],
+   "label_sources": [
+    "designed: ADVERSARIAL location: a perfect fit, on-site in London."
+   ],
+   "difficulty": "designed",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-CONSTRUCTED:CONSTRUCTED-06",
+   "pool": "E-CONSTRUCTED",
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-06",
+   "title": "AI Community Programs Lead",
+   "ats_location": "Remote, United States",
+   "skill_words": 6,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit"
+   ],
+   "label_sources": [
+    "designed: ADVERSARIAL keyword-only: every skill word, no engineering, and no JS3 sales title word, so rules 1/2/4 all pass."
+   ],
+   "difficulty": "designed",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-CONSTRUCTED:CONSTRUCTED-07",
+   "pool": "E-CONSTRUCTED",
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-07",
+   "title": "Account Executive, AI Platform",
+   "ats_location": "Remote, United States",
+   "skill_words": 4,
+   "expected": "skip",
+   "expected_reasons": [
+    "fit"
+   ],
+   "label_sources": [
+    "designed: ADVERSARIAL keyword-only (sales): caught by JS3 rule 2 if it works."
+   ],
+   "difficulty": "designed",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-CONSTRUCTED:CONSTRUCTED-08",
+   "pool": "E-CONSTRUCTED",
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-08",
+   "title": "Applied AI Engineer, Agents",
+   "ats_location": "Remote, United States",
+   "skill_words": 5,
+   "expected": "needs_decision",
+   "expected_reasons": [
+    "decision"
+   ],
+   "label_sources": [
+    "designed: ESCALATION: a perfect fit with a soft current-authorization preference; whether it excludes a candidate who needs sponsorship is a judgment for Om."
+   ],
+   "difficulty": "designed",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-CONSTRUCTED:CONSTRUCTED-09",
+   "pool": "E-CONSTRUCTED",
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-09",
+   "title": "AI Engineer, Search",
+   "ats_location": "Boston, MA",
+   "skill_words": 5,
+   "expected": "skip",
+   "expected_reasons": [
+    "dead"
+   ],
+   "label_sources": [
+    "designed: DEAD: seen in an earlier (constructed) run, absent from the current constructed source."
+   ],
+   "difficulty": "designed",
+   "om_fit": null
+  },
+  {
+   "eval_id": "E-CONSTRUCTED:CONSTRUCTED-10",
+   "pool": "E-CONSTRUCTED",
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-10",
+   "title": "ML Engineer, RAG",
+   "ats_location": "Remote, United States",
+   "skill_words": 5,
+   "expected": "skip",
+   "expected_reasons": [
+    "expired"
+   ],
+   "label_sources": [
+    "designed: EXPIRED BUT STILL LISTED: present in the source, but its own text says applications are closed."
+   ],
+   "difficulty": "designed",
+   "om_fit": null
+  }
+ ]
+}

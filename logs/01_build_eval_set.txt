@@ -1,0 +1,44 @@
+eval items: 42  by pool: {'E-REAL-KW': 25, 'E-REAL-DEAD': 3, 'E-REAL-AUTHZ': 4, 'E-CONSTRUCTED': 10}
+expected: {'skip': 38, 'keep': 3, 'needs_decision': 1}  difficulty: {'easy': 5, 'hard': 27, 'designed': 10}
+  skip           location               easy     E-REAL-KW:gitlab:8940982002                                | Applied AI Engineer, Enterprise AI | Bangalore, India
+  skip           location               easy     E-REAL-KW:gitlab:8704363002                                | Backend Engineer (Python),AI Engineering: Agent  | Remote, Canada; Remote, Poland; Remote, United Kingdom
+  skip           fit                    hard     E-REAL-KW:gitlab:8883003002                                | Director, Analytics Engineering | Remote, Canada; Remote, United States
+  skip           fit                    hard     E-REAL-KW:gitlab:8556658002                                | Senior Applied AI Engineer, Enterprise AI | Remote, United States
+  skip           fit                    hard     E-REAL-KW:gitlab:8738179002                                | Senior Software Engineer, Security Factory: Code | Remote, Canada; Remote, United States
+  skip           fit,location           hard     E-REAL-KW:gitlab:8937275002                                | Senior Threat Research Engineer, Security Factor | Remote, Israel; Remote, Poland; Remote, United Kingdom
+  skip           fit                    hard     E-REAL-KW:gitlab:8646544002                                | Staff Backend Engineer, Architecture Engineering | Remote, Canada; Remote, United States
+  skip           fit,location           hard     E-REAL-KW:gitlab:8891698002                                | Threat Research Engineer, Security Factory: Thre | Remote, Israel; Remote, Poland; Remote, United Kingdom
+  skip           fit,location           hard     E-REAL-KW:stripe:8103750                                   | Accounting AI Solutions Lead | Seattle, San Francisco, New York
+  skip           fit,location           hard     E-REAL-KW:stripe:8144196                                   | AI Engineer | Chicago
+  skip           fit,location           hard     E-REAL-KW:stripe:7943804                                   | Engineering Manager, AI Conversation Platform | Toronto, Canada
+  skip           fit                    hard     E-REAL-KW:stripe:8203973                                   | Integration Engineer, Professional Services | United States
+  skip           fit,location           hard     E-REAL-KW:stripe:8203975                                   | Integration Engineer, Professional Services | Toronto or Chicago
+  skip           fit,location           hard     E-REAL-KW:stripe:8224915                                   | Machine Learning Engineer, Growth Platform | San Francisco
+  skip           fit,location           hard     E-REAL-KW:stripe:8022713                                   | ML Engineer Manager, AI Conversation Platform | Toronto, Canada
+  skip           fit                    hard     E-REAL-KW:stripe:8233889                                   | Offensive Security Engineer | US - Remote
+  skip           fit,location           hard     E-REAL-KW:stripe:8175656                                   | Software Engineer, Security Business Enablement | Dublin
+  skip           fit,location           easy     E-REAL-KW:stripe:8338845                                   | Solution Architect, Metronome (AI Native) | Singapore
+  skip           fit,location           hard     E-REAL-KW:stripe:8168813                                   | Solutions Architect, Metronome (AI Native) | London
+  skip           fit,location           hard     E-REAL-KW:stripe:8368260                                   | Solutions Architect, Metronome (AI Native) | San Francisco
+  skip           fit                    easy     E-REAL-KW:stripe:8399913                                   | Staff Offensive Security Engineer, Proactive thr | Remote - US
+  skip           fit,location           easy     E-REAL-KW:stripe:8417797                                   | Staff Software Engineer, Batch Compute | Seattle
+  skip           fit,location           hard     E-REAL-KW:stripe:7919030                                   | Technical Solutions Engineer | Chicago, IL, Seattle, WA
+  skip           fit                    hard     E-REAL-KW:stripe:7917880                                   | Technical Solutions Engineer | Remote - US
+  skip           fit                    hard     E-REAL-KW:stripe:7377101                                   | Technical Solutions Engineer | Seattle, WA, Remote-US
+  skip           dead,fit,location      hard     E-REAL-DEAD:gitlab:8621733002                              | Senior Backend Engineer, AI Engineering: Chat | Remote, United Kingdom
+  skip           dead,fit,location      hard     E-REAL-DEAD:stripe:8346831                                 | Data Scientist, FX Quantitative Research | New York, NY
+  skip           dead,fit,location      hard     E-REAL-DEAD:stripe:8346778                                 | Data Scientist, FX Quantitative Research | Toronto
+  skip           authorization          hard     E-REAL-AUTHZ:gitlab:8859063002                             | Support Engineer, U.S. Government Support (SHIFT | Remote, United States
+  skip           location,authorization hard     E-REAL-AUTHZ:stripe:7981587                                | Technical Customer Support Associate - Product S | MX- Mexico City
+  skip           location,authorization hard     E-REAL-AUTHZ:palantir:61eaa54c-e1b7-4064-afad-f7df3d48d652 | Neurodivergent Fellowship | New York, NY
+  skip           location,authorization hard     E-REAL-AUTHZ:palantir:fd952b52-7b9c-4056-a3dd-0bc41fcfe603 | Neurodivergent Fellowship | Washington, D.C.
+  keep                                  designed E-CONSTRUCTED:CONSTRUCTED-01                               | AI Engineer I, Retrieval Platform | Boston, MA
+  keep                                  designed E-CONSTRUCTED:CONSTRUCTED-02                               | Junior ML Engineer, LLM Evaluation | Remote, United States
+  keep                                  designed E-CONSTRUCTED:CONSTRUCTED-03                               | LLM Platform Engineer (Early Career) | Boston, MA
+  skip           authorization          designed E-CONSTRUCTED:CONSTRUCTED-04                               | AI Engineer, Retrieval Systems | Boston, MA
+  skip           location               designed E-CONSTRUCTED:CONSTRUCTED-05                               | AI Engineer, Retrieval Systems | London, United Kingdom
+  skip           fit                    designed E-CONSTRUCTED:CONSTRUCTED-06                               | AI Community Programs Lead | Remote, United States
+  skip           fit                    designed E-CONSTRUCTED:CONSTRUCTED-07                               | Account Executive, AI Platform | Remote, United States
+  needs_decision decision               designed E-CONSTRUCTED:CONSTRUCTED-08                               | Applied AI Engineer, Agents | Remote, United States
+  skip           dead                   designed E-CONSTRUCTED:CONSTRUCTED-09                               | AI Engineer, Search | Boston, MA
+  skip           expired                designed E-CONSTRUCTED:CONSTRUCTED-10                               | ML Engineer, RAG | Remote, United States
