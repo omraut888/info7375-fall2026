@@ -62,3 +62,41 @@ reverse it.
   execution (PLAN.md R6, tested).
 - **To reverse:** delete the `rehearsal` row from `register.json` and
   REGISTER.md; the gate then refuses every rehearsal approval.
+
+## 5. The real gate passed an edited proposal file (caught by my own test, before any commit of the gate)
+
+- **Date:** 2026-12-07
+- **What happened:** First full run after implementation (`logs/03`):
+  `test_proposal_file_edited_after_approval` failed. The gate recomputed the
+  digest only from the current source (PLAN.md R1's fix). A proposal file
+  whose item text was edited after approval ("1+ years" → "5+ years") has an
+  unchanged source, so the recomputed digest equalled the approved one and
+  the gate returned EXECUTE; `deliver` would then have written the **edited**
+  text. R1's fix had over-corrected into the mirror image of wrong gate W3
+  (which checks the file but not the source).
+  `test_proposal_file_edited_and_stored_digest_updated` failed for a related
+  reason: an injected posting absent from the source was silently dropped
+  by the rebuild, so the digest check passed and only `items_present`
+  refused.
+- **What was changed:** the `digest` check now requires
+  approved == recomputed-from-source == digest of the proposal as presented,
+  and prints all three. `execute()` delivers the source-verified rebuild,
+  not the file it was handed. Both tests pass (`logs/04`).
+- **Source of fix:** Claude Code.
+- **Lesson carried into Step 3:** the binding has two sides (the file Om
+  read, and the world it describes). The prediction should name both.
+
+## 6. My stale-source test could never have passed (test bug, not gate bug)
+
+- **Date:** 2026-12-07
+- **What happened:** `test_stale_source_defers_and_digest_still_checked`
+  moved the clock 72 h past a fresh source. The approval (24 h) had expired
+  by then, so the gate correctly REFUSED. A 24 h approval of a fresh source
+  can never reach the DEFER-for-staleness state; only a source that was
+  already old at approval time can, which is exactly tonight's real case.
+- **What was changed:** the test now builds the proposal from a source
+  already 80 h old. The gate code was not changed for this.
+- **Source of fix:** Claude Code.
+- **Consequence worth stating:** the freshness DEFER only ever fires on
+  proposals built from stale evidence, so in practice it is the "the
+  evidence was already old when you approved it" warning.

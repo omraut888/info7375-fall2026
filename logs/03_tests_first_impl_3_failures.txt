@@ -1,0 +1,6 @@
+# 2026-12-07T23:29:56Z  first run of the full suite after implementation (before fixes; see FRICTIONAL.md entries 5-6)
+FAIL: test_proposal_file_edited_after_approval (tests.test_gate.ContentBinding.test_proposal_file_edited_after_approval)
+FAIL: test_proposal_file_edited_and_stored_digest_updated (tests.test_gate.ContentBinding.test_proposal_file_edited_and_stored_digest_updated)
+FAIL: test_stale_source_defers_and_digest_still_checked (tests.test_gate.ExitStates.test_stale_source_defers_and_digest_still_checked)
+Ran 73 tests in 0.056s
+FAILED (failures=3)

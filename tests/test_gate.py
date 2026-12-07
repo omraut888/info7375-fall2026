@@ -199,8 +199,14 @@ class ExitStates(Base):
         self.assertExit(self.decide(paused=True), "DEFER", "not_paused")
 
     def test_stale_source_defers_and_digest_still_checked(self):
+        # The source was already old when the proposal was built and approved
+        # (tonight's real case). A 24 h approval always expires before a source
+        # that was fresh at approval time can pass 72 h (FRICTIONAL.md entry 6).
+        old = T0 - timedelta(hours=policy.FRESHNESS_HOURS + 8)
+        self.src = source(self.ps, fetched_at=old)
+        self.p = proposal.build(self.ps, self.src, now=T0)
         self.approve()
-        r = self.decide(now=T0 + timedelta(hours=policy.FRESHNESS_HOURS, minutes=1))
+        r = self.decide()
         self.assertExit(r, "DEFER", "fresh")
         self.assertTrue([c for c in r["checks"] if c["name"] == "digest"][0]["ok"])
 
