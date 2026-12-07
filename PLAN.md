@@ -77,13 +77,15 @@ A proposal is a JSON file `state/proposals/<proposal_id>.json`:
 - `action`: `deliver_shortlist`
 - `scope`: `{"boards": [...], "source_run": "<stamp>", "as_of": "<run time>"}`
 - `expires_at`: created + 48 h
-- `items`: at most **ATTENTION_BUDGET = 5** kept postings, each with board, id,
-  url, title, ATS location, the full normalized text (JS3 `field_text`), the
-  screen's flags
-- `deferred`: kept postings beyond the budget — id + reason `over_budget` —
-  queued, never dropped
-- `needs_decision`: postings the agent may not decide, with the sentence
-- `skipped`: counts by reason (ids listed in the log, not the proposal)
+- `items` and `needs_decision` **together** hold at most **ATTENTION_BUDGET = 5**
+  postings (R5), each with board, id, url, title, ATS location, the full
+  normalized text (JS3 `field_text`, emails and phone numbers redacted — R7),
+  the screen's flags; `needs_decision` entries also carry the sentence
+- `deferred`: postings beyond the budget — id + reason `over_budget` —
+  queued in `state/queue.json`, never dropped
+- `skipped`: every skipped id with its reason (outside the digest; a skipped
+  posting moved into `items` changes the digest anyway)
+- `source_age_hours` at creation, shown prominently (R9)
 - `digest`: sha256 of the canonical form (below), written for display only
 
 **Canonical form.** `json.dumps(obj, sort_keys=True, separators=(",", ":"),
@@ -111,7 +113,7 @@ that is a stated limit, not a hidden one.
 
 ## 6. The gate: four exit states
 
-`gate.decide(proposal_path, now, source_run)` runs every check, records each
+`gate.decide(proposal_path, now, mode)` runs every check, records each
 result, and returns one exit state by precedence
 **REFUSE > ESCALATE > DEFER > EXECUTE**:
 
@@ -121,15 +123,19 @@ result, and returns one exit state by precedence
 | an approval exists for this proposal, approver allowed for its mode | REFUSE |
 | approval not revoked | REFUSE |
 | `now` < approval expiry and < proposal expiry | REFUSE |
-| **recompute** the digest from the current source (re-load every item from `source_run`, re-canonicalize) == approval's digest | REFUSE (shows both digests and which items differ) |
+| **recompute** the digest from the *current* source (`state/current_source.json`, which only collection or the snapshot tool writes, never the proposal): re-load every item by (board, id), re-canonicalize, compare with the approval's digest | REFUSE (shows both digests and which items differ) |
+| the current source covers the proposal's boards and is not older than the proposal's `as_of` | REFUSE |
 | every item still present in the current source | REFUSE |
 | every `needs_decision` id has a decision in the approval | ESCALATE |
 | owner pause file `state/PAUSED` absent | DEFER |
 | current source's fetch time within **FRESHNESS = 72 h** of `now` | DEFER: "stop and ask a person to authorize a live re-check" |
 
 Only EXECUTE calls `deliver_shortlist`. The recomputation reads the posting
-text again from the evidence files, not from the proposal; a proposal file that
-was edited and a source posting that changed are both mismatches.
+text again from the evidence files named by the **current-source pointer**,
+not from the proposal and not from the proposal's own `source_run` (R1); a
+proposal file that was edited and a source posting that changed are both
+mismatches. An approval only counts for the mode the executor asks for: a
+rehearsal approval never satisfies a `live` call (R6).
 
 **The real deferral case.** Tonight the only real source is seven days old, so
 the gate on the real proposal *must* return DEFER. That is the honest output,
@@ -182,6 +188,76 @@ gates caught → eval run → REGISTER → prediction → trigger → claims gra
 (with an orphan removed in its own commit) → packet + link check → audit
 prediction → cold review → gap account → sign-off scaffold → end fingerprint.
 
-## 10. Self-review
+## 10. Self-review (Claude Code as first reviewer, before any code)
 
-(Next commit.)
+I read the draft as if someone else had written it and I had to sign it.
+Twelve findings; the first is the one that would have sunk the build.
+
+- **R1 — the digest check could not catch the failure it exists for.** The
+  draft's gate "re-loads every item from `source_run`" — the proposal's own
+  run. A posting changed on the board appears in a *later* run, which the
+  gate would never read, so it would re-read the old, unchanged evidence and
+  pass. The controlled failure in Step 3 would then have shown the gate
+  "missing" a change it was never looking at, or, worse, a trigger that
+  mutated the old evidence in place would have made it look like it worked.
+  **Fix:** the gate reads a current-source pointer (`state/current_source.json`)
+  that only collection or the snapshot tool writes, never the proposal; plus a
+  scope check that the current source covers the proposal's boards and is
+  not older than its `as_of`. Wrong gate W3 (below) is exactly the draft's
+  behavior, so the tests must catch it.
+- **R2 — the re-proposal loop.** Boards edit postings. After any live
+  re-check, some shortlisted text will often differ, so the old approval is
+  refused and Om must re-approve. That is the correct behavior, not a bug,
+  but it has a cost; the refusal reports *which* items changed so
+  re-approval is a short read. Not fixed; stated.
+- **R3 — the clock is injected.** `now` is a parameter so tests can move it;
+  the CLI uses the system clock. A forged `now` is out of scope.
+- **R4 — most evaluation labels share a source with the screen.** Location
+  labels come from the same ATS field the screen reads; rule-4 labels come
+  from the same years sentence. Agreement there is near-tautological. The
+  only labels from an independent reader are Om's hand verdicts, JS4's two
+  single-job 404 confirmations, and JS4's Claude authorization labels.
+  **Fix:** the eval report separates "easy" (same field) from "hard"
+  (independent label) and reports the hard subset on its own.
+- **R5 — the budget ignored the items that cost the most attention.**
+  `needs_decision` items need more of Om's attention than kept ones, yet the
+  draft budget counted only `items`. **Fix:** the budget covers both together.
+- **R6 — the rehearsal path could become a back door.** A `claude-code`
+  approval that satisfied a live execution would be the agent approving
+  itself. **Fix:** the executor asks for a mode; an approval counts only for
+  its own mode; rehearsal deliveries go only to `outbox/rehearsal/`.
+- **R7 — the never-list says "store another person's data", and the draft
+  stores full posting text.** Postings can contain recruiters' emails or
+  phone numbers. **Fix:** canonicalization redacts email addresses and
+  phone numbers before storing and before digesting (the same function on
+  both sides, so the digest stays stable). Names in public posting text are
+  not redacted; that limit goes in REGISTER.md.
+- **R8 — skipped postings were invisible to the approver.** Fixed by listing
+  every skipped id with its reason in the proposal (outside the digest).
+- **R9 — every real proposal tonight is born stale.** The newest evidence is
+  ~7 days old; freshness is 72 h. The builder still builds it (so Om can see
+  and approve it) but shows `source_age_hours`; the gate then DEFERs. This is
+  intended: it is the real deferral case.
+- **R10 — a mutation harness must tell "failed" from "never ran".** JS4's
+  harness once counted an import error as a catch (JS4 FRICTIONAL.md entry
+  2). **Fix:** the wrong-gate harness counts only assertion failures and
+  exits with HARNESS ERROR if any test errors or too few run.
+- **R11 — `import tests` collision.** JS4 also has a `tests` package and JS5
+  imports `js4`. **Fix:** sibling roots are appended to `sys.path`, never
+  prepended (JS4's fix), and `js5/deps.py` asserts where each module loaded
+  from.
+- **R12 — the screen's authorization step is a rule, not a reader.** JS4
+  needed Claude to tell a travel "visa" from a work visa. JS5 uses narrow
+  patterns only, which will miss paraphrases. **Mitigation:** cross-check the
+  rule against JS4's 14 real Claude labels and report the agreement; anything
+  between "explicit mismatch" and "not mentioned" goes to `needs_decision`,
+  not to a guess.
+
+Wrong gates the tests must catch (chosen now, before tests):
+- **W1 timestamp gate** — the approval counts if it was given after the
+  proposal was created and has not expired; it never compares content.
+- **W2 stored-digest gate** — compares the approval's digest with the
+  `digest` field written into the proposal file; never recomputes.
+- **W3 proposal-file gate** — recomputes the digest from the proposal file's
+  own items (catches an edited proposal) but never re-reads the current
+  source (misses a posting changed upstream). This is the draft's R1 bug.
