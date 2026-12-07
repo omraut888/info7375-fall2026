@@ -172,9 +172,34 @@ into `state/queue.json`, which the next proposal reads first. Nothing is
 dropped. The deferred ids are inside the digest, so Om's approval covers
 "these 5, and I know these N are waiting".
 
-## 8. The real proposal (filled in after it is built)
+## 8. The real proposal (filled in 2026-12-07 from `logs/10_real_proposal.txt`)
 
-*(Pending: section 8 is appended by the build, from `state/proposals/`.)*
+**Proposal `p-20261207T233506Z-5ddf5aa2`**, file `state/proposals/p-20261207T233506Z-5ddf5aa2.json` (the full text Om
+would read is inside it).
+
+- **Digest to approve:** `5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e`
+- **Action:** `deliver_shortlist`. **Scope:** boards gitlab, stripe, palantir;
+  source run `20261130T121146Z` fetched 2026-11-30T12:11:46+00:00.
+- **Expires:** 2026-12-09T23:35:06+00:00. **Source age at proposal time:
+  179.39 h** — already past `FRESHNESS_HOURS`, so this
+  proposal can be approved but the gate will DEFER it until a person
+  authorizes a live re-check (REGISTER.md section 6).
+- **Screened:** all 1,316 postings in the source. **Skipped 1,314** (1,309 by
+  JS3's filter v1.1.0, 5 by location). `needs_decision` 0, `deferred` 0.
+
+| Posting | Title | Location (ATS) | Flags | Words | Item digest | URL |
+|---|---|---|---|---|---|---|
+| gitlab `8556658002` | Senior Applied AI Engineer, Enterprise AI | Remote, United States | sponsorship_not_mentioned | 1734 | `8bb5adde6d2b6b5a…` | https://job-boards.greenhouse.io/gitlab/jobs/8556658002 |
+| gitlab `8738179002` | Senior Software Engineer, Security Factory: Code Security | Remote, Canada; Remote, United States | sponsorship_not_mentioned | 1444 | `f47baf2081b811f5…` | https://job-boards.greenhouse.io/gitlab/jobs/8738179002 |
+
+**What a reviewer should know before approving it.** Both postings are
+ones Om has already judged **not relevant** (JS4 H03 and H04, APPROVAL.md
+section 9). The screen keeps them because neither fails a mechanical rule:
+"Senior" is not one of JS3's seniority words, both are US-remote, and
+neither mentions sponsorship. An honest review of this proposal ends in a
+refusal; that is the gate doing its job, not failing it. Tonight it is
+approved only in **rehearsal** mode, by `claude-code`, for the controlled
+failure (PREDICTION.md).
 
 ## 9. Evaluation result (filled in 2026-12-07 from `logs/07_eval_run.txt`, `logs/eval_result.json`)
 

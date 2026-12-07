@@ -1,0 +1,7 @@
+{
+ "_comment": "Machine copy of REGISTER.md section 2 and 3. js5/gate.py and js5/cli.py read this file; tests/test_register.py fails if it and REGISTER.md disagree.",
+ "owners": ["om"],
+ "approvers": {"live": ["om"], "rehearsal": ["claude-code"]},
+ "may_pause": ["om"],
+ "never_list": ["apply", "email", "message", "scrape", "store_third_party_data"]
+}

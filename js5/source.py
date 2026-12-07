@@ -15,7 +15,21 @@ from js5 import deps
 _P = deps.js4("postings")
 
 
+def _expand(v):
+    """Pointers may name {ROOT}, {JS3_ROOT} or {JS4_ROOT} instead of absolute paths."""
+    if isinstance(v, str):
+        for name in ("JS3_ROOT", "JS4_ROOT"):
+            v = v.replace("{" + name + "}", str(getattr(deps, name)))
+        return v.replace("{ROOT}", str(deps.ROOT))
+    if isinstance(v, list):
+        return [_expand(x) for x in v]
+    if isinstance(v, dict):
+        return {k: _expand(x) for k, x in v.items()}
+    return v
+
+
 def load(ptr):
+    ptr = _expand(ptr)
     kind = ptr.get("kind")
     if kind == "js2_run":
         report, ps, per_board, hashes = _P.load_run(ptr["report"], ptr["root"])

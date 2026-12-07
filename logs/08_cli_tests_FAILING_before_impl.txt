@@ -1,0 +1,4 @@
+# 2026-12-07T23:32:59Z  python3 -B -m unittest tests.test_cli   (BEFORE js5/cli.py exists)
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

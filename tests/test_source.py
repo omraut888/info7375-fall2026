@@ -38,6 +38,10 @@ class Load(unittest.TestCase):
         self.assertIn("gitlab:8556658002", s["postings"])
         self.assertIn("CONSTRUCTED:CONSTRUCTED-02", s["postings"])
 
+    def test_placeholders(self):
+        s = source.load({"kind": "js2_run", "report": "{JS4_ROOT}/logs/run_20261130T121146Z.json", "root": "{JS4_ROOT}"})
+        self.assertEqual(s["label"], "20261130T121146Z")
+
     def test_unknown_kind(self):
         with self.assertRaises(ValueError):
             source.load({"kind": "url", "href": "https://example.invalid"})
