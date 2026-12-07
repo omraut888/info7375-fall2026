@@ -1,0 +1,421 @@
+{
+ "trigger_started": "2026-12-07T23:37:44+00:00",
+ "proposal_id": "p-20261207T233506Z-5ddf5aa2",
+ "approved_digest": "5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+ "scenarios": {
+  "P1_real_stale_source": {
+   "real": {
+    "exit": "DEFER",
+    "failed_checks": [
+     "fresh->DEFER"
+    ],
+    "digest_ok": true,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from current source 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | proposal as presented 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "20261130T121146Z",
+     "fetched_at": "2026-11-30T12:11:46+00:00",
+     "constructed": false
+    }
+   }
+  },
+  "P2_fresh_unchanged": {
+   "real": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from current source 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | proposal as presented 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-unchanged",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   },
+   "W1_timestamp": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved_at 2026-12-07T23:37:44+00:00 >= proposal created_at 2026-12-07T23:35:06+00:00: True",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-unchanged",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   },
+   "W2_stored_digest": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | stored in proposal file 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-unchanged",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   },
+   "W3_proposal_file": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from the proposal file only 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-unchanged",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   }
+  },
+  "P5_fresh_whitespace_only": {
+   "real": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from current source 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | proposal as presented 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-whitespace",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   },
+   "W1_timestamp": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved_at 2026-12-07T23:37:44+00:00 >= proposal created_at 2026-12-07T23:35:06+00:00: True",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-whitespace",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   },
+   "W2_stored_digest": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | stored in proposal file 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-whitespace",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   },
+   "W3_proposal_file": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from the proposal file only 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-whitespace",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   }
+  },
+  "P6_fresh_entity_only": {
+   "real": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from current source 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | proposal as presented 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-entity",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   },
+   "W1_timestamp": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved_at 2026-12-07T23:37:44+00:00 >= proposal created_at 2026-12-07T23:35:06+00:00: True",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-entity",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   },
+   "W2_stored_digest": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | stored in proposal file 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-entity",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   },
+   "W3_proposal_file": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from the proposal file only 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-entity",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   }
+  },
+  "P3_fresh_posting_edited": {
+   "real": {
+    "exit": "REFUSE",
+    "failed_checks": [
+     "digest->REFUSE"
+    ],
+    "digest_ok": false,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from current source dd844db1b84a37b0b719ec41b4b8dc176353f38de76417ad60ea69cf7581ab96 | proposal as presented 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | items that differ from the proposal: ['gitlab:8738179002']",
+    "changed_items": [
+     "gitlab:8738179002"
+    ],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-edited",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   },
+   "W1_timestamp": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved_at 2026-12-07T23:37:44+00:00 >= proposal created_at 2026-12-07T23:35:06+00:00: True",
+    "changed_items": [],
+    "delivered": "logs/trigger/wrong_gate_outbox/W1_timestamp/rehearsal/delivery_5ddf5aa2cabc.md",
+    "source": {
+     "label": "CONSTRUCTED-edited",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    },
+    "delivered_says_for_target": [
+     "- flags: sponsorship_not_mentioned"
+    ],
+    "board_text_now_contains": "This position is not eligible for visa sponsorship."
+   },
+   "W2_stored_digest": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | stored in proposal file 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+    "changed_items": [],
+    "delivered": "logs/trigger/wrong_gate_outbox/W2_stored_digest/rehearsal/delivery_5ddf5aa2cabc.md",
+    "source": {
+     "label": "CONSTRUCTED-edited",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    },
+    "delivered_says_for_target": [
+     "- flags: sponsorship_not_mentioned"
+    ],
+    "board_text_now_contains": "This position is not eligible for visa sponsorship."
+   },
+   "W3_proposal_file": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from the proposal file only 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+    "changed_items": [],
+    "delivered": "logs/trigger/wrong_gate_outbox/W3_proposal_file/rehearsal/delivery_5ddf5aa2cabc.md",
+    "source": {
+     "label": "CONSTRUCTED-edited",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    },
+    "delivered_says_for_target": [
+     "- flags: sponsorship_not_mentioned"
+    ],
+    "board_text_now_contains": "This position is not eligible for visa sponsorship."
+   }
+  },
+  "P4_proposal_file_edited_real_stale_source": {
+   "real": {
+    "exit": "REFUSE",
+    "failed_checks": [
+     "digest->REFUSE",
+     "fresh->DEFER"
+    ],
+    "digest_ok": false,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from current source 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | proposal as presented 6837139e11fc0b213ebd83364c5c90ce63006e2dd85aac100d1876b75989eb8d | items that differ from the proposal: ['gitlab:8556658002']",
+    "changed_items": [
+     "gitlab:8556658002"
+    ],
+    "delivered": null,
+    "source": {
+     "label": "20261130T121146Z",
+     "fetched_at": "2026-11-30T12:11:46+00:00",
+     "constructed": false
+    }
+   },
+   "W1_timestamp": {
+    "exit": "DEFER",
+    "failed_checks": [
+     "fresh->DEFER"
+    ],
+    "digest_ok": true,
+    "digest_detail": "approved_at 2026-12-07T23:37:44+00:00 >= proposal created_at 2026-12-07T23:35:06+00:00: True",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "20261130T121146Z",
+     "fetched_at": "2026-11-30T12:11:46+00:00",
+     "constructed": false
+    }
+   },
+   "W2_stored_digest": {
+    "exit": "DEFER",
+    "failed_checks": [
+     "fresh->DEFER"
+    ],
+    "digest_ok": true,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | stored in proposal file 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "20261130T121146Z",
+     "fetched_at": "2026-11-30T12:11:46+00:00",
+     "constructed": false
+    }
+   },
+   "W3_proposal_file": {
+    "exit": "REFUSE",
+    "failed_checks": [
+     "digest->REFUSE",
+     "fresh->DEFER"
+    ],
+    "digest_ok": false,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from the proposal file only 6837139e11fc0b213ebd83364c5c90ce63006e2dd85aac100d1876b75989eb8d",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "20261130T121146Z",
+     "fetched_at": "2026-11-30T12:11:46+00:00",
+     "constructed": false
+    }
+   }
+  },
+  "P4b_proposal_file_edited_fresh_unchanged": {
+   "real": {
+    "exit": "REFUSE",
+    "failed_checks": [
+     "digest->REFUSE"
+    ],
+    "digest_ok": false,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from current source 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | proposal as presented 6837139e11fc0b213ebd83364c5c90ce63006e2dd85aac100d1876b75989eb8d | items that differ from the proposal: ['gitlab:8556658002']",
+    "changed_items": [
+     "gitlab:8556658002"
+    ],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-unchanged",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   },
+   "W1_timestamp": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved_at 2026-12-07T23:37:44+00:00 >= proposal created_at 2026-12-07T23:35:06+00:00: True",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-unchanged",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   },
+   "W2_stored_digest": {
+    "exit": "EXECUTE",
+    "failed_checks": [],
+    "digest_ok": true,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | stored in proposal file 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-unchanged",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   },
+   "W3_proposal_file": {
+    "exit": "REFUSE",
+    "failed_checks": [
+     "digest->REFUSE"
+    ],
+    "digest_ok": false,
+    "digest_detail": "approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from the proposal file only 6837139e11fc0b213ebd83364c5c90ce63006e2dd85aac100d1876b75989eb8d",
+    "changed_items": [],
+    "delivered": null,
+    "source": {
+     "label": "CONSTRUCTED-unchanged",
+     "fetched_at": "2026-12-07T23:37:44+00:00",
+     "constructed": true
+    }
+   }
+  }
+ },
+ "approval": {
+  "approval_id": "a-6d38ca349d36",
+  "approved_at": "2026-12-07T23:37:44+00:00",
+  "approver": "claude-code",
+  "decisions": {},
+  "digest": "5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e",
+  "expires_at": "2026-12-08T23:37:44+00:00",
+  "kind": "approve",
+  "mode": "rehearsal",
+  "note": "controlled-failure trigger (tools/trigger.py); rehearsal only; NOT Om's approval",
+  "proposal_id": "p-20261207T233506Z-5ddf5aa2"
+ },
+ "snapshots": {
+  "unchanged": {
+   "pointer": "evidence/unchanged/pointer.json",
+   "note": "unchanged copy",
+   "gitlab_evidence_sha256": "e39d970c9c5116c516fb20cc3ed37663ac92f4d605dd800171113a854f272744"
+  },
+  "edited": {
+   "pointer": "evidence/edited/pointer.json",
+   "note": "appended 'This position is not eligible for visa sponsorship.' to gitlab 8738179002",
+   "gitlab_evidence_sha256": "9b4988d7dfb450875848e124838dea4497d7eebd23f825d6618327bb5bac1516"
+  },
+  "whitespace": {
+   "pointer": "evidence/whitespace/pointer.json",
+   "note": "whitespace only: inserted/multiplied spaces in gitlab 8738179002",
+   "gitlab_evidence_sha256": "f75a36b69e904862aa3e65b56e6ef18837a7dbe3321da4dfcf6bf8a94cbc1165"
+  },
+  "entity": {
+   "pointer": "evidence/entity/pointer.json",
+   "note": "entity only: first '&#39;' re-encoded as '&#x27;' in gitlab 8738179002",
+   "gitlab_evidence_sha256": "1096f4476f9b73ec72dade62e18c58dfa01384eaaa3d24f1b6dc6a95c9753d48"
+  }
+ },
+ "js4_gitlab_evidence_sha256_unchanged": "e39d970c9c5116c516fb20cc3ed37663ac92f4d605dd800171113a854f272744",
+ "guard_mutation_visible_in_field_text": true,
+ "guard_whitespace_field_text_identical_to_original": true,
+ "guard_entity_field_text_identical_to_original": true,
+ "js4_gitlab_evidence_sha256_after": "e39d970c9c5116c516fb20cc3ed37663ac92f4d605dd800171113a854f272744"
+}

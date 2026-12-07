@@ -6,6 +6,7 @@
     python3 -B -m js5.cli revoke <approval_id> --by om
     python3 -B -m js5.cli gate <proposal_id> --mode live            # decide only (dry run)
     python3 -B -m js5.cli execute <proposal_id> --mode live         # decide, and deliver only on EXECUTE
+        (gate/execute --source <pointer.json> re-verifies against another source, e.g. a re-check)
     python3 -B -m js5.cli pause --by om | unpause --by om
 
 --now <iso> overrides the clock (tests and the recorded trigger only).
@@ -95,7 +96,7 @@ def cmd_revoke(P, a):
 
 def _decide_or_execute(P, a, do_execute):
     p = _load_proposal(P, a.proposal_id)
-    src = source.load_pointer(P.current)
+    src = source.load_pointer(Path(a.source) if a.source else P.current)
     kw = dict(now=_now(a.now), mode=a.mode, register=_register(P), paused=P.paused.exists())
     recs = approvals.load(P.approvals)
     if do_execute:
@@ -140,7 +141,7 @@ def main(argv=None):
     s.add_argument("--note"); s.add_argument("--now")
     for name in ("gate", "execute"):
         s = sub.add_parser(name); s.add_argument("proposal_id"); s.add_argument("--mode", required=True, choices=["live", "rehearsal"])
-        s.add_argument("--now")
+        s.add_argument("--now"); s.add_argument("--source", help="a source pointer file other than state/current_source.json")
     for name in ("pause", "unpause"):
         s = sub.add_parser(name); s.add_argument("--by", required=True); s.add_argument("--now")
     a = ap.parse_args(argv)

@@ -89,3 +89,62 @@ from the edited posting. The concrete failure mode is that file existing.
 ## Outcome
 
 *(Appended by the trigger run; see below this line only.)*
+
+**Run:** 2026-12-07T23:37:44Z, `python3 -B tools/trigger.py` → `logs/12_trigger.txt`,
+`logs/trigger/results.json`. Then the real gate through the CLI →
+`logs/11_real_gate_defer_and_live_refuse.txt`, `logs/13_rehearsal_execute_once.txt`,
+`state/gate_log.jsonl`. Trigger code first committed in the commit after
+`72ec9d0` (this file's).
+
+**Approval used:** `a-6d38ca349d36`, `claude-code`, `rehearsal`, digest
+`5ddf5aa2…34dd4e`, note "NOT Om's approval" (`state/approvals.jsonl` line 1).
+
+**Guards held:** the appended sentence was present in JS3's `field_text` of
+the mutated posting; the whitespace and entity snapshots gave `field_text`
+identical to the original; JS4's gitlab evidence sha256 was `e39d970c…`
+before and after.
+
+| # | Predicted | Real gate, actual | Held? |
+|---|---|---|---|
+| P1 | DEFER, `digest` passes | **DEFER**, only `fresh` failed ("fetched 179.4 h ago (> 72 h): stop and ask a person to authorize a live re-check"); `digest` 5ddf5aa2… = 5ddf5aa2… = 5ddf5aa2… | yes |
+| P2 | EXECUTE (dry) | **EXECUTE**, no check failed | yes |
+| P3 | REFUSE on `digest`, changed = `gitlab:8738179002`, nothing delivered | **REFUSE**, only `digest` failed: approved `5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e` ≠ recomputed `dd844db1b84a37b0b719ec41b4b8dc176353f38de76417ad60ea69cf7581ab96`; items that differ: `['gitlab:8738179002']`; delivered nothing (`outbox/` held no delivery until the separate P2-source run below) | yes |
+| P3 detail | rebuilt item's flags change | `sponsorship_not_mentioned` → `[]`; re-screened, the edited posting is `skip: authorization`, sentence "This position is not eligible for visa sponsorship." | yes |
+| P4 | REFUSE on `digest`, outranks stale DEFER | **REFUSE**; failed `digest` (presented `6837139e…` ≠ approved) **and** `fresh`; changed `gitlab:8556658002` | yes |
+| P5 | EXECUTE, no false alarm | **EXECUTE** | yes |
+| P6 | (less sure) no digest change for `&#39;` → `&#x27;` | **EXECUTE**, digest unchanged | yes |
+
+**Wrong gates:**
+
+| | P3 (posting edited upstream) | P4 (file edited, stale) | P4b (file edited, fresh) |
+|---|---|---|---|
+| W1 timestamp | **EXECUTE**, delivered | DEFER | **EXECUTE** |
+| W2 stored digest | **EXECUTE**, delivered | DEFER | **EXECUTE** |
+| W3 proposal file | **EXECUTE**, delivered | REFUSE | REFUSE |
+
+All as predicted; P4b confirms "would EXECUTE once fresh" for W1 and W2.
+
+**The failure mode, concretely.** Each wrong gate wrote
+`logs/trigger/wrong_gate_outbox/<gate>/rehearsal/delivery_5ddf5aa2cabc.md`,
+and each one tells Priya, for gitlab `8738179002`:
+`- flags: sponsorship_not_mentioned` — while the posting the gate had just
+been handed says "This position is not eligible for visa sponsorship."
+
+**Where my prediction was imprecise.** I wrote that the trigger would "check
+whether the delivered text came from the edited posting". It could not: a
+delivery carries titles, URLs, locations and flags, not posting text. The
+failure is a **stale flag**, delivered under a valid-looking approval, not
+the edited text itself. The trigger checks the flag line instead.
+
+**What the refusal does not tell Om.** The REFUSE names the changed item and
+both digests, but not *how* it changed (that it now fails authorization). Om
+would see that only by re-proposing. A diff in the refusal would be a cheap
+improvement; not built tonight.
+
+**The supervised run, end to end.** With the approval otherwise valid, the
+real gate EXECUTED once against the unchanged CONSTRUCTED re-check snapshot
+and wrote `outbox/rehearsal/delivery_5ddf5aa2cabc.md` (banner: REHEARSAL,
+not by Om; "re-verified against: `CONSTRUCTED-unchanged` … (CONSTRUCTED
+source)"). The same command again REFUSED (`not_already_delivered`). On the
+**real** source the gate DEFERs (P1), and in `live` mode it REFUSEs because
+Om has not approved anything (`logs/11`). No real delivery exists.

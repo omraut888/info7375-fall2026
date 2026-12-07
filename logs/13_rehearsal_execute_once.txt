@@ -1,0 +1,20 @@
+# 2026-12-07T23:38:13Z  python3 -B -m js5.cli execute p-20261207T233506Z-5ddf5aa2 --mode rehearsal --source evidence/unchanged/pointer.json   (CONSTRUCTED re-check snapshot, content identical to JS4 run 2)
+GATE EXIT: EXECUTE  (mode rehearsal, now 2026-12-07T23:38:13+00:00)
+  [ok          ] action                   deliver_shortlist: the one permitted action
+  [ok          ] approval_exists          approval a-6d38ca349d36 by claude-code (rehearsal)
+  [ok          ] approver_allowed         'claude-code' for mode 'rehearsal'; register allows ['claude-code']
+  [ok          ] not_revoked              no valid revocation
+  [ok          ] not_expired              valid until 2026-12-08T23:37:44+00:00
+  [ok          ] digest                   approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from current source 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | proposal as presented 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e
+  [ok          ] items_present            all listed postings present
+  [ok          ] scope                    boards ['gitlab', 'stripe', 'palantir'] covered; source 2026-12-07T23:37:44+00:00 >= as_of 2026-11-30T12:11:46+00:00
+  [ok          ] real_postings_for_live   rehearsal: CONSTRUCTED allowed (['source CONSTRUCTED-unchanged is CONSTRUCTED'])
+  [ok          ] decisions                every needs_decision posting decided
+  [ok          ] not_paused               not paused
+  [ok          ] fresh                    current source CONSTRUCTED-unchanged fetched 0.0 h ago
+  delivered: /Users/omraut/Desktop/js5-gate-register-run/outbox/rehearsal/delivery_5ddf5aa2cabc.md
+exit 0
+
+# 2026-12-07T23:38:13Z  same command again (one approval delivers once)
+GATE EXIT: REFUSE  (mode rehearsal, now 2026-12-07T23:38:13+00:00)
+exit 0   <- ANNOTATION (added after the run): this is the exit status of `head -1` in the pipe, not of the CLI. state/gate_log.jsonl line 4 records this run as exit REFUSE, failed check not_already_delivered (CLI exit code 3).

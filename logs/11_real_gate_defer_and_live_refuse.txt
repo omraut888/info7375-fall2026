@@ -1,0 +1,33 @@
+# 2026-12-07T23:38:08Z  python3 -B -m js5.cli gate p-20261207T233506Z-5ddf5aa2 --mode rehearsal    (real source, real clock: the register's deferral case)
+GATE EXIT: DEFER  (mode rehearsal, now 2026-12-07T23:38:08+00:00)
+  [ok          ] action                   deliver_shortlist: the one permitted action
+  [ok          ] approval_exists          approval a-6d38ca349d36 by claude-code (rehearsal)
+  [ok          ] approver_allowed         'claude-code' for mode 'rehearsal'; register allows ['claude-code']
+  [ok          ] not_revoked              no valid revocation
+  [ok          ] not_expired              valid until 2026-12-08T23:37:44+00:00
+  [ok          ] digest                   approved 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | recomputed from current source 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | proposal as presented 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e
+  [ok          ] items_present            all listed postings present
+  [ok          ] scope                    boards ['gitlab', 'stripe', 'palantir'] covered; source 2026-11-30T12:11:46+00:00 >= as_of 2026-11-30T12:11:46+00:00
+  [ok          ] real_postings_for_live   no CONSTRUCTED postings or source
+  [ok          ] decisions                every needs_decision posting decided
+  [ok          ] not_paused               not paused
+  [FAIL->DEFER ] fresh                    current source 20261130T121146Z fetched 179.4 h ago (> 72 h): stop and ask a person to authorize a live re-check
+  delivered: nothing
+exit 5
+
+# 2026-12-07T23:38:08Z  python3 -B -m js5.cli gate p-20261207T233506Z-5ddf5aa2 --mode live    (no live approval by Om exists)
+GATE EXIT: REFUSE  (mode live, now 2026-12-07T23:38:08+00:00)
+  [ok          ] action                   deliver_shortlist: the one permitted action
+  [FAIL->REFUSE] approval_exists          no live approval for p-20261207T233506Z-5ddf5aa2; approvals exist only for mode(s) ['rehearsal'], which never count for live
+  [--          ] approver_allowed         not run: no approval
+  [--          ] not_revoked              not run: no approval
+  [--          ] not_expired              not run: no approval
+  [FAIL->REFUSE] digest                   approved None | recomputed from current source 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e | proposal as presented 5ddf5aa2cabcd945669d112a8229f4d0ae4878ccc766c0cee22c65df8d34dd4e
+  [ok          ] items_present            all listed postings present
+  [ok          ] scope                    boards ['gitlab', 'stripe', 'palantir'] covered; source 2026-11-30T12:11:46+00:00 >= as_of 2026-11-30T12:11:46+00:00
+  [ok          ] real_postings_for_live   no CONSTRUCTED postings or source
+  [ok          ] decisions                every needs_decision posting decided
+  [ok          ] not_paused               not paused
+  [FAIL->DEFER ] fresh                    current source 20261130T121146Z fetched 179.4 h ago (> 72 h): stop and ask a person to authorize a live re-check
+  delivered: nothing
+exit 3

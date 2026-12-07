@@ -138,3 +138,24 @@ reverse it.
 - **For Om:** candidates are ranking by fewest flags, or by queue age only
   (FIFO), with a fresh evaluation set to measure it.
 - **Source:** Claude Code (the eval run).
+
+## 9. Changes made between the prediction and the trigger run, and a masked exit code
+
+- **Date:** 2026-12-07
+- **Gate/CLI changes after `72ec9d0` (PREDICTION.md), before the run:**
+  `gate.decide` now returns the `source` it re-verified against, and
+  `deliver` prints it; reporting only, no check changed (commit after
+  `72ec9d0`, with `tools/trigger.py`). After the run, `cli gate/execute`
+  gained `--source <pointer>` so the real CLI path could re-verify against
+  the re-check snapshot without overwriting `state/current_source.json`.
+  Full suite still passes.
+- **Masked exit code:** in `logs/13`, the second command was piped through
+  `head -1`, so the printed `exit 0` was `head`'s. The log is annotated in
+  place; `state/gate_log.jsonl` line 4 has the real result (REFUSE,
+  `not_already_delivered`). Not re-run, because a re-run would append a
+  second entry to the audit log for the same event.
+- **Prediction imprecision:** PREDICTION.md said the trigger would check
+  "whether the delivered text came from the edited posting". Deliveries do
+  not carry posting text; the trigger checks the stale flag line. Recorded
+  under the outcome, not edited above the line.
+- **Source:** Claude Code.
