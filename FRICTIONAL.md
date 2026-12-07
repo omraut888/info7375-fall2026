@@ -114,10 +114,10 @@ reverse it.
   - W3 *passes* both edited-file tests, as designed: it re-hashes the file.
     Only the upstream-change tests catch it. Without those, the R1 bug would
     have shipped.
-  - W2 *passes* "file edited and stored digest updated" (the forger
-    updated the field it trusts? no: the approval's digest no longer equals
-    the updated field, so W2 refuses). It is caught by the plain edited-file
-    test, where the stored field still matches the approval.
+  - W2 *passes* "file edited and stored digest updated": updating the
+    stored field makes it disagree with the approval, so W2 refuses. It is
+    caught by the plain edited-file test, where the forger left the stored
+    field alone and it still matches the approval.
   - One of each stub's failures, `test_every_check_is_recorded`, fails only
     because a wrong gate reports `recomputed_digest = None`. It is a real
     assertion failure, but it is not a content-binding catch; the other 4–6
