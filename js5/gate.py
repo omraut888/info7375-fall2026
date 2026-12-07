@@ -113,9 +113,11 @@ def decide(proposal, records, source, now, mode, register, paused=False, binding
                      or f"boards {sc.get('boards')} covered; source {source['fetched_at']} >= as_of {sc.get('as_of')}"))
     listed = (proposal.get("items") or []) + (proposal.get("needs_decision") or [])
     fake = [canon.key(i) for i in listed if i["board"] == policy.CONSTRUCTED_BOARD]
+    if source.get("constructed"):
+        fake.append(f"source {source['label']} is CONSTRUCTED")
     checks.append(_c("real_postings_for_live", mode != "live" or not fake, "REFUSE",
-                     f"CONSTRUCTED postings cannot be delivered live: {fake}" if (mode == "live" and fake) else
-                     ("no CONSTRUCTED postings" if not fake else f"{mode}: CONSTRUCTED postings allowed")))
+                     f"CONSTRUCTED content cannot be delivered live: {fake}" if (mode == "live" and fake) else
+                     ("no CONSTRUCTED postings or source" if not fake else f"{mode}: CONSTRUCTED allowed ({fake})")))
     decisions = (a or {}).get("decisions") or {}
     undecided = [nd for nd in proposal.get("needs_decision") or [] if decisions.get(canon.key(nd)) not in ("include", "exclude")]
     checks.append(_c("decisions", not undecided, "ESCALATE",

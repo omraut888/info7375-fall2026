@@ -178,6 +178,13 @@ class ExitStates(Base):
         self.approve(approver="om", mode="live")
         self.assertExit(self.decide(mode="live"), "REFUSE", "real_postings_for_live")
 
+    def test_constructed_source_refuses_live_even_for_real_boards(self):
+        self.approve(approver="om", mode="live")
+        src = source(self.ps)
+        src["constructed"] = True
+        self.assertExit(self.decide(src=src, mode="live"), "REFUSE", "real_postings_for_live")
+        self.assertExit(self.decide(src=src, mode="rehearsal"), "REFUSE", "approval_exists")
+
     def test_undecided_needs_decision_escalates(self):
         ps = self.ps + [posting(4, content=FIT + " " + UNCLEAR)]
         self.src = source(ps)

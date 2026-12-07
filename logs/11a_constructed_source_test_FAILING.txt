@@ -1,0 +1,4 @@
+# 2026-12-07T23:36:01Z  python3 -B -m unittest tests.test_gate   (new test BEFORE the gate change)
+FAIL: test_constructed_source_refuses_live_even_for_real_boards (tests.test_gate.ExitStates.test_constructed_source_refuses_live_even_for_real_boards)
+Ran 32 tests in 0.091s
+FAILED (failures=1)
