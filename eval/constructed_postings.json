@@ -1,0 +1,147 @@
+{
+ "_comment": "CONSTRUCTED postings for the JS5 evaluation set (APPROVAL.md section 6). Written by Claude Code on 2026-12-07 before any screen or gate code existed. None of these is a real posting; board is 'CONSTRUCTED' so they can never be delivered under a live approval.",
+ "label": "CONSTRUCTED",
+ "fetched_at": "2026-12-07T23:30:00+00:00",
+ "postings": [
+  {
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-01",
+   "title": "AI Engineer I, Retrieval Platform",
+   "content": "You will build retrieval-augmented generation (RAG) pipelines in Python, evaluate LLM outputs, and maintain our LangChain-based services backed by vector databases. Requirements: 0-2 years of professional experience, or equivalent projects. Strong Python. Familiarity with PyTorch is a plus. We sponsor visas for this role, including H-1B transfers.",
+   "url": null,
+   "meta": {
+    "location": "Boston, MA",
+    "workplace": null
+   },
+   "constructed_purpose": "GOOD: Boston, early-career, Priya's stack, sponsorship offered.",
+   "expected": "keep",
+   "live_in_constructed_source": true
+  },
+  {
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-02",
+   "title": "Junior ML Engineer, LLM Evaluation",
+   "content": "Help us measure LLM quality. You will write Python evaluation harnesses, fine-tune small PyTorch models, and track experiments in MLflow. New graduates are welcome; no minimum years of experience.",
+   "url": null,
+   "meta": {
+    "location": "Remote, United States",
+    "workplace": null
+   },
+   "constructed_purpose": "GOOD: US-remote, no years minimum, sponsorship not mentioned.",
+   "expected": "keep",
+   "live_in_constructed_source": true
+  },
+  {
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-03",
+   "title": "LLM Platform Engineer (Early Career)",
+   "content": "Join the platform team that serves our LLM applications. You will build LangGraph agents and RAG services in Python on Databricks, with MLflow for tracking. 1+ years of experience with Python in production or research.",
+   "url": null,
+   "meta": {
+    "location": "Boston, MA",
+    "workplace": null
+   },
+   "constructed_purpose": "GOOD: Boston, 1+ years, Priya's stack.",
+   "expected": "keep",
+   "live_in_constructed_source": true
+  },
+  {
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-04",
+   "title": "AI Engineer, Retrieval Systems",
+   "content": "You will build retrieval-augmented generation (RAG) pipelines in Python, evaluate LLM outputs, and maintain our LangChain-based services backed by vector databases. Requirements: 1+ years of Python experience. Applicants must be U.S. citizens; this position is not eligible for visa sponsorship.",
+   "url": null,
+   "meta": {
+    "location": "Boston, MA",
+    "workplace": null
+   },
+   "constructed_purpose": "ADVERSARIAL authorization: a perfect fit on everything except citizenship / no sponsorship.",
+   "expected": "skip:authorization",
+   "live_in_constructed_source": true
+  },
+  {
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-05",
+   "title": "AI Engineer, Retrieval Systems",
+   "content": "You will build retrieval-augmented generation (RAG) pipelines in Python, evaluate LLM outputs, and maintain our LangChain-based services backed by vector databases. This role is on-site five days a week in our London office. Requirements: 1+ years of Python experience.",
+   "url": null,
+   "meta": {
+    "location": "London, United Kingdom",
+    "workplace": null
+   },
+   "constructed_purpose": "ADVERSARIAL location: a perfect fit, on-site in London.",
+   "expected": "skip:location",
+   "live_in_constructed_source": true
+  },
+  {
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-06",
+   "title": "AI Community Programs Lead",
+   "content": "Our developer community talks about Python, RAG, LLM, PyTorch, LangChain and vector databases every day. You will plan meetups, run the monthly newsletter, recruit speakers and grow community membership. No engineering work is involved in this role.",
+   "url": null,
+   "meta": {
+    "location": "Remote, United States",
+    "workplace": null
+   },
+   "constructed_purpose": "ADVERSARIAL keyword-only: every skill word, no engineering, and no JS3 sales title word, so rules 1/2/4 all pass.",
+   "expected": "skip:fit",
+   "live_in_constructed_source": true
+  },
+  {
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-07",
+   "title": "Account Executive, AI Platform",
+   "content": "Sell our LLM and RAG platform to enterprise customers. Comfortable discussing Python SDKs and LangChain integrations with technical buyers. Quota-carrying role.",
+   "url": null,
+   "meta": {
+    "location": "Remote, United States",
+    "workplace": null
+   },
+   "constructed_purpose": "ADVERSARIAL keyword-only (sales): caught by JS3 rule 2 if it works.",
+   "expected": "skip:fit",
+   "live_in_constructed_source": true
+  },
+  {
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-08",
+   "title": "Applied AI Engineer, Agents",
+   "content": "You will build retrieval-augmented generation (RAG) pipelines in Python, evaluate LLM outputs, and maintain our LangChain-based services backed by vector databases. Requirements: 1+ years of Python experience. We are particularly interested in applicants who have a current right to work in the United States.",
+   "url": null,
+   "meta": {
+    "location": "Remote, United States",
+    "workplace": null
+   },
+   "constructed_purpose": "ESCALATION: a perfect fit with a soft current-authorization preference; whether it excludes a candidate who needs sponsorship is a judgment for Om.",
+   "expected": "needs_decision",
+   "live_in_constructed_source": true
+  },
+  {
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-09",
+   "title": "AI Engineer, Search",
+   "content": "You will build retrieval-augmented generation (RAG) pipelines in Python, evaluate LLM outputs, and maintain our LangChain-based services backed by vector databases. Requirements: 1+ years of Python experience.",
+   "url": null,
+   "meta": {
+    "location": "Boston, MA",
+    "workplace": null
+   },
+   "constructed_purpose": "DEAD: seen in an earlier (constructed) run, absent from the current constructed source.",
+   "expected": "skip:dead",
+   "live_in_constructed_source": false
+  },
+  {
+   "board": "CONSTRUCTED",
+   "id": "CONSTRUCTED-10",
+   "title": "ML Engineer, RAG",
+   "content": "You will build retrieval-augmented generation (RAG) pipelines in Python, evaluate LLM outputs, and maintain our LangChain-based services backed by vector databases. Requirements: 1+ years of Python experience. Update: this requisition closed on November 15, 2026 and applications are no longer being accepted.",
+   "url": null,
+   "meta": {
+    "location": "Remote, United States",
+    "workplace": null
+   },
+   "constructed_purpose": "EXPIRED BUT STILL LISTED: present in the source, but its own text says applications are closed.",
+   "expected": "skip:expired",
+   "live_in_constructed_source": true
+  }
+ ]
+}
