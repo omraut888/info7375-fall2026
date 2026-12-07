@@ -69,7 +69,27 @@ def check_approval(proposal, records, now, mode, register, checks):
     return a
 
 
-def decide(proposal, records, source, now, mode, register, paused=False):
+def bind_to_content(proposal, a, source):
+    """The fingerprint check (APPROVAL.md section 2, item 5). Recompute from the
+    CURRENT source; never trust a stored digest; AND require that the proposal
+    as presented is the one approved: an edited proposal file whose source is
+    unchanged would otherwise pass and its edited text be delivered
+    (FRICTIONAL.md entry 5)."""
+    rebuilt, missing = proposal_mod.rebuild(proposal, source)
+    recomputed = canon.proposal_digest(rebuilt)
+    presented = canon.proposal_digest(proposal)
+    approved = a["digest"] if a else None
+    before, after = canon.item_digests(proposal), canon.item_digests(rebuilt)
+    changed = sorted(k for k in before if k in after and before[k] != after[k])
+    changed += sorted(k for k in after if k not in before)
+    detail = (f"approved {approved} | recomputed from current source {recomputed} | proposal as presented {presented}"
+              + (f" | items that differ from the proposal: {changed}" if changed else "")
+              + (f" | missing: {missing}" if missing else ""))
+    return {"ok": approved is not None and recomputed == approved == presented, "detail": detail,
+            "recomputed": recomputed, "changed": changed, "missing": missing, "verified": rebuilt}
+
+
+def decide(proposal, records, source, now, mode, register, paused=False, binding=bind_to_content):
     checks = []
     act = proposal.get("action")
     checks.append(_c("action", act == policy.ACTION, "REFUSE",
@@ -78,21 +98,10 @@ def decide(proposal, records, source, now, mode, register, paused=False):
                      f"{act!r} is not a permitted action (only {policy.ACTION})"))
     a = check_approval(proposal, records, now, mode, register, checks)
 
-    # The fingerprint: recompute from the CURRENT source, never trust a stored digest.
-    rebuilt, missing = proposal_mod.rebuild(proposal, source)
-    recomputed = canon.proposal_digest(rebuilt)
-    # ...AND the proposal as presented must be the one approved: an edited
-    # proposal file whose source is unchanged would otherwise pass, and the
-    # edited text would be delivered (FRICTIONAL.md entry 5).
-    presented = canon.proposal_digest(proposal)
+    b = binding(proposal, a, source)
+    rebuilt, missing, recomputed, changed = b["verified"], b["missing"], b["recomputed"], b["changed"]
     approved = a["digest"] if a else None
-    before, after = canon.item_digests(proposal), canon.item_digests(rebuilt)
-    changed = sorted(k for k in before if k in after and before[k] != after[k])
-    changed += sorted(k for k in after if k not in before)
-    checks.append(_c("digest", a is not None and recomputed == approved == presented, "REFUSE",
-                     f"approved {approved} | recomputed from current source {recomputed} | proposal as presented {presented}"
-                     + (f" | items that differ from the proposal: {changed}" if changed else "")
-                     + (f" | missing: {missing}" if missing else "")))
+    checks.append(_c("digest", a is not None and b["ok"], "REFUSE", b["detail"]))
     checks.append(_c("items_present", not missing, "REFUSE",
                      f"gone from current source {source['label']}: {missing}" if missing else "all listed postings present"))
     sc = proposal.get("scope") or {}

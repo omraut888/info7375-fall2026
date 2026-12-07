@@ -100,3 +100,27 @@ reverse it.
 - **Consequence worth stating:** the freshness DEFER only ever fires on
   proposals built from stale evidence, so in practice it is the "the
   evidence was already old when you approved it" warning.
+
+## 7. Wrong-gate choices, and what each test result means
+
+- **Date:** 2026-12-07
+- **Choice (Claude Code, chosen in PLAN.md section 10 before tests):** three
+  wrong gates that differ from the real one **only in the content binding**
+  (`decide(..., binding=...)`), so a failure isolates the binding:
+  W1 timestamp, W2 stored digest, W3 proposal file only (the draft's R1 bug).
+- **Result (`logs/05`):** real gate 31/31 pass; W1 caught by 7, W2 by 6, W3
+  by 5, all assertion failures, 0 errors.
+- **Read honestly:**
+  - W3 *passes* both edited-file tests, as designed: it re-hashes the file.
+    Only the upstream-change tests catch it. Without those, the R1 bug would
+    have shipped.
+  - W2 *passes* "file edited and stored digest updated" (the forger
+    updated the field it trusts? no: the approval's digest no longer equals
+    the updated field, so W2 refuses). It is caught by the plain edited-file
+    test, where the stored field still matches the approval.
+  - One of each stub's failures, `test_every_check_is_recorded`, fails only
+    because a wrong gate reports `recomputed_digest = None`. It is a real
+    assertion failure, but it is not a content-binding catch; the other 4–6
+    per stub are.
+- **Refactor made for this:** `gate.decide` gained a `binding=` parameter
+  (default: the real `bind_to_content`). The full suite still passes (73).
