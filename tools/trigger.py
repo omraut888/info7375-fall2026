@@ -96,6 +96,9 @@ def main():
     p = json.loads((ROOT / f"state/proposals/{PID}.json").read_text())
     assert canon.proposal_digest(p) == DIGEST == p["digest"], "the proposal on disk is not the one PREDICTION.md names"
     out = {"trigger_started": now.isoformat(), "proposal_id": PID, "approved_digest": DIGEST, "scenarios": {}}
+    # Re-runnable (audit note, reproducibility): the wrong gates' deliveries from an earlier run would
+    # otherwise make every wrong gate REFUSE on "already delivered" and hide what it does.
+    shutil.rmtree(ROOT / "logs/trigger/wrong_gate_outbox", ignore_errors=True)
 
     # 1. The approval, through the real CLI (appends to state/approvals.jsonl).
     code = cli.main(["approve", PID, "--digest", DIGEST, "--as", "claude-code", "--mode", "rehearsal",

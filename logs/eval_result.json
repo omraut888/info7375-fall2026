@@ -34,6 +34,17 @@
   "outcome_agreement": 25,
   "skipped": 25
  },
+ "baseline_skip_all": {
+  "real_n": 32,
+  "real_agree_screen": 30,
+  "real_agree_skip_all": 32,
+  "hard_agree_screen": 25,
+  "hard_agree_skip_all": 27,
+  "real_screen_keeps": 2,
+  "real_screen_keeps_expected_keep": 0,
+  "constructed_agree_screen": 8,
+  "constructed_agree_skip_all": 6
+ },
  "eval_proposal": {
   "items": [
    "CONSTRUCTED:CONSTRUCTED-01",

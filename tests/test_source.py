@@ -38,6 +38,17 @@ class Load(unittest.TestCase):
         self.assertIn("gitlab:8556658002", s["postings"])
         self.assertIn("CONSTRUCTED:CONSTRUCTED-02", s["postings"])
 
+    def test_run_report_constructed_flag_is_honoured_without_pointer_key(self):
+        # audit note R2: the pointer is the least trustworthy file; the report says what the data is
+        d = Path(tempfile.mkdtemp())
+        rep = json.loads(Path(deps.JS4_RUN2).read_text())
+        rep["constructed"] = True
+        (d / "run_X.json").write_text(json.dumps(rep))
+        s = source.load({"kind": "js2_run", "report": str(d / "run_X.json"), "root": str(deps.JS4_ROOT)})
+        self.assertTrue(s["constructed"])
+        s = source.load({"kind": "js2_run", "report": str(deps.JS4_RUN2), "root": str(deps.JS4_ROOT)})
+        self.assertFalse(s["constructed"])
+
     def test_placeholders(self):
         s = source.load({"kind": "js2_run", "report": "{JS4_ROOT}/logs/run_20261130T121146Z.json", "root": "{JS4_ROOT}"})
         self.assertEqual(s["label"], "20261130T121146Z")

@@ -3,7 +3,8 @@ import io
 import json
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from datetime import datetime, timezone
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from js5 import cli
@@ -41,17 +42,33 @@ class EndToEnd(unittest.TestCase):
         return pid, digest
 
     def test_propose_approve_execute_once(self):
-        pid, digest = self.propose()
-        code, out = run(self.root, "approve", pid, "--digest", digest, "--as", "claude-code", "--mode", "rehearsal",
-                        "--now", "2026-12-07T23:35:00+00:00")
+        # execute runs on the real clock (audit note R1), so this test's source is stamped "now"
+        src = json.loads(self.srcfile.read_text())
+        src["fetched_at"] = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        self.srcfile.write_text(json.dumps(src))
+        code, out = run(self.root, "propose")
         self.assertEqual(code, 0, out)
-        code, out = run(self.root, "execute", pid, "--mode", "rehearsal", "--now", "2026-12-07T23:40:00+00:00")
+        pid = json.loads((self.root / "state/last_proposal.json").read_text())["proposal_id"]
+        digest = json.loads((self.root / f"state/proposals/{pid}.json").read_text())["digest"]
+        code, out = run(self.root, "approve", pid, "--digest", digest, "--as", "claude-code", "--mode", "rehearsal")
+        self.assertEqual(code, 0, out)
+        code, out = run(self.root, "execute", pid, "--mode", "rehearsal")
         self.assertIn("GATE EXIT: EXECUTE", out)
         self.assertEqual(len(list((self.root / "outbox/rehearsal").glob("*.md"))), 1)
-        code, out = run(self.root, "execute", pid, "--mode", "rehearsal", "--now", "2026-12-07T23:41:00+00:00")
+        code, out = run(self.root, "execute", pid, "--mode", "rehearsal")
         self.assertIn("GATE EXIT: REFUSE", out)
         log = [json.loads(l) for l in (self.root / "state/gate_log.jsonl").read_text().splitlines()]
         self.assertEqual([r["exit"] for r in log], ["EXECUTE", "REFUSE"])
+
+    def test_execute_has_no_clock_override_and_live_approve_neither(self):
+        # audit note R1: the action path uses the real clock; --now stays only on dry-run commands
+        pid, digest = self.propose()
+        with self.assertRaises(SystemExit), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            cli.main(["--root", str(self.root), "execute", pid, "--mode", "live", "--now", "2026-12-07T23:40:00+00:00"])
+        code, out = run(self.root, "approve", pid, "--digest", digest, "--as", "om", "--mode", "live",
+                        "--now", "2026-11-30T12:30:00+00:00")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("--now", out)
 
     def test_approve_requires_the_shown_digest(self):
         pid, digest = self.propose()

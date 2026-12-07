@@ -1,0 +1,25 @@
+AssertionError: 'EXECUTE' != 'REFUSE'
+- EXECUTE
++ REFUSE
+ : {'exit': 'EXECUTE', 'checks': [{'name': 'action', 'ok': True, 'fail_state': 'REFUSE', 'detail': 'deliver_shortlist: the one permitted action'}, {'name': 'approval_exists', 'ok': True, 'fail_state': 'REFUSE', 'detail': 'approval a-5b805bac1862 by claude-code (rehearsal)'}, {'name': 'approver_allowed', 'ok': True, 'fail_state': 'REFUSE', 'detail': "'claude-code' for mode 'rehearsal'; register allows ['claude-code']"}, {'name': 'not_revoked', 'ok': True, 'fail_state': 'REFUSE', 'detail': 'no valid revocation'}, {'name': 'not_expired', 'ok': True, 'fail_state': 'REFUSE', 'detail': 'valid until 2026-12-08T11:55:00+00:00'}, {'name': 'digest', 'ok': True, 'fail_state': 'REFUSE', 'detail': 'approved b9bfafe5ae0c1f387171c592d34212d9aaf2910dc6c664b10f00e712aacb16be | recomputed from current source b9bfafe5ae0c1f387171c592d34212d9aaf2910dc6c664b10f00e712aacb16be | proposal as presented b9bfafe5ae0c1f387171c592d34212d9aaf2910dc6c664b10f00e712aacb16be'}, {'name': 'items_present', 'ok': True, 'fail_state': 'REFUSE', 'detail': 'all listed postings present'}, {'name': 'scope', 'ok': True, 'fail_state': 'REFUSE', 'detail': "boards ['testboard'] covered; source 2026-12-07T12:00:00+00:00 >= as_of 2026-12-07T12:00:00+00:00"}, {'name': 'real_postings_for_live', 'ok': True, 'fail_state': 'REFUSE', 'detail': 'no CONSTRUCTED postings or source'}, {'name': 'decisions', 'ok': True, 'fail_state': 'ESCALATE', 'detail': 'every needs_decision posting decided'}, {'name': 'not_paused', 'ok': True, 'fail_state': 'DEFER', 'detail': 'not paused'}, {'name': 'fresh', 'ok': True, 'fail_state': 'DEFER', 'detail': 'current source TEST fetched 0.2 h ago'}], 'approved_digest': 'b9bfafe5ae0c1f387171c592d34212d9aaf2910dc6c664b10f00e712aacb16be', 'recomputed_digest': 'b9bfafe5ae0c1f387171c592d34212d9aaf2910dc6c664b10f00e712aacb16be', 'changed_items': [], 'approval_id': 'a-5b805bac1862', 'decisions': {}, 'mode': 'rehearsal', 'now': '2026-12-07T12:10:00+00:00', 'source': {'label': 'TEST', 'fetched_at': '2026-12-07T12:00:00+00:00', 'constructed': False}, 'verified_proposal': {'action': 'deliver_shortlist', 'scope': {'boards': ['testboard'], 'source_run': 'TEST', 'as_of': '2026-12-07T12:00:00+00:00'}, 'expires_at': '2026-12-09T12:00:00+00:00', 'items': [{'board': 'testboard', 'id': 1, 'url': 'https://example.invalid/testboard/1', 'title': 'AI Engineer I', 'location': 'Boston, MA', 'text': 'Build retrieval-augmented generation (RAG) services in Python, evaluate LLM outputs, and maintain LangChain pipelines backed by vector databases. 1+ years of Python experience.', 'flags': ['sponsorship_not_mentioned']}, {'board': 'testboard', 'id': 2, 'url': 'https://example.invalid/testboard/2', 'title': 'ML Engineer', 'location': 'Remote, United States', 'text': 'Build retrieval-augmented generation (RAG) services in Python, evaluate LLM outputs, and maintain LangChain pipelines backed by vector databases. 1+ years of Python experience.', 'flags': ['sponsorship_not_mentioned']}, {'board': 'testboard', 'id': 3, 'url': 'https://example.invalid/testboard/3', 'title': 'LLM Platform Engineer', 'location': 'Boston, MA', 'text': 'Build retrieval-augmented generation (RAG) services in Python, evaluate LLM outputs, and maintain LangChain pipelines backed by vector databases. 1+ years of Python experience.', 'flags': ['sponsorship_not_mentioned']}], 'needs_decision': [], 'deferred': [], 'skipped': [], 'created_at': '2026-12-07T12:00:00+00:00', 'source_age_hours': 0.0, 'digest': 'b9bfafe5ae0c1f387171c592d34212d9aaf2910dc6c664b10f00e712aacb16be', 'proposal_id': 'p-20261207T120000Z-b9bfafe5'}}
+
+======================================================================
+FAIL: test_run_report_constructed_flag_is_honoured_without_pointer_key (tests.test_source.Load.test_run_report_constructed_flag_is_honoured_without_pointer_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/omraut/Desktop/js5-gate-register-run/tests/test_source.py", line 48, in test_run_report_constructed_flag_is_honoured_without_pointer_key
+    self.assertTrue(s["constructed"])
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_execute_has_no_clock_override_and_live_approve_neither (tests.test_cli.EndToEnd.test_execute_has_no_clock_override_and_live_approve_neither)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/omraut/Desktop/js5-gate-register-run/tests/test_cli.py", line 59, in test_execute_has_no_clock_override_and_live_approve_neither
+    with self.assertRaises(SystemExit), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+AssertionError: SystemExit not raised
+
+----------------------------------------------------------------------
+Ran 43 tests in 0.367s
+
+FAILED (failures=3)

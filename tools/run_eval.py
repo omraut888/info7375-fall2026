@@ -56,6 +56,7 @@ def main():
         by_pool[r["pool"]][r["screen_outcome"]] += 1
     confusion = Counter((r["expected"], r["screen_outcome"]) for r in rows)
     hard = [r for r in rows if r["difficulty"] == "hard"]
+    real = [r for r in rows if r["pool"] != "E-CONSTRUCTED"]
     p = proposal.build(candidates, cur, now=datetime(2026, 12, 7, 23, 45, tzinfo=timezone.utc))
 
     # Authorization rule vs JS4's real Claude labels (14 calls, JS4 logs/39).
@@ -76,6 +77,17 @@ def main():
            "reason_agreement": sum(r["reason_agrees"] for r in rows),
            "hard_subset": {"n": len(hard), "outcome_agreement": sum(r["outcome_agrees"] for r in hard),
                            "skipped": sum(r["screen_outcome"] == "skip" for r in hard)},
+           # audit note R3: a screen that skips everything. Every REAL item is expected "skip",
+           # so on real data a skip rate cannot tell judgment from refusal; this baseline says so.
+           "baseline_skip_all": {
+               "real_n": len(real), "real_agree_screen": sum(r["outcome_agrees"] for r in real),
+               "real_agree_skip_all": sum(r["expected"] == "skip" for r in real),
+               "hard_agree_screen": sum(r["outcome_agrees"] for r in hard),
+               "hard_agree_skip_all": sum(r["expected"] == "skip" for r in hard),
+               "real_screen_keeps": sum(r["screen_outcome"] != "skip" for r in real),
+               "real_screen_keeps_expected_keep": sum(r["screen_outcome"] != "skip" and r["expected"] != "skip" for r in real),
+               "constructed_agree_screen": sum(r["outcome_agrees"] for r in rows if r not in real),
+               "constructed_agree_skip_all": sum(r["expected"] == "skip" for r in rows if r not in real)},
            "eval_proposal": {"items": [f"{i['board']}:{i['id']}" for i in p["items"]],
                              "needs_decision": [f"{i['board']}:{i['id']}" for i in p["needs_decision"]],
                              "deferred": [f"{d['board']}:{d['id']}" for d in p["deferred"]],
@@ -91,6 +103,11 @@ def main():
     print("confusion (expected -> screen):", out["confusion_expected_vs_screen"])
     h = out["hard_subset"]
     print(f"HARD subset (deciding label from an independent reader): n={h['n']}, outcome agrees {h['outcome_agreement']}/{h['n']}")
+    b = out["baseline_skip_all"]
+    print(f"BASELINE skip-everything (audit note R3): real {b['real_agree_skip_all']}/{b['real_n']} vs screen {b['real_agree_screen']}/{b['real_n']}; "
+          f"hard {b['hard_agree_skip_all']}/{h['n']} vs screen {b['hard_agree_screen']}/{h['n']}; "
+          f"CONSTRUCTED {b['constructed_agree_skip_all']}/{n - b['real_n']} vs screen {b['constructed_agree_screen']}/{n - b['real_n']}; "
+          f"real keeps {b['real_screen_keeps']}, of which expected keep {b['real_screen_keeps_expected_keep']}")
     print("\nDisagreements (outcome or reason):")
     for r in rows:
         if not r["reason_agrees"]:

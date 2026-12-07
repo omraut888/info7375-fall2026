@@ -65,6 +65,8 @@ def check_approval(proposal, records, now, mode, register, checks):
         problems.append(f"approval window {window} is not within (0, {policy.APPROVAL_MAX_HOURS} h]: malformed")
     if approved_at > now:
         problems.append(f"approved_at {a['approved_at']} is in the future")
+    if approved_at < _t(proposal["created_at"]):
+        problems.append(f"approved_at {a['approved_at']} precedes the proposal's created_at {proposal['created_at']}")
     checks.append(_c("not_expired", not problems, "REFUSE", "; ".join(problems) or f"valid until {min(a_exp, p_exp).isoformat()}"))
     return a
 

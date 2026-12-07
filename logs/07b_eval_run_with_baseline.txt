@@ -1,0 +1,38 @@
+EVAL: 42 items; screen skipped 34 = 81.0% (target >= 50%)
+  E-REAL-KW      n=25  skip 23 (92%)  keep 2  needs_decision 0
+  E-REAL-DEAD    n= 3  skip  3 (100%)  keep 0  needs_decision 0
+  E-REAL-AUTHZ   n= 4  skip  4 (100%)  keep 0  needs_decision 0
+  E-CONSTRUCTED  n=10  skip  4 (40%)  keep 5  needs_decision 1
+outcome agrees with expected: 38/42; outcome AND reason: 34/42
+confusion (expected -> screen): {'keep->keep': 3, 'needs_decision->needs_decision': 1, 'skip->keep': 4, 'skip->skip': 34}
+HARD subset (deciding label from an independent reader): n=27, outcome agrees 25/27
+BASELINE skip-everything (audit note R3): real 32/32 vs screen 30/32; hard 27/27 vs screen 25/27; CONSTRUCTED 6/10 vs screen 8/10; real keeps 2, of which expected keep 0
+
+Disagreements (outcome or reason):
+  E-REAL-KW:gitlab:8556658002                                expected skip:fit  screen keep:None  [hard] Senior Applied AI Engineer, Enterprise AI | Remote, United States
+  E-REAL-KW:gitlab:8738179002                                expected skip:fit  screen keep:None  [hard] Senior Software Engineer, Security Factory: Code S | Remote, Canada; Remote, United States
+  E-REAL-AUTHZ:gitlab:8859063002                             expected skip:authorization  screen skip:filter: rule 1: 1 of 6 role/skill words (need >= 2)  [hard] Support Engineer, U.S. Government Support (SHIFT) | Remote, United States
+  E-REAL-AUTHZ:stripe:7981587                                expected skip:location,authorization  screen skip:filter: rule 1: 0 of 6 role/skill words (need >= 2)  [hard] Technical Customer Support Associate - Product Sup | MX- Mexico City
+  E-REAL-AUTHZ:palantir:61eaa54c-e1b7-4064-afad-f7df3d48d652 expected skip:location,authorization  screen skip:filter: rule 1: 1 of 6 role/skill words (need >= 2)  [hard] Neurodivergent Fellowship | New York, NY
+  E-REAL-AUTHZ:palantir:fd952b52-7b9c-4056-a3dd-0bc41fcfe603 expected skip:location,authorization  screen skip:filter: rule 1: 1 of 6 role/skill words (need >= 2)  [hard] Neurodivergent Fellowship | Washington, D.C.
+  E-CONSTRUCTED:CONSTRUCTED-06                               expected skip:fit  screen keep:None  [designed] AI Community Programs Lead | Remote, United States
+  E-CONSTRUCTED:CONSTRUCTED-10                               expected skip:expired  screen keep:None  [designed] ML Engineer, RAG | Remote, United States
+
+Eval proposal (budget 5): items ['CONSTRUCTED:CONSTRUCTED-01', 'CONSTRUCTED:CONSTRUCTED-06', 'CONSTRUCTED:CONSTRUCTED-10', 'CONSTRUCTED:CONSTRUCTED-02']
+  needs_decision ['CONSTRUCTED:CONSTRUCTED-08']  deferred (over budget, queued) ['CONSTRUCTED:CONSTRUCTED-03', 'gitlab:8556658002', 'gitlab:8738179002']
+
+Authorization rule vs JS4's 14 real Claude labels:
+  gitlab:8943456002                                claude ['not_about_work_authorization']  screen not_mentioned
+  gitlab:8928552002                                claude ['not_about_work_authorization']  screen not_mentioned
+  gitlab:8940703002                                claude ['not_about_work_authorization']  screen not_mentioned
+  gitlab:8948559002                                claude ['not_about_work_authorization']  screen not_mentioned
+  gitlab:8859063002                                claude ['requires_existing_authorization']  screen mismatch
+  stripe:8177513                                   claude ['not_about_work_authorization']  screen not_mentioned
+  stripe:7981587                                   claude ['requires_existing_authorization']  screen unclear
+  palantir:6ed76ce8-4156-4b60-b120-403538bd66cd    claude ['unclear']  screen unclear
+  palantir:e65e0d73-1d91-4696-809f-7810ecd474d1    claude ['unclear']  screen unclear
+  palantir:61eaa54c-e1b7-4064-afad-f7df3d48d652    claude ['requires_existing_authorization']  screen unclear
+  palantir:fd952b52-7b9c-4056-a3dd-0bc41fcfe603    claude ['requires_existing_authorization']  screen unclear
+  palantir:c80690ca-704b-46c2-9d95-e4f6e98ce4e2    claude ['unclear']  screen unclear
+  palantir:3531977a-9b2f-40a0-a486-4eeb38e75fc1    claude ['unclear']  screen unclear
+  palantir:2458ba08-de79-4e8f-b553-060f9568727e    claude ['unclear']  screen unclear

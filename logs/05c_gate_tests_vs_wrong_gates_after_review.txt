@@ -1,0 +1,22 @@
+js5.gate                               ran 33, failures  0, errors 0  -> PASS (0 failures expected)
+js5.wrong_gate_w1_timestamp            ran 33, failures  7, errors 0  -> CAUGHT by 7 of 33 tests
+    FAIL ContentBinding.test_posting_changed_in_source_after_approval
+    FAIL ContentBinding.test_posting_gone_from_source
+    FAIL ContentBinding.test_proposal_file_edited_after_approval
+    FAIL ContentBinding.test_proposal_file_edited_and_stored_digest_updated
+    FAIL ContentBinding.test_title_changed_in_source_after_approval
+    FAIL ExitStates.test_refuse_outranks_defer
+    FAIL HappyPath.test_every_check_is_recorded
+js5.wrong_gate_w2_stored_digest        ran 33, failures  6, errors 0  -> CAUGHT by 6 of 33 tests
+    FAIL ContentBinding.test_posting_changed_in_source_after_approval
+    FAIL ContentBinding.test_posting_gone_from_source
+    FAIL ContentBinding.test_proposal_file_edited_after_approval
+    FAIL ContentBinding.test_title_changed_in_source_after_approval
+    FAIL ExitStates.test_refuse_outranks_defer
+    FAIL HappyPath.test_every_check_is_recorded
+js5.wrong_gate_w3_proposal_file        ran 33, failures  5, errors 0  -> CAUGHT by 5 of 33 tests
+    FAIL ContentBinding.test_posting_changed_in_source_after_approval
+    FAIL ContentBinding.test_posting_gone_from_source
+    FAIL ContentBinding.test_title_changed_in_source_after_approval
+    FAIL ExitStates.test_refuse_outranks_defer
+    FAIL HappyPath.test_every_check_is_recorded

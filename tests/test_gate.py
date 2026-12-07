@@ -111,6 +111,12 @@ class StopsCounting(Base):
         self.assertExit(r, "REFUSE", "not_expired")
 
 
+    def test_approval_dated_before_the_proposal_was_created_refused(self):
+        # audit note R1: an approval cannot approve content that did not yet exist
+        self.approve(at=T0 - timedelta(minutes=5))
+        self.assertExit(self.decide(now=T0 + timedelta(minutes=10)), "REFUSE", "not_expired")
+
+
 class ContentBinding(Base):
     """The fingerprint. These are the tests the wrong gates must fail."""
 

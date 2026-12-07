@@ -36,7 +36,8 @@ def load(ptr):
         return {"label": Path(ptr["report"]).stem.removeprefix("run_"), "fetched_at": report["started_at"],
                 "boards": [b for b, e in per_board.items() if e["status"] == "ok"],
                 "postings": {f"{p['board']}:{p['id']}": p for p in ps}, "evidence_sha256": hashes,
-                "constructed": bool(ptr.get("constructed"))}
+                # either file may say CONSTRUCTED; neither may un-say it (audit note R2)
+                "constructed": bool(ptr.get("constructed") or report.get("constructed"))}
     if kind == "constructed":
         raw = Path(ptr["file"]).read_bytes()
         d = json.loads(raw)

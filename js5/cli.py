@@ -9,7 +9,9 @@
         (gate/execute --source <pointer.json> re-verifies against another source, e.g. a re-check)
     python3 -B -m js5.cli pause --by om | unpause --by om
 
---now <iso> overrides the clock (tests and the recorded trigger only).
+--now <iso> overrides the clock on propose, rehearsal approve, revoke, gate (dry run) and pause, for tests
+and the recorded trigger. `execute` and `approve --mode live` have no --now: the path that acts, and Om's
+approval, use the real clock (audit note R1: a backdated clock let a live EXECUTE through on stale data).
 """
 import argparse
 import json
@@ -37,7 +39,12 @@ class Paths:
 
 
 def _now(s):
-    return datetime.fromisoformat(s) if s else datetime.now(timezone.utc).replace(microsecond=0)
+    if not s:
+        return datetime.now(timezone.utc).replace(microsecond=0)
+    t = datetime.fromisoformat(s)
+    if t.tzinfo is None:
+        raise SystemExit(f"--now {s!r} has no timezone offset; give one, e.g. +00:00")
+    return t
 
 
 def _register(P):
@@ -82,6 +89,9 @@ def cmd_approve(P, a):
         print(f"REFUSED TO RECORD: --digest {a.digest} does not match this proposal's content ({shown}). "
               f"Approve only the digest you were shown.")
         return 2
+    if a.now and a.mode == "live":
+        print("REFUSED TO RECORD: --now is not accepted for a live approval; it is dated by the real clock.")
+        return 2
     decisions = dict(d.split("=", 1) for d in a.decide or [])
     rec = approvals.approve(P.approvals, a.proposal_id, a.digest, approver=getattr(a, "as"), mode=a.mode,
                             now=_now(a.now), hours=a.hours, decisions=decisions, note=a.note)
@@ -97,7 +107,7 @@ def cmd_revoke(P, a):
 def _decide_or_execute(P, a, do_execute):
     p = _load_proposal(P, a.proposal_id)
     src = source.load_pointer(Path(a.source) if a.source else P.current)
-    kw = dict(now=_now(a.now), mode=a.mode, register=_register(P), paused=P.paused.exists())
+    kw = dict(now=_now(getattr(a, "now", None)), mode=a.mode, register=_register(P), paused=P.paused.exists())
     recs = approvals.load(P.approvals)
     if do_execute:
         r, path = gate.execute(p, recs, src, outbox=P.outbox, **kw)
@@ -141,7 +151,9 @@ def main(argv=None):
     s.add_argument("--note"); s.add_argument("--now")
     for name in ("gate", "execute"):
         s = sub.add_parser(name); s.add_argument("proposal_id"); s.add_argument("--mode", required=True, choices=["live", "rehearsal"])
-        s.add_argument("--now"); s.add_argument("--source", help="a source pointer file other than state/current_source.json")
+        if name == "gate":
+            s.add_argument("--now")
+        s.add_argument("--source", help="a source pointer file other than state/current_source.json")
     for name in ("pause", "unpause"):
         s = sub.add_parser(name); s.add_argument("--by", required=True); s.add_argument("--now")
     a = ap.parse_args(argv)
