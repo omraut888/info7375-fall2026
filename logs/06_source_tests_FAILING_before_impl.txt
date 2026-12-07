@@ -1,0 +1,5 @@
+# 2026-12-07T23:31:27Z  python3 -B -m unittest tests.test_source   (BEFORE js5/source.py exists)
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

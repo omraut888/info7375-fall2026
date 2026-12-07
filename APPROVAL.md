@@ -176,6 +176,84 @@ dropped. The deferred ids are inside the digest, so Om's approval covers
 
 *(Pending: section 8 is appended by the build, from `state/proposals/`.)*
 
-## 9. Evaluation result (filled in after the run)
+## 9. Evaluation result (filled in 2026-12-07 from `logs/07_eval_run.txt`, `logs/eval_result.json`)
 
-*(Pending: section 9 is appended from `logs/` after the eval runs.)*
+Run once, over the set committed in `54503f2` before `js5/screen.py` existed.
+Nothing in the screen was changed after seeing these numbers.
+
+**Skip rate: 34 of 42 = 81.0%** (target ≥ 50%). By pool:
+
+| Pool | n | skip | keep | needs_decision |
+|---|---|---|---|---|
+| E-REAL-KW | 25 | 23 (92%) | 2 | 0 |
+| E-REAL-DEAD | 3 | 3 | 0 | 0 |
+| E-REAL-AUTHZ | 4 | 4 | 0 | 0 |
+| E-CONSTRUCTED | 10 | 4 | 5 | 1 |
+
+On the 32 real items alone: 30 skipped (94%).
+
+**Agreement with the expected outcome:** 38 of 42 on outcome; 34 of 42 on
+outcome *and* reason. Confusion (expected → screen): skip→skip 34,
+keep→keep 3, needs_decision→needs_decision 1, **skip→keep 4**, keep→skip 0.
+**Hard subset** (deciding label from an independent reader): 25 of 27.
+
+**What embarrassed the screen (every disagreement, by name):**
+
+1. **Two real false keeps, both judged by Om.** gitlab `8556658002` *Senior
+   Applied AI Engineer* (Om: "they want someone who's already taken complex
+   AI projects from figuring out the problem to shipping the solution on
+   their own") and gitlab `8738179002` *Senior Software Engineer, Code
+   Security* (Om: "substantial production Go or Rust experience and hands-on
+   application security work"). Both pass JS3's rules 1–4 ("Senior" is not a
+   seniority word; JS3 FILTER.md lists that as a known limit), both are
+   US-remote, neither mentions sponsorship. **These two are the entire real
+   shortlist** (section 8). The screen cannot see what Om saw.
+2. **CONSTRUCTED-06, the keyword-stuffed community role, was kept**, as
+   designed: all six skill words, no sales title word, no years minimum.
+3. **CONSTRUCTED-10, still listed but "applications are no longer being
+   accepted", was kept**, as designed: the screen's "live" means present in
+   the source, and it does not read closure text (pinned by
+   `tests/test_screen.py::ExpiredTextIsNotRead`).
+4. **The 4 real authorization mismatches were skipped for the wrong
+   reason.** All four fail rule 1 (0–1 skill words) before authorization is
+   ever read. Predicted in section 6 ("easy skips"); counted here as
+   reason-disagreements, not as authorization catches. **The screen's
+   authorization rule was exercised on real text only through the
+   cross-check below.**
+
+**A finding the design did not anticipate: the budget ranks keyword
+stuffing first.** Section 7 ranks by number of skill words. In the eval
+proposal (`logs/07`), the 5 slots went to CONSTRUCTED-01 (6 words),
+CONSTRUCTED-06 (6, the stuffed one), CONSTRUCTED-10 (5, the closed one),
+CONSTRUCTED-02 (3), and CONSTRUCTED-08 (needs_decision). **CONSTRUCTED-03, a
+genuinely good posting with 3 skill words, was deferred**, along with both
+real false keeps. Nothing was dropped (all three are in `deferred[]`), but
+the attention budget spent two of five slots on postings a reader would
+reject at once, and pushed a good one to the next review. Not fixed
+tonight: changing the ranking after seeing the eval would be tuning to the
+test. Recorded for Om (FRICTIONAL.md entry 8).
+
+**The authorization rule vs JS4's 14 real Claude labels** (JS4
+`logs/authz_20261130T091131Z.json`): 10 of 14 agree on category.
+- `not_about_work_authorization` (travel visas, the Visa card network) →
+  screen `not_mentioned`: **5 of 5**.
+- `unclear` (Palantir Singapore "particularly interested") → screen
+  `unclear`: **5 of 5**.
+- `requires_existing_authorization` → screen `mismatch` **1 of 4** (gitlab
+  `8859063002`, "you must be a United States Citizen"); the other 3 →
+  screen `unclear`, i.e. `needs_decision`. Two are Palantir's "What We
+  Require Eligibility to work in the United States"; one is stripe
+  `7981587`, where the located "sentence" is a whole run-together
+  requirements section (the same splitter limit JS4 EVIDENCE.md check 4
+  reports).
+- **Direction of every disagreement:** the screen asks Om where Claude
+  would have skipped. None of Claude's 4 hard requirements became a `keep`.
+
+**What this evaluation does not show:**
+- that the 3 good CONSTRUCTED postings resemble real good postings; no real
+  posting in the pool was a good fit, so the screen's ability to *keep* a
+  real good posting is untested;
+- anything about the screen's location rule beyond the ATS strings in this
+  pool (the label and the screen read the same field: "easy");
+- independence of the 3 `claude-code-reading` fit labels (stripe `8338845`,
+  `8399913`, `8417797`), which are mine.

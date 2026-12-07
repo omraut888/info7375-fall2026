@@ -124,3 +124,17 @@ reverse it.
     per stub are.
 - **Refactor made for this:** `gate.decide` gained a `binding=` parameter
   (default: the real `bind_to_content`). The full suite still passes (73).
+
+## 8. The attention budget's ranking rewards keyword stuffing (found by the eval; not fixed)
+
+- **Date:** 2026-12-07
+- **What happened:** APPROVAL.md section 7 (written before the eval) ranks
+  postings by number of JS3 skill words. In the eval proposal (`logs/07`),
+  the keyword-stuffed CONSTRUCTED-06 and the closed CONSTRUCTED-10 took 2 of
+  the 5 slots, and the genuinely good CONSTRUCTED-03 (3 skill words) was
+  deferred to the next review. Nothing was dropped; the order was wrong.
+- **What was changed:** nothing. Changing the ranking after seeing the eval
+  would be tuning to the test set. The finding is in APPROVAL.md section 9.
+- **For Om:** candidates are ranking by fewest flags, or by queue age only
+  (FIFO), with a fresh evaluation set to measure it.
+- **Source:** Claude Code (the eval run).
