@@ -1,0 +1,5 @@
+# 2026-12-07T23:18Z  start-of-build sibling fingerprint. Captured by an inline script (same method as tools/sibling_fingerprint.py, which did not exist yet) BEFORE any file was written in this repo, into the session scratchpad; copied here unchanged. JS1-JS3 lines match JS4's logs/32 (its end-of-build record).
+js1-contract-and-watch 3706cd5fe1c91d89881a63a5bd845d261df4f2f6 156 7f3f97f0af01dc22c81b2c069e285bcd2f69d98b01a9ac34f4e97718abb6b8bf ?? SIGNOFF-DRAFT.md
+js2-loop-tools-diff b6e9aab6f4989a01d92438faa6d60fb2b7ea6cec 98 10edb4e375620f02f214d0637d104a27821f4359cdd3e8bd586e51cebac2c329 (clean)
+js3-filter-tool-score 11b0cfadc30d83d4461c89ed6613f5a410d84f08 146 a2fcca2a93c289208398cebaaec6dcfe71f2e34ed2aab354f24232f3c277534a (clean)
+js4-plan-evidence-memory c603950e96d0fa79bfc7db3171aae1f1a89c0fa7 278 c8fffbabcd894376dd02547ce2870d8326327de9c02e2437e80a180a21b8600e ?? SIGNOFF-DRAFT.md

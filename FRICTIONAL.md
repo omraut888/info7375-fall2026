@@ -218,3 +218,18 @@ reverse it.
   modes (wrong quote, missing quote, unparseable link, missing target,
   external link).
 - **Source:** Claude Code (noticed because the count looked low).
+
+## 13. `tools/live_recheck.py` was written before its test; it was never run live
+
+- **Date:** 2026-12-07
+- **What:** The DEFER's "ask a person to authorize a live re-check" needed a
+  real command for Om. `tools/live_recheck.py` (JS2's loop via `js4.collect`,
+  root = this project, owner-only) was written first and
+  `tests/test_live_recheck.py` (offline, JS2's FakeFetch) after it, so it was
+  **not test-first**. Stated so "test-first" in the README does not
+  overclaim. It lives in `tools/`, not `js5/`, so the gate package stays
+  free of network imports.
+- **Not run live:** by FRICTIONAL.md entry 1. The offline test made 3 fake
+  requests and wrote only under a temp root; the sibling fingerprint was
+  unchanged afterwards.
+- **Source:** Claude Code.
