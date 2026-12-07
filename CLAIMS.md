@@ -9,6 +9,10 @@ graph LR
   C1 --> C1e0["logs/eval_result.json"]
   C1 --> C1e1["logs/eval_result.json"]
   C1 --> C1e2["logs/eval_result.json"]
+  C1 --> C1e3["logs/eval_result.json"]
+  C1 --> C1e4["logs/eval_result.json"]
+  C1 --> C1e5["logs/eval_result.json"]
+  C1 --> C1e6["logs/eval_result.json"]
   C2["C2: SUPPORTED"]
   C2 --> C2e0["logs/eval_result.json"]
   C2 --> C2e1["logs/eval_result.json"]
@@ -17,6 +21,7 @@ graph LR
   C3b --> C3be1["{JS4_ROOT}/logs/run_20261130T121146Z.json"]
   C3b --> C3be2["state/gate_log.jsonl"]
   C3b --> C3be3["state/gate_log.jsonl"]
+  C3b --> C3be4["state/gate_log.jsonl"]
   C4["C4: SUPPORTED"]
   C4 --> C4e0["{JS4_ROOT}/logs/worker_b_hand_worksheet_judged.md"]
   C4 --> C4e1["{JS4_ROOT}/logs/worker_b_hand_worksheet_judged.md"]
@@ -41,11 +46,12 @@ graph LR
   C8 --> C8e0["state/gate_log.jsonl"]
   C8 --> C8e1["state/gate_log.jsonl"]
   C8 --> C8e2["state/gate_log.jsonl"]
+  C8 --> C8e3["state/gate_log.jsonl"]
   C9["C9: SUPPORTED"]
-  C9 --> C9e0["logs/05b_gate_tests_vs_wrong_gates_rerun.txt"]
-  C9 --> C9e1["logs/05b_gate_tests_vs_wrong_gates_rerun.txt"]
-  C9 --> C9e2["logs/05b_gate_tests_vs_wrong_gates_rerun.txt"]
-  C9 --> C9e3["logs/05b_gate_tests_vs_wrong_gates_rerun.txt"]
+  C9 --> C9e0["logs/05c_gate_tests_vs_wrong_gates_after_review.txt"]
+  C9 --> C9e1["logs/05c_gate_tests_vs_wrong_gates_after_review.txt"]
+  C9 --> C9e2["logs/05c_gate_tests_vs_wrong_gates_after_review.txt"]
+  C9 --> C9e3["logs/05c_gate_tests_vs_wrong_gates_after_review.txt"]
   C10["C10: SUPPORTED"]
   C10 --> C10e0["state/proposals/p-20261207T233506Z-5ddf5aa2.json"]
   C10 --> C10e1["logs/10_real_proposal.txt"]
@@ -58,14 +64,14 @@ graph LR
 
 | Claim | Text | Status | Evidence (re-read by the checker) |
 |---|---|---|---|
-| C1 | The screen skipped 34 of 42 evaluation postings (81.0%), above the 50% target. | **SUPPORTED** | `json` logs/eval_result.json `skipped`<br>`json` logs/eval_result.json `n`<br>`json` logs/eval_result.json `skip_rate` |
+| C1 | The screen skipped 34 of 42 evaluation postings (81.0%). This is not evidence of judgment: every real item is expected 'skip', so a screen that skips everything agrees on 32/32 real items where this screen agrees on 30/32, and neither real item it kept was expected to be kept. | **SUPPORTED** | `json` logs/eval_result.json `skipped`<br>`json` logs/eval_result.json `n`<br>`json` logs/eval_result.json `skip_rate`<br>`json` logs/eval_result.json `baseline_skip_all.real_agree_skip_all`<br>`json` logs/eval_result.json `baseline_skip_all.real_agree_screen`<br>`json` logs/eval_result.json `baseline_skip_all.real_n`<br>`json` logs/eval_result.json `baseline_skip_all.real_screen_keeps_expected_keep` |
 | C2 | On the 32 real evaluation postings alone, the screen skipped 30. | **SUPPORTED** | `count` logs/eval_result.json `rows`<br>`count` logs/eval_result.json `rows` |
-| C3b | Both shortlisted postings were present in JS4 run 20261130T121146Z (fetched 2026-11-30T12:11:46Z); no record says whether they are live now, and the gate deferred for that reason. | **SUPPORTED** | `count` {JS4_ROOT}/logs/checks_20261130T121146Z.json `rows`<br>`json` {JS4_ROOT}/logs/run_20261130T121146Z.json `started_at`<br>`jsonl` state/gate_log.jsonl `checks.6.detail`<br>`jsonl` state/gate_log.jsonl `checks.11.detail` |
+| C3b | Both shortlisted postings were present in JS4 run 20261130T121146Z (fetched 2026-11-30T12:11:46Z); no record says whether they are live now, and a rehearsal dry-run of the gate (claude-code's approval, not Om's) deferred for that reason. | **SUPPORTED** | `count` {JS4_ROOT}/logs/checks_20261130T121146Z.json `rows`<br>`json` {JS4_ROOT}/logs/run_20261130T121146Z.json `started_at`<br>`jsonl` state/gate_log.jsonl `checks.6.detail`<br>`jsonl` state/gate_log.jsonl `checks.11.detail`<br>`jsonl` state/gate_log.jsonl `mode` |
 | C4 | Both postings on the real shortlist were judged not relevant by Om in JS4's hand worksheet (H03 and H04), and JS5's screen kept them anyway. | **SUPPORTED** | `grep` {JS4_ROOT}/logs/worker_b_hand_worksheet_judged.md `^## H03\. \[gitlab\] id 8556658002(?:(?!\n## H)[\s\S])*?\*\*Hand verdict \(relevant / not relevant\):\*\* not relevant`<br>`grep` {JS4_ROOT}/logs/worker_b_hand_worksheet_judged.md `^## H04\. \[gitlab\] id 8738179002(?:(?!\n## H)[\s\S])*?\*\*Hand verdict \(relevant / not relevant\):\*\* not relevant`<br>`json` state/proposals/p-20261207T233506Z-5ddf5aa2.json `items.0.id`<br>`json` state/proposals/p-20261207T233506Z-5ddf5aa2.json `items.1.id` |
 | C5 | When a shortlisted posting changed after approval, the real gate refused with a digest mismatch naming exactly that posting, and delivered nothing. | **SUPPORTED** | `json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.real.exit`<br>`json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.real.failed_checks`<br>`json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.real.changed_items`<br>`json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.real.delivered`<br>`json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.real.digest_detail` |
 | C6 | All three wrong gates executed on the changed posting and delivered a stale 'sponsorship_not_mentioned' flag. | **SUPPORTED** | `json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.W1_timestamp.exit`<br>`json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.W2_stored_digest.exit`<br>`json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.W3_proposal_file.exit`<br>`grep` logs/trigger/wrong_gate_outbox/W1_timestamp/rehearsal/delivery_5ddf5aa2cabc.md ``8738179002`[^#]*- flags: sponsorship_not_mentioned`<br>`grep` logs/trigger/wrong_gate_outbox/W2_stored_digest/rehearsal/delivery_5ddf5aa2cabc.md ``8738179002`[^#]*- flags: sponsorship_not_mentioned`<br>`grep` logs/trigger/wrong_gate_outbox/W3_proposal_file/rehearsal/delivery_5ddf5aa2cabc.md ``8738179002`[^#]*- flags: sponsorship_not_mentioned` |
 | C7 | The prediction was committed before the trigger code existed. | **SUPPORTED** | `git_before` PREDICTION.md → tools/trigger.py |
-| C8 | On the real source the gate deferred and asked a person to authorize a live re-check. | **SUPPORTED** | `jsonl` state/gate_log.jsonl `exit`<br>`jsonl` state/gate_log.jsonl `source.label`<br>`jsonl` state/gate_log.jsonl `checks.11.detail` |
-| C9 | Each of the three wrong gates is caught by assertion failures in the gate tests, with zero test errors. | **SUPPORTED** | `grep` logs/05b_gate_tests_vs_wrong_gates_rerun.txt `w1_timestamp +ran 32, failures +7, errors 0 +-> CAUGHT`<br>`grep` logs/05b_gate_tests_vs_wrong_gates_rerun.txt `w2_stored_digest +ran 32, failures +6, errors 0 +-> CAUGHT`<br>`grep` logs/05b_gate_tests_vs_wrong_gates_rerun.txt `w3_proposal_file +ran 32, failures +5, errors 0 +-> CAUGHT`<br>`grep` logs/05b_gate_tests_vs_wrong_gates_rerun.txt `^js5\.gate +ran 32, failures +0` |
+| C8 | On the real source, a rehearsal dry-run of the gate (under claude-code's rehearsal approval; no live approval exists) deferred and asked a person to authorize a live re-check. | **SUPPORTED** | `jsonl` state/gate_log.jsonl `exit`<br>`jsonl` state/gate_log.jsonl `source.label`<br>`jsonl` state/gate_log.jsonl `checks.11.detail`<br>`jsonl` state/gate_log.jsonl `mode` |
+| C9 | Each of the three wrong gates is caught by assertion failures in the gate tests, with zero test errors (re-run after the review fixes, logs/05c). | **SUPPORTED** | `grep` logs/05c_gate_tests_vs_wrong_gates_after_review.txt `w1_timestamp +ran 33, failures +7, errors 0 +-> CAUGHT`<br>`grep` logs/05c_gate_tests_vs_wrong_gates_after_review.txt `w2_stored_digest +ran 33, failures +6, errors 0 +-> CAUGHT`<br>`grep` logs/05c_gate_tests_vs_wrong_gates_after_review.txt `w3_proposal_file +ran 33, failures +5, errors 0 +-> CAUGHT`<br>`grep` logs/05c_gate_tests_vs_wrong_gates_after_review.txt `^js5\.gate +ran 33, failures +0` |
 | C10 | The real proposal's only source was 179 hours old when it was built. | **SUPPORTED** | `json` state/proposals/p-20261207T233506Z-5ddf5aa2.json `source_age_hours`<br>`grep` logs/10_real_proposal.txt `179\.39 h old at proposal time` |
-| C11 | No live approval exists; the only approval is a rehearsal approval by claude-code. | **SUPPORTED** | `absent` state/approvals.jsonl `\"mode\": \"live\"`<br>`jsonl` state/approvals.jsonl `mode`<br>`jsonl` state/approvals.jsonl `approver`<br>`jsonl` state/gate_log.jsonl `checks.1.detail` |
+| C11 | No live approval exists; the only approval is a rehearsal approval by claude-code. | **SUPPORTED** | `absent` state/approvals.jsonl `"mode"\s*:\s*"live"`<br>`jsonl` state/approvals.jsonl `mode`<br>`jsonl` state/approvals.jsonl `approver`<br>`jsonl` state/gate_log.jsonl `checks.1.detail` |

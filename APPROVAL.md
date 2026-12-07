@@ -282,3 +282,24 @@ test. Recorded for Om (FRICTIONAL.md entry 8).
   pool (the label and the screen read the same field: "easy");
 - independence of the 3 `claude-code-reading` fit labels (stripe `8338845`,
   `8399913`, `8417797`), which are mine.
+
+### 9a. Amendment after the cold review (2026-12-07, audit note R3/R4; nothing above edited)
+
+- **The skip rate is not evidence of the screen's judgment.** Every one of
+  the 32 real items is expected `skip`, so a screen that skips everything
+  agrees on **32 / 32** real items and **27 / 27** hard items; this screen
+  agrees on 30 / 32 and 25 / 27 (`logs/07b_eval_run_with_baseline.txt`,
+  `baseline_skip_all` in `logs/eval_result.json`). The screen beats the
+  skip-everything baseline only on the 10 CONSTRUCTED items (8 / 10 vs
+  6 / 10), which I wrote. The "≥ 50%" target was the brief's; meeting it
+  says the pool is bad, not that the screen is good.
+- **Precision on real keeps is 0 / 2.** Both real postings the screen kept
+  (gitlab `8556658002`, `8738179002`) were expected `skip`, and they are the
+  whole real shortlist.
+- **18 of the 27 hard labels are Om's JS3 reject-audit labels, the data
+  JS3's rule 4 was designed on.** JS5's screen *is* JS3's filter plus rule 4,
+  so agreement on those items is partly agreement with its own training
+  data. "Independent reader" meant independent of JS5, not of JS3.
+- Not changed: the set, the screen, the labels. The amendment changes only
+  what the numbers are claimed to show.
+

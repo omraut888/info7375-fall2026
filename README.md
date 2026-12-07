@@ -3,7 +3,10 @@
 **Om Raut** · INFO 7375, Fall 2026 · Job-Search Agent 5 · due 2026-12-13 ·
 folder `js5-gate-register-run/`
 
-Built overnight 2026-12-07/08 (UTC) by Claude Code under Om's constraints
+Built in one overnight session by Claude Code (the commits span about 30
+minutes of clock time, 2026-12-07 23:19–23:49 UTC, plus the review fixes
+after; commit order shows staging order, not writing order — audit note
+R6). Built under Om's constraints
 (plan and self-review before code, test-first, no API calls, no push,
 siblings read-only, stop after a repeated failure). **Om has not reviewed it
 yet. The decision and the sign-off are his** (`SIGNOFF-DRAFT.md`).
@@ -31,14 +34,15 @@ JS5 adds the step between "the agent has a shortlist" and "the agent acts":
 
 | | |
 |---|---|
-| Evaluation skip rate | **34 / 42 = 81.0%** (target ≥ 50%); real items 30 / 32 |
+| Evaluation skip rate | **34 / 42 = 81.0%** (target ≥ 50%), **but a skip-everything screen does better on real data**: 32 / 32 vs 30 / 32; precision on real keeps 0 / 2 (APPROVAL.md 9a) |
 | Agreement with pre-registered expectations | outcome 38 / 42; hard subset 25 / 27 |
 | Real shortlist | **2 postings, both already judged not relevant by Om** |
-| Real gate tonight | **DEFER** (evidence 179 h old; "ask a person to authorize a live re-check"); live mode **REFUSE** (no Om approval) |
+| Real gate tonight (rehearsal dry-run) | **DEFER** (evidence 179 h old; "ask a person to authorize a live re-check"); live mode **REFUSE** (no Om approval) |
 | Controlled failure | posting edited after approval → **REFUSE**, digest `5ddf5aa2…` ≠ `dd844db1…`, changed item named; 3 wrong gates **EXECUTED** and delivered a stale sponsorship flag |
-| Wrong gates caught by tests | W1 7, W2 6, W3 5 failures; 0 errors |
+| Wrong gates caught by tests | W1 7, W2 6, W3 5 failures of 33; 0 errors (`logs/05c`) |
+| Cold review | 12 findings, 9 not predicted; 2 gate bugs fixed test-first (`packet/09-audit-note.md`) |
 | Claims | 11 / 11 supported; 1 orphan removed |
-| Siblings | byte-identical start and end (`logs/00`, `logs/16`) |
+| Siblings | byte-identical start and end (`logs/00` vs `logs/16`, written at the end of the build) |
 
 ## Starting point (all read-only, read in place)
 
@@ -68,16 +72,16 @@ python3 -B tools/build_eval_set.py                       # logs/01  pre-register
 git checkout -q 7f96e98 && python3 -B -m unittest discover -s tests -t .; git checkout -q main
                                                            # logs/02  tests only, no implementation: errors
 python3 -B -m unittest discover -s tests -t .              # full suite (logs/04 at that point; logs/15 final)
-python3 -B tools/gate_vs_wrong_stubs.py                    # logs/05, 05b  real gate vs W1-W3
-python3 -B tools/run_eval.py                               # logs/07, logs/eval_result.json
+python3 -B tools/gate_vs_wrong_stubs.py                    # logs/05, 05b, 05c  real gate vs W1-W3
+python3 -B tools/run_eval.py                               # logs/07 (07b adds the skip-all baseline), logs/eval_result.json
 python3 -B tools/pii_scan.py                               # logs/09
 python3 -B -m js5.cli propose                              # logs/10  (real clock: a new proposal id)
 python3 -B -m js5.cli gate <proposal_id> --mode rehearsal  # logs/11  DEFER
 python3 -B -m js5.cli gate <proposal_id> --mode live       # logs/11  REFUSE
 python3 -B tools/trigger.py                                # logs/12, logs/trigger/  (proposal id is pinned to p-20261207T233506Z-5ddf5aa2)
-python3 -B -m js5.cli execute <proposal_id> --mode rehearsal --source evidence/unchanged/pointer.json   # logs/13
-python3 -B tools/check_claims.py                           # logs/14a-c, CLAIMS.md
-python3 -B tools/check_links.py                            # packet links
+python3 -B -m js5.cli execute <proposal_id> --mode rehearsal --source evidence/unchanged/pointer.json   # logs/13 (then had --now; execute no longer takes it)
+python3 -B tools/check_claims.py                           # logs/14a-c, 14e, CLAIMS.md
+python3 -B tools/check_links.py                            # packet links (sibling links need JS1-JS4 beside this folder on the Desktop)
 python3 -B tools/sibling_fingerprint.py                    # logs/16 vs logs/00
 ```
 

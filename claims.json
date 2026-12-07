@@ -3,7 +3,7 @@
  "claims": [
   {
    "id": "C1",
-   "text": "The screen skipped 34 of 42 evaluation postings (81.0%), above the 50% target.",
+   "text": "The screen skipped 34 of 42 evaluation postings (81.0%). This is not evidence of judgment: every real item is expected 'skip', so a screen that skips everything agrees on 32/32 real items where this screen agrees on 30/32, and neither real item it kept was expected to be kept.",
    "evidence": [
     {
      "kind": "json",
@@ -22,8 +22,33 @@
      "file": "logs/eval_result.json",
      "path": "skip_rate",
      "equals": 0.8095
+    },
+    {
+     "kind": "json",
+     "file": "logs/eval_result.json",
+     "path": "baseline_skip_all.real_agree_skip_all",
+     "equals": 32
+    },
+    {
+     "kind": "json",
+     "file": "logs/eval_result.json",
+     "path": "baseline_skip_all.real_agree_screen",
+     "equals": 30
+    },
+    {
+     "kind": "json",
+     "file": "logs/eval_result.json",
+     "path": "baseline_skip_all.real_n",
+     "equals": 32
+    },
+    {
+     "kind": "json",
+     "file": "logs/eval_result.json",
+     "path": "baseline_skip_all.real_screen_keeps_expected_keep",
+     "equals": 0
     }
-   ]
+   ],
+   "revised": "audit note R3: was 'The screen skipped 34 of 42 evaluation postings (81.0%), above the 50% target.' -- the target framing overclaimed"
   },
   {
    "id": "C2",
@@ -60,7 +85,7 @@
   },
   {
    "id": "C3b",
-   "text": "Both shortlisted postings were present in JS4 run 20261130T121146Z (fetched 2026-11-30T12:11:46Z); no record says whether they are live now, and the gate deferred for that reason.",
+   "text": "Both shortlisted postings were present in JS4 run 20261130T121146Z (fetched 2026-11-30T12:11:46Z); no record says whether they are live now, and a rehearsal dry-run of the gate (claude-code's approval, not Om's) deferred for that reason.",
    "replaces": "C3 'Every shortlisted job is live.' -- removed as an ORPHAN (no supporting record; logs/14a, FRICTIONAL.md entry 10)",
    "evidence": [
     {
@@ -96,8 +121,16 @@
      "line": 1,
      "path": "checks.11.detail",
      "contains": "fetched 179.4 h ago (> 72 h)"
+    },
+    {
+     "kind": "jsonl",
+     "file": "state/gate_log.jsonl",
+     "line": 1,
+     "path": "mode",
+     "equals": "rehearsal"
     }
-   ]
+   ],
+   "revised": "audit note R7: 'the gate deferred' did not say the run was a rehearsal"
   },
   {
    "id": "C4",
@@ -219,7 +252,7 @@
   },
   {
    "id": "C8",
-   "text": "On the real source the gate deferred and asked a person to authorize a live re-check.",
+   "text": "On the real source, a rehearsal dry-run of the gate (under claude-code's rehearsal approval; no live approval exists) deferred and asked a person to authorize a live re-check.",
    "evidence": [
     {
      "kind": "jsonl",
@@ -241,32 +274,40 @@
      "line": 1,
      "path": "checks.11.detail",
      "contains": "stop and ask a person to authorize a live re-check"
+    },
+    {
+     "kind": "jsonl",
+     "file": "state/gate_log.jsonl",
+     "line": 1,
+     "path": "mode",
+     "equals": "rehearsal"
     }
-   ]
+   ],
+   "revised": "audit note R7: was 'On the real source the gate deferred ...' without saying rehearsal"
   },
   {
    "id": "C9",
-   "text": "Each of the three wrong gates is caught by assertion failures in the gate tests, with zero test errors.",
+   "text": "Each of the three wrong gates is caught by assertion failures in the gate tests, with zero test errors (re-run after the review fixes, logs/05c).",
    "evidence": [
     {
      "kind": "grep",
-     "file": "logs/05b_gate_tests_vs_wrong_gates_rerun.txt",
-     "regex": "w1_timestamp +ran 32, failures +7, errors 0 +-> CAUGHT"
+     "file": "logs/05c_gate_tests_vs_wrong_gates_after_review.txt",
+     "regex": "w1_timestamp +ran 33, failures +7, errors 0 +-> CAUGHT"
     },
     {
      "kind": "grep",
-     "file": "logs/05b_gate_tests_vs_wrong_gates_rerun.txt",
-     "regex": "w2_stored_digest +ran 32, failures +6, errors 0 +-> CAUGHT"
+     "file": "logs/05c_gate_tests_vs_wrong_gates_after_review.txt",
+     "regex": "w2_stored_digest +ran 33, failures +6, errors 0 +-> CAUGHT"
     },
     {
      "kind": "grep",
-     "file": "logs/05b_gate_tests_vs_wrong_gates_rerun.txt",
-     "regex": "w3_proposal_file +ran 32, failures +5, errors 0 +-> CAUGHT"
+     "file": "logs/05c_gate_tests_vs_wrong_gates_after_review.txt",
+     "regex": "w3_proposal_file +ran 33, failures +5, errors 0 +-> CAUGHT"
     },
     {
      "kind": "grep",
-     "file": "logs/05b_gate_tests_vs_wrong_gates_rerun.txt",
-     "regex": "^js5\\.gate +ran 32, failures +0"
+     "file": "logs/05c_gate_tests_vs_wrong_gates_after_review.txt",
+     "regex": "^js5\\.gate +ran 33, failures +0"
     }
    ]
   },
@@ -294,7 +335,7 @@
     {
      "kind": "absent",
      "file": "state/approvals.jsonl",
-     "regex": "\\\"mode\\\": \\\"live\\\""
+     "regex": "\"mode\"\\s*:\\s*\"live\""
     },
     {
      "kind": "jsonl",
@@ -317,7 +358,8 @@
      "path": "checks.1.detail",
      "contains": "no live approval"
     }
-   ]
+   ],
+   "revised": "audit note R12: the 'absent' pattern depended on exact JSON spacing; now tolerates any"
   }
  ]
 }

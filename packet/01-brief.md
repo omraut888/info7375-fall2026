@@ -30,8 +30,8 @@ None of them asked a person before acting. JS5 adds that step:
 - **The real shortlist is two postings Om already rejected.** The screen
   kept them; Om's hand verdicts said not relevant
   ([CLAIMS.md C4](../CLAIMS.md "quote: Both postings on the real shortlist were judged not relevant by Om in JS4's hand worksheet (H03 and H04), and JS5's screen kept them anyway.")).
-- **The evidence is 7 days old**, so the gate DEFERs and asks a person to
-  authorize a re-check ([CLAIMS.md C8](../CLAIMS.md "quote: On the real source the gate deferred and asked a person to authorize a live re-check.")).
+- **The evidence is 7 days old**, so a rehearsal dry-run of the gate DEFERs
+  and asks a person to authorize a re-check ([CLAIMS.md C8](../CLAIMS.md "quote: a rehearsal dry-run of the gate (under claude-code's rehearsal approval; no live approval exists) deferred and asked a person to authorize a live re-check.")).
 - **The controlled failure was caught**: a posting edited after approval
   was refused by digest mismatch; three wrong gates delivered it
   ([PREDICTION.md outcome](../PREDICTION.md "quote: All as predicted; P4b confirms \"would EXECUTE once fresh\" for W1 and W2.")).
