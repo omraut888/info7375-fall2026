@@ -201,3 +201,20 @@ reverse it.
   being true the moment Om records a live approval. CLAIMS.md is regenerated
   by the checker, which will then say so.
 - **Source:** Claude Code.
+
+## 12. The link checker silently skipped every link whose quote contained a `"`
+
+- **Date:** 2026-12-07
+- **What happened:** The first run of `tools/check_links.py` over the packet
+  reported 65 links. There were 73 `](` in the packet. The 8 missing links
+  were the ones whose quote contained an escaped `\"` (for example Priya's
+  `"fictional": true`): the regex did not match them, so they were neither
+  checked nor reported. A checker that skips what it cannot parse reports
+  "all verified" for links it never read — the same "never ran counted as
+  passed" failure as JS4's harness (FRICTIONAL.md entry 7's lineage).
+- **What was changed:** the regex accepts escaped quotes, and every `](` in a
+  file must belong to a parsed link or the file fails with "unparsed link".
+  Re-run: 73 links, 73 parsed. `tests/test_check_links.py` pins the failure
+  modes (wrong quote, missing quote, unparseable link, missing target,
+  external link).
+- **Source:** Claude Code (noticed because the count looked low).
