@@ -159,3 +159,20 @@ reverse it.
   not carry posting text; the trigger checks the stale flag line. Recorded
   under the outcome, not edited above the line.
 - **Source:** Claude Code.
+
+## 10. An orphan claim, drafted and removed: "Every shortlisted job is live."
+
+- **Date:** 2026-12-07
+- **What happened:** The first draft of `claims.json` (commit `4ae915c`)
+  included C3, "Every shortlisted job is live." — the sentence the brief
+  itself names. The checker marked it **ORPHAN** (`logs/14a`): no record
+  supports it. The newest evidence about these postings is JS4's run of
+  2026-11-30T12:11:46Z, which says they were *present then*; nothing JS5 has
+  says anything about *now*, and JS5 may not fetch (FRICTIONAL.md entry 1).
+  The gate's own `fresh` check refuses to treat 179 h-old presence as
+  liveness, so the packet could not say it either.
+- **What was changed:** C3 was removed and replaced by C3b, which says what
+  the records do support: present in that run, unknown now, and the gate
+  deferred for exactly that reason (`logs/14b`). The removal is its own
+  commit, so the orphan stays visible in history.
+- **Source:** Claude Code.

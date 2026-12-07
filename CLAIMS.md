@@ -12,7 +12,11 @@ graph LR
   C2["C2: SUPPORTED"]
   C2 --> C2e0["logs/eval_result.json"]
   C2 --> C2e1["logs/eval_result.json"]
-  C3["C3: ORPHAN"]
+  C3b["C3b: SUPPORTED"]
+  C3b --> C3be0["{JS4_ROOT}/logs/checks_20261130T121146Z.json"]
+  C3b --> C3be1["{JS4_ROOT}/logs/run_20261130T121146Z.json"]
+  C3b --> C3be2["state/gate_log.jsonl"]
+  C3b --> C3be3["state/gate_log.jsonl"]
   C4["C4: SUPPORTED"]
   C4 --> C4e0["eval/eval_set.json"]
   C4 --> C4e1["{JS4_ROOT}/logs/worker_b_hand_worksheet_judged.md"]
@@ -55,7 +59,7 @@ graph LR
 |---|---|---|---|
 | C1 | The screen skipped 34 of 42 evaluation postings (81.0%), above the 50% target. | **SUPPORTED** | `json` logs/eval_result.json `skipped`<br>`json` logs/eval_result.json `n`<br>`json` logs/eval_result.json `skip_rate` |
 | C2 | On the 32 real evaluation postings alone, the screen skipped 30. | **SUPPORTED** | `count` logs/eval_result.json `rows`<br>`count` logs/eval_result.json `rows` |
-| C3 | Every shortlisted job is live. | **ORPHAN** |  |
+| C3b | Both shortlisted postings were present in JS4 run 20261130T121146Z (fetched 2026-11-30T12:11:46Z); no record says whether they are live now, and the gate deferred for that reason. | **SUPPORTED** | `count` {JS4_ROOT}/logs/checks_20261130T121146Z.json `rows`<br>`json` {JS4_ROOT}/logs/run_20261130T121146Z.json `started_at`<br>`jsonl` state/gate_log.jsonl `checks.6.detail`<br>`jsonl` state/gate_log.jsonl `checks.11.detail` |
 | C4 | Both postings on the real shortlist were judged not relevant by Om before JS5 existed. | **SUPPORTED** | `count` eval/eval_set.json `items`<br>`grep` {JS4_ROOT}/logs/worker_b_hand_worksheet_judged.md `^## H03\. \[gitlab\] id 8556658002`<br>`json` state/proposals/p-20261207T233506Z-5ddf5aa2.json `items.0.id`<br>`json` state/proposals/p-20261207T233506Z-5ddf5aa2.json `items.1.id` |
 | C5 | When a shortlisted posting changed after approval, the real gate refused with a digest mismatch naming exactly that posting, and delivered nothing. | **SUPPORTED** | `json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.real.exit`<br>`json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.real.failed_checks`<br>`json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.real.changed_items`<br>`json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.real.delivered`<br>`json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.real.digest_detail` |
 | C6 | All three wrong gates executed on the changed posting and delivered a stale 'sponsorship_not_mentioned' flag. | **SUPPORTED** | `json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.W1_timestamp.exit`<br>`json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.W2_stored_digest.exit`<br>`json` logs/trigger/results.json `scenarios.P3_fresh_posting_edited.W3_proposal_file.exit`<br>`grep` logs/trigger/wrong_gate_outbox/W1_timestamp/rehearsal/delivery_5ddf5aa2cabc.md ``8738179002`[\s\S]*flags: sponsorship_not_mentioned`<br>`grep` logs/trigger/wrong_gate_outbox/W3_proposal_file/rehearsal/delivery_5ddf5aa2cabc.md ``8738179002`[\s\S]*flags: sponsorship_not_mentioned` |

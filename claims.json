@@ -1,50 +1,328 @@
 {
  "_comment": "Claims the JS5 packet makes, each tied to the record that supports it. Checked by tools/check_claims.py.",
  "claims": [
-  {"id": "C1", "text": "The screen skipped 34 of 42 evaluation postings (81.0%), above the 50% target.",
-   "evidence": [{"kind": "json", "file": "logs/eval_result.json", "path": "skipped", "equals": 34},
-                {"kind": "json", "file": "logs/eval_result.json", "path": "n", "equals": 42},
-                {"kind": "json", "file": "logs/eval_result.json", "path": "skip_rate", "equals": 0.8095}]},
-  {"id": "C2", "text": "On the 32 real evaluation postings alone, the screen skipped 30.",
-   "evidence": [{"kind": "count", "file": "logs/eval_result.json", "path": "rows", "where": {"pool": ["E-REAL-KW", "E-REAL-DEAD", "E-REAL-AUTHZ"]}, "equals": 32},
-                {"kind": "count", "file": "logs/eval_result.json", "path": "rows", "where": {"pool": ["E-REAL-KW", "E-REAL-DEAD", "E-REAL-AUTHZ"], "screen_outcome": "skip"}, "equals": 30}]},
-  {"id": "C3", "text": "Every shortlisted job is live.",
-   "evidence": []},
-  {"id": "C4", "text": "Both postings on the real shortlist were judged not relevant by Om before JS5 existed.",
-   "evidence": [{"kind": "count", "file": "eval/eval_set.json", "path": "items", "where": {"id": [8556658002, 8738179002], "om_fit": "not relevant"}, "equals": 2},
-                {"kind": "grep", "file": "{JS4_ROOT}/logs/worker_b_hand_worksheet_judged.md", "regex": "^## H03\\. \\[gitlab\\] id 8556658002"},
-                {"kind": "json", "file": "state/proposals/p-20261207T233506Z-5ddf5aa2.json", "path": "items.0.id", "equals": 8556658002},
-                {"kind": "json", "file": "state/proposals/p-20261207T233506Z-5ddf5aa2.json", "path": "items.1.id", "equals": 8738179002}]},
-  {"id": "C5", "text": "When a shortlisted posting changed after approval, the real gate refused with a digest mismatch naming exactly that posting, and delivered nothing.",
-   "evidence": [{"kind": "json", "file": "logs/trigger/results.json", "path": "scenarios.P3_fresh_posting_edited.real.exit", "equals": "REFUSE"},
-                {"kind": "json", "file": "logs/trigger/results.json", "path": "scenarios.P3_fresh_posting_edited.real.failed_checks", "equals": ["digest->REFUSE"]},
-                {"kind": "json", "file": "logs/trigger/results.json", "path": "scenarios.P3_fresh_posting_edited.real.changed_items", "equals": ["gitlab:8738179002"]},
-                {"kind": "json", "file": "logs/trigger/results.json", "path": "scenarios.P3_fresh_posting_edited.real.delivered", "equals": null},
-                {"kind": "json", "file": "logs/trigger/results.json", "path": "scenarios.P3_fresh_posting_edited.real.digest_detail", "contains": "recomputed from current source dd844db1b84a37b0b719ec41b4b8dc176353f38de76417ad60ea69cf7581ab96"}]},
-  {"id": "C6", "text": "All three wrong gates executed on the changed posting and delivered a stale 'sponsorship_not_mentioned' flag.",
-   "evidence": [{"kind": "json", "file": "logs/trigger/results.json", "path": "scenarios.P3_fresh_posting_edited.W1_timestamp.exit", "equals": "EXECUTE"},
-                {"kind": "json", "file": "logs/trigger/results.json", "path": "scenarios.P3_fresh_posting_edited.W2_stored_digest.exit", "equals": "EXECUTE"},
-                {"kind": "json", "file": "logs/trigger/results.json", "path": "scenarios.P3_fresh_posting_edited.W3_proposal_file.exit", "equals": "EXECUTE"},
-                {"kind": "grep", "file": "logs/trigger/wrong_gate_outbox/W1_timestamp/rehearsal/delivery_5ddf5aa2cabc.md", "regex": "`8738179002`[\\s\\S]*flags: sponsorship_not_mentioned"},
-                {"kind": "grep", "file": "logs/trigger/wrong_gate_outbox/W3_proposal_file/rehearsal/delivery_5ddf5aa2cabc.md", "regex": "`8738179002`[\\s\\S]*flags: sponsorship_not_mentioned"}]},
-  {"id": "C7", "text": "The prediction was committed before the trigger code existed.",
-   "evidence": [{"kind": "git_before", "first": "PREDICTION.md", "then": "tools/trigger.py"}]},
-  {"id": "C8", "text": "On the real source the gate deferred and asked a person to authorize a live re-check.",
-   "evidence": [{"kind": "jsonl", "file": "state/gate_log.jsonl", "line": 1, "path": "exit", "equals": "DEFER"},
-                {"kind": "jsonl", "file": "state/gate_log.jsonl", "line": 1, "path": "source.label", "equals": "20261130T121146Z"},
-                {"kind": "jsonl", "file": "state/gate_log.jsonl", "line": 1, "path": "checks.11.detail", "contains": "stop and ask a person to authorize a live re-check"}]},
-  {"id": "C9", "text": "Each of the three wrong gates is caught by assertion failures in the gate tests, with zero test errors.",
-   "evidence": [{"kind": "grep", "file": "logs/05b_gate_tests_vs_wrong_gates_rerun.txt", "regex": "w1_timestamp +ran 32, failures +7, errors 0 +-> CAUGHT"},
-                {"kind": "grep", "file": "logs/05b_gate_tests_vs_wrong_gates_rerun.txt", "regex": "w2_stored_digest +ran 32, failures +6, errors 0 +-> CAUGHT"},
-                {"kind": "grep", "file": "logs/05b_gate_tests_vs_wrong_gates_rerun.txt", "regex": "w3_proposal_file +ran 32, failures +5, errors 0 +-> CAUGHT"},
-                {"kind": "grep", "file": "logs/05b_gate_tests_vs_wrong_gates_rerun.txt", "regex": "^js5\\.gate +ran 32, failures +0"}]},
-  {"id": "C10", "text": "The real proposal's only source was 179 hours old when it was built.",
-   "evidence": [{"kind": "json", "file": "state/proposals/p-20261207T233506Z-5ddf5aa2.json", "path": "source_age_hours", "equals": 179.39},
-                {"kind": "grep", "file": "logs/10_real_proposal.txt", "regex": "179\\.39 h old at proposal time"}]},
-  {"id": "C11", "text": "No live approval exists; the only approval is a rehearsal approval by claude-code.",
-   "evidence": [{"kind": "count", "file": "logs/trigger/results.json", "path": "scenarios.P1_real_stale_source.real.failed_checks", "where": {}, "equals": 1},
-                {"kind": "jsonl", "file": "state/approvals.jsonl", "line": 1, "path": "mode", "equals": "rehearsal"},
-                {"kind": "jsonl", "file": "state/approvals.jsonl", "line": 1, "path": "approver", "equals": "claude-code"},
-                {"kind": "jsonl", "file": "state/gate_log.jsonl", "line": 2, "path": "checks.1.detail", "contains": "no live approval"}]}
+  {
+   "id": "C1",
+   "text": "The screen skipped 34 of 42 evaluation postings (81.0%), above the 50% target.",
+   "evidence": [
+    {
+     "kind": "json",
+     "file": "logs/eval_result.json",
+     "path": "skipped",
+     "equals": 34
+    },
+    {
+     "kind": "json",
+     "file": "logs/eval_result.json",
+     "path": "n",
+     "equals": 42
+    },
+    {
+     "kind": "json",
+     "file": "logs/eval_result.json",
+     "path": "skip_rate",
+     "equals": 0.8095
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "text": "On the 32 real evaluation postings alone, the screen skipped 30.",
+   "evidence": [
+    {
+     "kind": "count",
+     "file": "logs/eval_result.json",
+     "path": "rows",
+     "where": {
+      "pool": [
+       "E-REAL-KW",
+       "E-REAL-DEAD",
+       "E-REAL-AUTHZ"
+      ]
+     },
+     "equals": 32
+    },
+    {
+     "kind": "count",
+     "file": "logs/eval_result.json",
+     "path": "rows",
+     "where": {
+      "pool": [
+       "E-REAL-KW",
+       "E-REAL-DEAD",
+       "E-REAL-AUTHZ"
+      ],
+      "screen_outcome": "skip"
+     },
+     "equals": 30
+    }
+   ]
+  },
+  {
+   "id": "C3b",
+   "text": "Both shortlisted postings were present in JS4 run 20261130T121146Z (fetched 2026-11-30T12:11:46Z); no record says whether they are live now, and the gate deferred for that reason.",
+   "replaces": "C3 'Every shortlisted job is live.' -- removed as an ORPHAN (no supporting record; logs/14a, FRICTIONAL.md entry 10)",
+   "evidence": [
+    {
+     "kind": "count",
+     "file": "{JS4_ROOT}/logs/checks_20261130T121146Z.json",
+     "path": "rows",
+     "where": {
+      "check": "live",
+      "id": [
+       8556658002,
+       8738179002
+      ],
+      "result": "live"
+     },
+     "equals": 2
+    },
+    {
+     "kind": "json",
+     "file": "{JS4_ROOT}/logs/run_20261130T121146Z.json",
+     "path": "started_at",
+     "equals": "2026-11-30T12:11:46+00:00"
+    },
+    {
+     "kind": "jsonl",
+     "file": "state/gate_log.jsonl",
+     "line": 1,
+     "path": "checks.6.detail",
+     "equals": "all listed postings present"
+    },
+    {
+     "kind": "jsonl",
+     "file": "state/gate_log.jsonl",
+     "line": 1,
+     "path": "checks.11.detail",
+     "contains": "fetched 179.4 h ago (> 72 h)"
+    }
+   ]
+  },
+  {
+   "id": "C4",
+   "text": "Both postings on the real shortlist were judged not relevant by Om before JS5 existed.",
+   "evidence": [
+    {
+     "kind": "count",
+     "file": "eval/eval_set.json",
+     "path": "items",
+     "where": {
+      "id": [
+       8556658002,
+       8738179002
+      ],
+      "om_fit": "not relevant"
+     },
+     "equals": 2
+    },
+    {
+     "kind": "grep",
+     "file": "{JS4_ROOT}/logs/worker_b_hand_worksheet_judged.md",
+     "regex": "^## H03\\. \\[gitlab\\] id 8556658002"
+    },
+    {
+     "kind": "json",
+     "file": "state/proposals/p-20261207T233506Z-5ddf5aa2.json",
+     "path": "items.0.id",
+     "equals": 8556658002
+    },
+    {
+     "kind": "json",
+     "file": "state/proposals/p-20261207T233506Z-5ddf5aa2.json",
+     "path": "items.1.id",
+     "equals": 8738179002
+    }
+   ]
+  },
+  {
+   "id": "C5",
+   "text": "When a shortlisted posting changed after approval, the real gate refused with a digest mismatch naming exactly that posting, and delivered nothing.",
+   "evidence": [
+    {
+     "kind": "json",
+     "file": "logs/trigger/results.json",
+     "path": "scenarios.P3_fresh_posting_edited.real.exit",
+     "equals": "REFUSE"
+    },
+    {
+     "kind": "json",
+     "file": "logs/trigger/results.json",
+     "path": "scenarios.P3_fresh_posting_edited.real.failed_checks",
+     "equals": [
+      "digest->REFUSE"
+     ]
+    },
+    {
+     "kind": "json",
+     "file": "logs/trigger/results.json",
+     "path": "scenarios.P3_fresh_posting_edited.real.changed_items",
+     "equals": [
+      "gitlab:8738179002"
+     ]
+    },
+    {
+     "kind": "json",
+     "file": "logs/trigger/results.json",
+     "path": "scenarios.P3_fresh_posting_edited.real.delivered",
+     "equals": null
+    },
+    {
+     "kind": "json",
+     "file": "logs/trigger/results.json",
+     "path": "scenarios.P3_fresh_posting_edited.real.digest_detail",
+     "contains": "recomputed from current source dd844db1b84a37b0b719ec41b4b8dc176353f38de76417ad60ea69cf7581ab96"
+    }
+   ]
+  },
+  {
+   "id": "C6",
+   "text": "All three wrong gates executed on the changed posting and delivered a stale 'sponsorship_not_mentioned' flag.",
+   "evidence": [
+    {
+     "kind": "json",
+     "file": "logs/trigger/results.json",
+     "path": "scenarios.P3_fresh_posting_edited.W1_timestamp.exit",
+     "equals": "EXECUTE"
+    },
+    {
+     "kind": "json",
+     "file": "logs/trigger/results.json",
+     "path": "scenarios.P3_fresh_posting_edited.W2_stored_digest.exit",
+     "equals": "EXECUTE"
+    },
+    {
+     "kind": "json",
+     "file": "logs/trigger/results.json",
+     "path": "scenarios.P3_fresh_posting_edited.W3_proposal_file.exit",
+     "equals": "EXECUTE"
+    },
+    {
+     "kind": "grep",
+     "file": "logs/trigger/wrong_gate_outbox/W1_timestamp/rehearsal/delivery_5ddf5aa2cabc.md",
+     "regex": "`8738179002`[\\s\\S]*flags: sponsorship_not_mentioned"
+    },
+    {
+     "kind": "grep",
+     "file": "logs/trigger/wrong_gate_outbox/W3_proposal_file/rehearsal/delivery_5ddf5aa2cabc.md",
+     "regex": "`8738179002`[\\s\\S]*flags: sponsorship_not_mentioned"
+    }
+   ]
+  },
+  {
+   "id": "C7",
+   "text": "The prediction was committed before the trigger code existed.",
+   "evidence": [
+    {
+     "kind": "git_before",
+     "first": "PREDICTION.md",
+     "then": "tools/trigger.py"
+    }
+   ]
+  },
+  {
+   "id": "C8",
+   "text": "On the real source the gate deferred and asked a person to authorize a live re-check.",
+   "evidence": [
+    {
+     "kind": "jsonl",
+     "file": "state/gate_log.jsonl",
+     "line": 1,
+     "path": "exit",
+     "equals": "DEFER"
+    },
+    {
+     "kind": "jsonl",
+     "file": "state/gate_log.jsonl",
+     "line": 1,
+     "path": "source.label",
+     "equals": "20261130T121146Z"
+    },
+    {
+     "kind": "jsonl",
+     "file": "state/gate_log.jsonl",
+     "line": 1,
+     "path": "checks.11.detail",
+     "contains": "stop and ask a person to authorize a live re-check"
+    }
+   ]
+  },
+  {
+   "id": "C9",
+   "text": "Each of the three wrong gates is caught by assertion failures in the gate tests, with zero test errors.",
+   "evidence": [
+    {
+     "kind": "grep",
+     "file": "logs/05b_gate_tests_vs_wrong_gates_rerun.txt",
+     "regex": "w1_timestamp +ran 32, failures +7, errors 0 +-> CAUGHT"
+    },
+    {
+     "kind": "grep",
+     "file": "logs/05b_gate_tests_vs_wrong_gates_rerun.txt",
+     "regex": "w2_stored_digest +ran 32, failures +6, errors 0 +-> CAUGHT"
+    },
+    {
+     "kind": "grep",
+     "file": "logs/05b_gate_tests_vs_wrong_gates_rerun.txt",
+     "regex": "w3_proposal_file +ran 32, failures +5, errors 0 +-> CAUGHT"
+    },
+    {
+     "kind": "grep",
+     "file": "logs/05b_gate_tests_vs_wrong_gates_rerun.txt",
+     "regex": "^js5\\.gate +ran 32, failures +0"
+    }
+   ]
+  },
+  {
+   "id": "C10",
+   "text": "The real proposal's only source was 179 hours old when it was built.",
+   "evidence": [
+    {
+     "kind": "json",
+     "file": "state/proposals/p-20261207T233506Z-5ddf5aa2.json",
+     "path": "source_age_hours",
+     "equals": 179.39
+    },
+    {
+     "kind": "grep",
+     "file": "logs/10_real_proposal.txt",
+     "regex": "179\\.39 h old at proposal time"
+    }
+   ]
+  },
+  {
+   "id": "C11",
+   "text": "No live approval exists; the only approval is a rehearsal approval by claude-code.",
+   "evidence": [
+    {
+     "kind": "count",
+     "file": "logs/trigger/results.json",
+     "path": "scenarios.P1_real_stale_source.real.failed_checks",
+     "where": {},
+     "equals": 1
+    },
+    {
+     "kind": "jsonl",
+     "file": "state/approvals.jsonl",
+     "line": 1,
+     "path": "mode",
+     "equals": "rehearsal"
+    },
+    {
+     "kind": "jsonl",
+     "file": "state/approvals.jsonl",
+     "line": 1,
+     "path": "approver",
+     "equals": "claude-code"
+    },
+    {
+     "kind": "jsonl",
+     "file": "state/gate_log.jsonl",
+     "line": 2,
+     "path": "checks.1.detail",
+     "contains": "no live approval"
+    }
+   ]
+  }
  ]
 }
