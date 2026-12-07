@@ -11,6 +11,7 @@ Evidence kinds:
   json   {file, path, equals|contains}        path = dot-separated keys/indexes
   jsonl  {file, line, path, equals|contains}   line is 1-based
   grep   {file, regex}                         re.M search must match
+  absent {file, regex}                         re.M search must NOT match
   count  {file, path, where{key: value|[values]}, equals}   count list items
   git_before {first, then}                     file `first` was added in a commit strictly before `then`
 Files may start with {JS1_ROOT} {JS3_ROOT} {JS4_ROOT}.
@@ -67,6 +68,9 @@ def check(ev):
         if k == "grep":
             m = re.search(ev["regex"], f.read_text(), re.M)
             return bool(m), f"/{ev['regex']}/ " + (f"matched {m.group(0)[:90]!r}" if m else "no match")
+        if k == "absent":
+            m = re.search(ev["regex"], f.read_text(), re.M)
+            return not m, f"/{ev['regex']}/ " + (f"FOUND {m.group(0)[:90]!r}" if m else "absent, as claimed")
         if k == "json":
             return _cmp(_get(json.loads(f.read_text()), ev["path"]), ev)
         if k == "jsonl":

@@ -101,25 +101,17 @@
   },
   {
    "id": "C4",
-   "text": "Both postings on the real shortlist were judged not relevant by Om before JS5 existed.",
+   "text": "Both postings on the real shortlist were judged not relevant by Om in JS4's hand worksheet (H03 and H04), and JS5's screen kept them anyway.",
    "evidence": [
     {
-     "kind": "count",
-     "file": "eval/eval_set.json",
-     "path": "items",
-     "where": {
-      "id": [
-       8556658002,
-       8738179002
-      ],
-      "om_fit": "not relevant"
-     },
-     "equals": 2
+     "kind": "grep",
+     "file": "{JS4_ROOT}/logs/worker_b_hand_worksheet_judged.md",
+     "regex": "^## H03\\. \\[gitlab\\] id 8556658002(?:(?!\\n## H)[\\s\\S])*?\\*\\*Hand verdict \\(relevant / not relevant\\):\\*\\* not relevant"
     },
     {
      "kind": "grep",
      "file": "{JS4_ROOT}/logs/worker_b_hand_worksheet_judged.md",
-     "regex": "^## H03\\. \\[gitlab\\] id 8556658002"
+     "regex": "^## H04\\. \\[gitlab\\] id 8738179002(?:(?!\\n## H)[\\s\\S])*?\\*\\*Hand verdict \\(relevant / not relevant\\):\\*\\* not relevant"
     },
     {
      "kind": "json",
@@ -200,12 +192,17 @@
     {
      "kind": "grep",
      "file": "logs/trigger/wrong_gate_outbox/W1_timestamp/rehearsal/delivery_5ddf5aa2cabc.md",
-     "regex": "`8738179002`[\\s\\S]*flags: sponsorship_not_mentioned"
+     "regex": "`8738179002`[^#]*- flags: sponsorship_not_mentioned"
+    },
+    {
+     "kind": "grep",
+     "file": "logs/trigger/wrong_gate_outbox/W2_stored_digest/rehearsal/delivery_5ddf5aa2cabc.md",
+     "regex": "`8738179002`[^#]*- flags: sponsorship_not_mentioned"
     },
     {
      "kind": "grep",
      "file": "logs/trigger/wrong_gate_outbox/W3_proposal_file/rehearsal/delivery_5ddf5aa2cabc.md",
-     "regex": "`8738179002`[\\s\\S]*flags: sponsorship_not_mentioned"
+     "regex": "`8738179002`[^#]*- flags: sponsorship_not_mentioned"
     }
    ]
   },
@@ -295,11 +292,9 @@
    "text": "No live approval exists; the only approval is a rehearsal approval by claude-code.",
    "evidence": [
     {
-     "kind": "count",
-     "file": "logs/trigger/results.json",
-     "path": "scenarios.P1_real_stale_source.real.failed_checks",
-     "where": {},
-     "equals": 1
+     "kind": "absent",
+     "file": "state/approvals.jsonl",
+     "regex": "\\\"mode\\\": \\\"live\\\""
     },
     {
      "kind": "jsonl",

@@ -1,0 +1,53 @@
+# 2026-12-07T23:40:25Z  python3 -B tools/check_claims.py   (C4, C6, C11 evidence tightened after re-reading; 'absent' kind added)
+SUPPORTED   C1   The screen skipped 34 of 42 evaluation postings (81.0%), above the 50% target.
+      ok   json       logs/eval_result.json  34 == 34
+      ok   json       logs/eval_result.json  42 == 42
+      ok   json       logs/eval_result.json  0.8095 == 0.8095
+SUPPORTED   C2   On the 32 real evaluation postings alone, the screen skipped 30.
+      ok   count      logs/eval_result.json  count 32 == 32
+      ok   count      logs/eval_result.json  count 30 == 30
+SUPPORTED   C3b  Both shortlisted postings were present in JS4 run 20261130T121146Z (fetched 2026-11-30T12:11:46Z); no record says whether they are live now, and the gate deferred for that reason.
+      ok   count      {JS4_ROOT}/logs/checks_20261130T121146Z.json  count 2 == 2
+      ok   json       {JS4_ROOT}/logs/run_20261130T121146Z.json  '2026-11-30T12:11:46+00:00' == '2026-11-30T12:11:46+00:00'
+      ok   jsonl      state/gate_log.jsonl  'all listed postings present' == 'all listed postings present'
+      ok   jsonl      state/gate_log.jsonl  'fetched 179.4 h ago (> 72 h)' in value
+SUPPORTED   C4   Both postings on the real shortlist were judged not relevant by Om in JS4's hand worksheet (H03 and H04), and JS5's screen kept them anyway.
+      ok   grep       {JS4_ROOT}/logs/worker_b_hand_worksheet_judged.md  /^## H03\. \[gitlab\] id 8556658002(?:(?!\n## H)[\s\S])*?\*\*Hand verdict \(relevant / not relevant\):\*\* not relevant/ matched '## H03. [gitlab] id 8556658002\n\n**Title:** Senior Applied AI Engineer, Enterprise AI\n**Boa'
+      ok   grep       {JS4_ROOT}/logs/worker_b_hand_worksheet_judged.md  /^## H04\. \[gitlab\] id 8738179002(?:(?!\n## H)[\s\S])*?\*\*Hand verdict \(relevant / not relevant\):\*\* not relevant/ matched '## H04. [gitlab] id 8738179002\n\n**Title:** Senior Software Engineer, Security Factory: Cod'
+      ok   json       state/proposals/p-20261207T233506Z-5ddf5aa2.json  8556658002 == 8556658002
+      ok   json       state/proposals/p-20261207T233506Z-5ddf5aa2.json  8738179002 == 8738179002
+SUPPORTED   C5   When a shortlisted posting changed after approval, the real gate refused with a digest mismatch naming exactly that posting, and delivered nothing.
+      ok   json       logs/trigger/results.json  'REFUSE' == 'REFUSE'
+      ok   json       logs/trigger/results.json  ['digest->REFUSE'] == ['digest->REFUSE']
+      ok   json       logs/trigger/results.json  ['gitlab:8738179002'] == ['gitlab:8738179002']
+      ok   json       logs/trigger/results.json  None == None
+      ok   json       logs/trigger/results.json  'recomputed from current source dd844db1b84a37b0b719ec41b4b8dc176353f38de76417ad60ea69cf7581ab96' in value
+SUPPORTED   C6   All three wrong gates executed on the changed posting and delivered a stale 'sponsorship_not_mentioned' flag.
+      ok   json       logs/trigger/results.json  'EXECUTE' == 'EXECUTE'
+      ok   json       logs/trigger/results.json  'EXECUTE' == 'EXECUTE'
+      ok   json       logs/trigger/results.json  'EXECUTE' == 'EXECUTE'
+      ok   grep       logs/trigger/wrong_gate_outbox/W1_timestamp/rehearsal/delivery_5ddf5aa2cabc.md  /`8738179002`[^#]*- flags: sponsorship_not_mentioned/ matched '`8738179002` — https://job-boards.greenhouse.io/gitlab/jobs/8738179002\n- location (ATS): R'
+      ok   grep       logs/trigger/wrong_gate_outbox/W2_stored_digest/rehearsal/delivery_5ddf5aa2cabc.md  /`8738179002`[^#]*- flags: sponsorship_not_mentioned/ matched '`8738179002` — https://job-boards.greenhouse.io/gitlab/jobs/8738179002\n- location (ATS): R'
+      ok   grep       logs/trigger/wrong_gate_outbox/W3_proposal_file/rehearsal/delivery_5ddf5aa2cabc.md  /`8738179002`[^#]*- flags: sponsorship_not_mentioned/ matched '`8738179002` — https://job-boards.greenhouse.io/gitlab/jobs/8738179002\n- location (ATS): R'
+SUPPORTED   C7   The prediction was committed before the trigger code existed.
+      ok   git_before PREDICTION.md  PREDICTION.md added in 72ec9d0, tools/trigger.py added in cf8d9db; strictly before: True
+SUPPORTED   C8   On the real source the gate deferred and asked a person to authorize a live re-check.
+      ok   jsonl      state/gate_log.jsonl  'DEFER' == 'DEFER'
+      ok   jsonl      state/gate_log.jsonl  '20261130T121146Z' == '20261130T121146Z'
+      ok   jsonl      state/gate_log.jsonl  'stop and ask a person to authorize a live re-check' in value
+SUPPORTED   C9   Each of the three wrong gates is caught by assertion failures in the gate tests, with zero test errors.
+      ok   grep       logs/05b_gate_tests_vs_wrong_gates_rerun.txt  /w1_timestamp +ran 32, failures +7, errors 0 +-> CAUGHT/ matched 'w1_timestamp            ran 32, failures  7, errors 0  -> CAUGHT'
+      ok   grep       logs/05b_gate_tests_vs_wrong_gates_rerun.txt  /w2_stored_digest +ran 32, failures +6, errors 0 +-> CAUGHT/ matched 'w2_stored_digest        ran 32, failures  6, errors 0  -> CAUGHT'
+      ok   grep       logs/05b_gate_tests_vs_wrong_gates_rerun.txt  /w3_proposal_file +ran 32, failures +5, errors 0 +-> CAUGHT/ matched 'w3_proposal_file        ran 32, failures  5, errors 0  -> CAUGHT'
+      ok   grep       logs/05b_gate_tests_vs_wrong_gates_rerun.txt  /^js5\.gate +ran 32, failures +0/ matched 'js5.gate                               ran 32, failures  0'
+SUPPORTED   C10  The real proposal's only source was 179 hours old when it was built.
+      ok   json       state/proposals/p-20261207T233506Z-5ddf5aa2.json  179.39 == 179.39
+      ok   grep       logs/10_real_proposal.txt  /179\.39 h old at proposal time/ matched '179.39 h old at proposal time'
+SUPPORTED   C11  No live approval exists; the only approval is a rehearsal approval by claude-code.
+      ok   absent     state/approvals.jsonl  /\"mode\": \"live\"/ absent, as claimed
+      ok   jsonl      state/approvals.jsonl  'rehearsal' == 'rehearsal'
+      ok   jsonl      state/approvals.jsonl  'claude-code' == 'claude-code'
+      ok   jsonl      state/gate_log.jsonl  'no live approval' in value
+
+11 claims: 11 SUPPORTED, 0 not
+exit 0

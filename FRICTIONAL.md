@@ -176,3 +176,28 @@ reverse it.
   deferred for exactly that reason (`logs/14b`). The removal is its own
   commit, so the orphan stays visible in history.
 - **Source:** Claude Code.
+
+## 11. Three claims passed the checker on evidence that did not prove them
+
+- **Date:** 2026-12-07
+- **What happened:** Re-reading `logs/14a` after it passed, three SUPPORTED
+  claims rested on pointers that resolved but did not establish the claim:
+  - **C11** ("no live approval exists") cited a count over the trigger's
+    failed checks that would be 1 whatever the approvals were.
+  - **C4** said "judged not relevant by Om **before JS5 existed**"; its grep
+    showed the worksheet heading exists, not the verdict, and nothing about
+    timing.
+  - **C6**'s regex `` `8738179002`[\s\S]*flags: … `` could match a later
+    item's flag line, and W2's delivery was not checked at all.
+- **What was changed:** an `absent` evidence kind (C11 now checks that no
+  `"mode": "live"` record exists); C4's text narrowed to what the records
+  show, with greps that capture each verdict line inside its own H03/H04
+  section (a negative lookahead stops at the next `## H`; checked against a
+  fake relevant H03, which it does not match); C6's regex cannot cross a
+  heading and covers W2 (`logs/14c`).
+- **Lesson:** "the pointer resolves" is not "the record says it". A checker
+  only checks what the pointer asks.
+- **Point-in-time claims:** C11 and C3b are true as of tonight; C11 stops
+  being true the moment Om records a live approval. CLAIMS.md is regenerated
+  by the checker, which will then say so.
+- **Source:** Claude Code.
