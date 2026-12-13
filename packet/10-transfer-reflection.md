@@ -44,5 +44,8 @@ left empty.
 
 ## Part 2 — Om's reflection
 
-[[Om: your own transfer reflection — what you would carry into the final
-project, and what you would not. Not drafted by Claude.]]
+I'd narrow JS5 to a rehearsal demo for now and leave live use off. The gate caught the edited posting, which is the part I'd keep. But the two real jobs it picked were both ones I'd already marked not relevant for Priya. Skipping everything scored 32/32 on the real examples, and JS5 got 30/32. That mattered more to me than the 81% skip rate. I also ran the trigger in a fresh clone, but the old proposal had expired, so I only saw it refuse. I'm comfortable showing what the gate did in rehearsal. I'm not ready to rely on the shortlist.
+
+Next time, I'd hand off more of the evidence cleanup. Counting the eval rows, matching job IDs to my earlier labels, and lining up the logs took time. Those are checks I can spot-check without doing the whole thing again.
+
+I'd still read the shortlist myself before approving anything. The gate can check whether the posting changed since I saw it. I still have to decide whether it was a good pick in the first place. Both jobs getting through the screen made that pretty clear to me.
