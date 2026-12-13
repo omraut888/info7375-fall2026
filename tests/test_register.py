@@ -59,6 +59,6 @@ class NeverList(unittest.TestCase):
 
 class DataInventory(unittest.TestCase):
     def test_every_data_directory_is_registered(self):
-        code = {"js5", "tests", "tools", "packet", ".git", "__pycache__", ".claude"}
+        code = {"js5", "tests", "tools", "packet", ".git", "__pycache__", ".claude", ".pytest_cache"}
         for d in sorted(p.name for p in ROOT.iterdir() if p.is_dir() and p.name not in code):
             self.assertIn(f"`{d}/", DOC, f"{d}/ is not in REGISTER.md section 4")
