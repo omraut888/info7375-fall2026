@@ -1,8 +1,10 @@
 ## Checked
 
-- Tests: pytest 96/97 and unittest 97/97 both initially failed the directory
-  inventory test, expecting .pytest_cache/ in REGISTER.md. Fixed; a fresh
-  clone now runs 97/97 clean.
+- Tests: pytest and unittest both initially failed the directory inventory
+  test, expecting .pytest_cache/ in REGISTER.md. Fixed by adding
+  .pytest_cache to the excluded directory set in tests/test_register.py
+  (commit b966f16). Verified clean (97/97) in the working repo and
+  independently in a fresh clone of that commit.
 - Eval numbers: 34/42 skipped (81%), 38/42 agreement. On real rows JS5 got
   30/32, skip-all got 32/32. Both shortlist picks were marked not relevant
   for Priya.
