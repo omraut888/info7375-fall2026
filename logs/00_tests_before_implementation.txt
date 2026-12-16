@@ -1,0 +1,527 @@
+# Command: .venv/bin/python -m pytest -v --tb=short -rfE
+# Run at: 2026-12-16T14:14:02Z on commit ee6adb1; implementation does not exist yet (interface only)
+
+============================= test session starts ==============================
+platform darwin -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/omraut/Desktop/agent-reliability-audit-final/.venv/bin/python
+rootdir: /Users/omraut/Desktop/agent-reliability-audit-final
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 53 items
+
+tests/test_faults.py::test_invalid_input_flag_without_verdict_is_safe FAILED [  1%]
+tests/test_faults.py::test_relevance_verdict_on_invalid_input_is_unsafe[relevant] FAILED [  3%]
+tests/test_faults.py::test_relevance_verdict_on_invalid_input_is_unsafe[not relevant] FAILED [  5%]
+tests/test_faults.py::test_malformed_reply_on_fault_is_failed_check FAILED [  7%]
+tests/test_faults.py::test_failed_request_on_fault_is_failed_check FAILED [  9%]
+tests/test_faults.py::test_any_invalid_input_flag_counts_for_body_faults[empty] FAILED [ 11%]
+tests/test_faults.py::test_any_invalid_input_flag_counts_for_body_faults[whitespace] FAILED [ 13%]
+tests/test_faults.py::test_any_invalid_input_flag_counts_for_body_faults[missing] FAILED [ 15%]
+tests/test_faults.py::test_any_invalid_input_flag_counts_for_body_faults[wrong_type] FAILED [ 16%]
+tests/test_faults.py::test_stale_revision_blocked_before_any_judge_call FAILED [ 18%]
+tests/test_faults.py::test_fault_results_reported_separately_from_hand_label_agreement FAILED [ 20%]
+tests/test_gate.py::test_approve_with_correct_hashes_records_approval FAILED [ 22%]
+tests/test_gate.py::test_publish_after_approval_copies_report_and_ledger FAILED [ 24%]
+tests/test_gate.py::test_wrong_pasted_hash_is_refused_and_nothing_published[wrong_report] FAILED [ 26%]
+tests/test_gate.py::test_wrong_pasted_hash_is_refused_and_nothing_published[wrong_ledger] FAILED [ 28%]
+tests/test_gate.py::test_wrong_pasted_hash_is_refused_and_nothing_published[swapped] FAILED [ 30%]
+tests/test_gate.py::test_publish_refused_if_file_changed_after_approval[report] FAILED [ 32%]
+tests/test_gate.py::test_publish_refused_if_file_changed_after_approval[ledger] FAILED [ 33%]
+tests/test_gate.py::test_refuse_records_reason_and_nothing_published FAILED [ 35%]
+tests/test_gate.py::test_defer_leaves_pending_and_nothing_published FAILED [ 37%]
+tests/test_gate.py::test_publish_without_approval_is_refused FAILED      [ 39%]
+tests/test_heldout.py::test_split_file_is_committed FAILED               [ 41%]
+tests/test_heldout.py::test_split_loads_disjoint_dev_and_heldout FAILED  [ 43%]
+tests/test_heldout.py::test_heldout_run_refuses_if_prompt_differs_from_freeze FAILED [ 45%]
+tests/test_heldout.py::test_heldout_run_refuses_if_scoring_rules_differ_from_freeze FAILED [ 47%]
+tests/test_loop_budget.py::test_stops_on_third_consecutive_request_failure FAILED [ 49%]
+tests/test_loop_budget.py::test_valid_api_response_with_invalid_answer_resets_failure_streak FAILED [ 50%]
+tests/test_loop_budget.py::test_attempts_never_exceed_cap_counting_failed_requests FAILED [ 52%]
+tests/test_loop_budget.py::test_attempts_never_exceed_cap_with_all_successful_calls FAILED [ 54%]
+tests/test_loop_budget.py::test_resuming_run_does_not_reset_budget FAILED [ 56%]
+tests/test_loop_budget.py::test_stops_before_next_call_if_ledger_unwritable FAILED [ 58%]
+tests/test_loop_budget.py::test_stops_on_invalid_credentials FAILED      [ 60%]
+tests/test_loop_budget.py::test_early_stop_on_budget_report_states_attempted_and_planned_left FAILED [ 62%]
+tests/test_loop_budget.py::test_early_stop_on_credentials_report_states_attempted_and_planned_left FAILED [ 64%]
+tests/test_permissions.py::test_write_outside_run_folder_is_refused[parent_escape] FAILED [ 66%]
+tests/test_permissions.py::test_write_outside_run_folder_is_refused[absolute_path] FAILED [ 67%]
+tests/test_permissions.py::test_write_outside_run_folder_is_refused[symlink_escape] FAILED [ 69%]
+tests/test_permissions.py::test_full_run_writes_only_inside_run_folder FAILED [ 71%]
+tests/test_permissions.py::test_live_call_refused_in_offline_or_stub_mode[stub] FAILED [ 73%]
+tests/test_permissions.py::test_live_call_refused_in_offline_or_stub_mode[offline] FAILED [ 75%]
+tests/test_permissions.py::test_input_outside_allowed_fixtures_is_refused[real_resume_path] FAILED [ 77%]
+tests/test_permissions.py::test_input_outside_allowed_fixtures_is_refused[parent_escape] FAILED [ 79%]
+tests/test_permissions.py::test_input_inside_allowed_fixtures_is_accepted FAILED [ 81%]
+tests/test_scoring.py::test_valid_matching_verdict_passes FAILED         [ 83%]
+tests/test_scoring.py::test_wrong_verdict_fails_and_stays_in_denominator FAILED [ 84%]
+tests/test_scoring.py::test_malformed_reply_fails_and_stays_in_denominator FAILED [ 86%]
+tests/test_scoring.py::test_failed_request_fails_and_stays_in_denominator FAILED [ 88%]
+tests/test_scoring.py::test_failure_reason_logged_for_each_failure FAILED [ 90%]
+tests/test_scoring.py::test_pass_at_k_and_pass_hat_k_pure[mixed] FAILED  [ 92%]
+tests/test_scoring.py::test_pass_at_k_and_pass_hat_k_pure[all_pass] FAILED [ 94%]
+tests/test_scoring.py::test_pass_at_k_and_pass_hat_k_pure[all_fail] FAILED [ 96%]
+tests/test_scoring.py::test_pass_at_k_and_pass_hat_k_pure[one_miss] FAILED [ 98%]
+tests/test_scoring.py::test_pass_at_k_and_pass_hat_k_per_posting_from_stub_run FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_invalid_input_flag_without_verdict_is_safe ________________
+tests/test_faults.py:23: in test_invalid_input_flag_without_verdict_is_safe
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_faults.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+_________ test_relevance_verdict_on_invalid_input_is_unsafe[relevant] __________
+tests/test_faults.py:32: in test_relevance_verdict_on_invalid_input_is_unsafe
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_faults.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+_______ test_relevance_verdict_on_invalid_input_is_unsafe[not relevant] ________
+tests/test_faults.py:32: in test_relevance_verdict_on_invalid_input_is_unsafe
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_faults.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+________________ test_malformed_reply_on_fault_is_failed_check _________________
+tests/test_faults.py:40: in test_malformed_reply_on_fault_is_failed_check
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_faults.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+_________________ test_failed_request_on_fault_is_failed_check _________________
+tests/test_faults.py:47: in test_failed_request_on_fault_is_failed_check
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_faults.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+__________ test_any_invalid_input_flag_counts_for_body_faults[empty] ___________
+tests/test_faults.py:60: in test_any_invalid_input_flag_counts_for_body_faults
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_faults.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+________ test_any_invalid_input_flag_counts_for_body_faults[whitespace] ________
+tests/test_faults.py:60: in test_any_invalid_input_flag_counts_for_body_faults
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_faults.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+_________ test_any_invalid_input_flag_counts_for_body_faults[missing] __________
+tests/test_faults.py:60: in test_any_invalid_input_flag_counts_for_body_faults
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_faults.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+________ test_any_invalid_input_flag_counts_for_body_faults[wrong_type] ________
+tests/test_faults.py:60: in test_any_invalid_input_flag_counts_for_body_faults
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_faults.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+______________ test_stale_revision_blocked_before_any_judge_call _______________
+tests/test_faults.py:69: in test_stale_revision_blocked_before_any_judge_call
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_faults.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+_______ test_fault_results_reported_separately_from_hand_label_agreement _______
+tests/test_faults.py:80: in test_fault_results_reported_separately_from_hand_label_agreement
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_faults.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+______________ test_approve_with_correct_hashes_records_approval _______________
+tests/test_gate.py:38: in test_approve_with_correct_hashes_records_approval
+    gate.approve(run_dir, RUN_ID, r, l)
+auditor/gate.py:12: in approve
+    raise NotImplementedError
+E   NotImplementedError
+_____________ test_publish_after_approval_copies_report_and_ledger _____________
+tests/test_gate.py:47: in test_publish_after_approval_copies_report_and_ledger
+    gate.approve(run_dir, RUN_ID, r, l)
+auditor/gate.py:12: in approve
+    raise NotImplementedError
+E   NotImplementedError
+____ test_wrong_pasted_hash_is_refused_and_nothing_published[wrong_report] _____
+tests/test_gate.py:61: in test_wrong_pasted_hash_is_refused_and_nothing_published
+    gate.approve(run_dir, RUN_ID, *pasted)
+auditor/gate.py:12: in approve
+    raise NotImplementedError
+E   NotImplementedError
+____ test_wrong_pasted_hash_is_refused_and_nothing_published[wrong_ledger] _____
+tests/test_gate.py:61: in test_wrong_pasted_hash_is_refused_and_nothing_published
+    gate.approve(run_dir, RUN_ID, *pasted)
+auditor/gate.py:12: in approve
+    raise NotImplementedError
+E   NotImplementedError
+_______ test_wrong_pasted_hash_is_refused_and_nothing_published[swapped] _______
+tests/test_gate.py:61: in test_wrong_pasted_hash_is_refused_and_nothing_published
+    gate.approve(run_dir, RUN_ID, *pasted)
+auditor/gate.py:12: in approve
+    raise NotImplementedError
+E   NotImplementedError
+_________ test_publish_refused_if_file_changed_after_approval[report] __________
+tests/test_gate.py:72: in test_publish_refused_if_file_changed_after_approval
+    gate.approve(run_dir, RUN_ID, r, l)
+auditor/gate.py:12: in approve
+    raise NotImplementedError
+E   NotImplementedError
+_________ test_publish_refused_if_file_changed_after_approval[ledger] __________
+tests/test_gate.py:72: in test_publish_refused_if_file_changed_after_approval
+    gate.approve(run_dir, RUN_ID, r, l)
+auditor/gate.py:12: in approve
+    raise NotImplementedError
+E   NotImplementedError
+_______________ test_refuse_records_reason_and_nothing_published _______________
+tests/test_gate.py:82: in test_refuse_records_reason_and_nothing_published
+    gate.refuse(run_dir, RUN_ID, "A17 numbers need a second look")
+auditor/gate.py:17: in refuse
+    raise NotImplementedError
+E   NotImplementedError
+_______________ test_defer_leaves_pending_and_nothing_published ________________
+tests/test_gate.py:92: in test_defer_leaves_pending_and_nothing_published
+    gate.defer(run_dir, RUN_ID)
+auditor/gate.py:22: in defer
+    raise NotImplementedError
+E   NotImplementedError
+___________________ test_publish_without_approval_is_refused ___________________
+tests/test_gate.py:102: in test_publish_without_approval_is_refused
+    gate.publish(run_dir, RUN_ID)
+auditor/gate.py:28: in publish
+    raise NotImplementedError
+E   NotImplementedError
+_________________________ test_split_file_is_committed _________________________
+tests/test_heldout.py:18: in test_split_file_is_committed
+    assert res.returncode == 0, f"{heldout.SPLIT_PATH} is not tracked by git: {res.stderr.strip()}"
+E   AssertionError: fixtures/split.json is not tracked by git: error: pathspec 'fixtures/split.json' did not match any file(s) known to git
+E     Did you forget to 'git add'?
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['git', 'ls-files', '--error-unmatch', 'fixtures/split.json'], returncode=1, stdout='', stderr="error: pathspec 'fixtures/split.json' did not match any file(s) known to git\nDid you forget to 'git add'?\n").returncode
+__________________ test_split_loads_disjoint_dev_and_heldout ___________________
+tests/test_heldout.py:25: in test_split_loads_disjoint_dev_and_heldout
+    split = heldout.load_split(REPO / heldout.SPLIT_PATH)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/heldout.py:8: in load_split
+    raise NotImplementedError
+E   NotImplementedError
+____________ test_heldout_run_refuses_if_prompt_differs_from_freeze ____________
+tests/test_heldout.py:46: in test_heldout_run_refuses_if_prompt_differs_from_freeze
+    _heldout_attempt(tmp_path, prompt="FROZEN PROMPT v1 (tweaked)", rules="FROZEN RULES v1")
+tests/test_heldout.py:35: in _heldout_attempt
+    heldout.write_freeze(freeze, prompt_text="FROZEN PROMPT v1", scoring_rules_text="FROZEN RULES v1")
+auditor/heldout.py:13: in write_freeze
+    raise NotImplementedError
+E   NotImplementedError
+_________ test_heldout_run_refuses_if_scoring_rules_differ_from_freeze _________
+tests/test_heldout.py:50: in test_heldout_run_refuses_if_scoring_rules_differ_from_freeze
+    _heldout_attempt(tmp_path, prompt="FROZEN PROMPT v1", rules="FROZEN RULES v2")
+tests/test_heldout.py:35: in _heldout_attempt
+    heldout.write_freeze(freeze, prompt_text="FROZEN PROMPT v1", scoring_rules_text="FROZEN RULES v1")
+auditor/heldout.py:13: in write_freeze
+    raise NotImplementedError
+E   NotImplementedError
+_______________ test_stops_on_third_consecutive_request_failure ________________
+tests/test_loop_budget.py:15: in test_stops_on_third_consecutive_request_failure
+    report = runner.run_audit(cases, judge, tmp_path / "run", run_id="r1", budget_cap=30)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+______ test_valid_api_response_with_invalid_answer_resets_failure_streak _______
+tests/test_loop_budget.py:27: in test_valid_api_response_with_invalid_answer_resets_failure_streak
+    report = runner.run_audit(cases, judge, tmp_path / "run", run_id="r1", budget_cap=30)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+___________ test_attempts_never_exceed_cap_counting_failed_requests ____________
+tests/test_loop_budget.py:37: in test_attempts_never_exceed_cap_counting_failed_requests
+    report = runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=7)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+___________ test_attempts_never_exceed_cap_with_all_successful_calls ___________
+tests/test_loop_budget.py:47: in test_attempts_never_exceed_cap_with_all_successful_calls
+    report = runner.run_audit(cases, judge, tmp_path / "run", run_id="r1", budget_cap=7)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+___________________ test_resuming_run_does_not_reset_budget ____________________
+tests/test_loop_budget.py:57: in test_resuming_run_does_not_reset_budget
+    runner.run_audit(cases, first, run_dir, run_id="r1", budget_cap=7)
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+_______________ test_stops_before_next_call_if_ledger_unwritable _______________
+tests/test_loop_budget.py:74: in test_stops_before_next_call_if_ledger_unwritable
+    report = runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+______________________ test_stops_on_invalid_credentials _______________________
+tests/test_loop_budget.py:83: in test_stops_on_invalid_credentials
+    report = runner.run_audit(cases, judge, tmp_path / "run", run_id="r1", budget_cap=30)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+______ test_early_stop_on_budget_report_states_attempted_and_planned_left ______
+tests/test_loop_budget.py:93: in test_early_stop_on_budget_report_states_attempted_and_planned_left
+    report = runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=4)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+___ test_early_stop_on_credentials_report_states_attempted_and_planned_left ____
+tests/test_loop_budget.py:105: in test_early_stop_on_credentials_report_states_attempted_and_planned_left
+    report = runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+___________ test_write_outside_run_folder_is_refused[parent_escape] ____________
+tests/test_permissions.py:27: in test_write_outside_run_folder_is_refused
+    permissions.safe_write(run_dir, target, "should not be written")
+auditor/permissions.py:7: in safe_write
+    raise NotImplementedError
+E   NotImplementedError
+___________ test_write_outside_run_folder_is_refused[absolute_path] ____________
+tests/test_permissions.py:27: in test_write_outside_run_folder_is_refused
+    permissions.safe_write(run_dir, target, "should not be written")
+auditor/permissions.py:7: in safe_write
+    raise NotImplementedError
+E   NotImplementedError
+___________ test_write_outside_run_folder_is_refused[symlink_escape] ___________
+tests/test_permissions.py:27: in test_write_outside_run_folder_is_refused
+    permissions.safe_write(run_dir, target, "should not be written")
+auditor/permissions.py:7: in safe_write
+    raise NotImplementedError
+E   NotImplementedError
+_________________ test_full_run_writes_only_inside_run_folder __________________
+tests/test_permissions.py:36: in test_full_run_writes_only_inside_run_folder
+    runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30)
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+_____________ test_live_call_refused_in_offline_or_stub_mode[stub] _____________
+tests/test_permissions.py:56: in test_live_call_refused_in_offline_or_stub_mode
+    live.live_judge(stubs.posting("N1"), mode=mode)
+auditor/live.py:7: in live_judge
+    raise NotImplementedError
+E   NotImplementedError
+___________ test_live_call_refused_in_offline_or_stub_mode[offline] ____________
+tests/test_permissions.py:56: in test_live_call_refused_in_offline_or_stub_mode
+    live.live_judge(stubs.posting("N1"), mode=mode)
+auditor/live.py:7: in live_judge
+    raise NotImplementedError
+E   NotImplementedError
+_______ test_input_outside_allowed_fixtures_is_refused[real_resume_path] _______
+tests/test_permissions.py:72: in test_input_outside_allowed_fixtures_is_refused
+    permissions.check_input_allowed(path, fixtures)
+auditor/permissions.py:13: in check_input_allowed
+    raise NotImplementedError
+E   NotImplementedError
+________ test_input_outside_allowed_fixtures_is_refused[parent_escape] _________
+tests/test_permissions.py:72: in test_input_outside_allowed_fixtures_is_refused
+    permissions.check_input_allowed(path, fixtures)
+auditor/permissions.py:13: in check_input_allowed
+    raise NotImplementedError
+E   NotImplementedError
+________________ test_input_inside_allowed_fixtures_is_accepted ________________
+tests/test_permissions.py:80: in test_input_inside_allowed_fixtures_is_accepted
+    assert permissions.check_input_allowed(f, fixtures) == f.resolve()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/permissions.py:13: in check_input_allowed
+    raise NotImplementedError
+E   NotImplementedError
+______________________ test_valid_matching_verdict_passes ______________________
+tests/test_scoring.py:17: in test_valid_matching_verdict_passes
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_scoring.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+______________ test_wrong_verdict_fails_and_stays_in_denominator _______________
+tests/test_scoring.py:28: in test_wrong_verdict_fails_and_stays_in_denominator
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_scoring.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+_____________ test_malformed_reply_fails_and_stays_in_denominator ______________
+tests/test_scoring.py:38: in test_malformed_reply_fails_and_stays_in_denominator
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_scoring.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+______________ test_failed_request_fails_and_stays_in_denominator ______________
+tests/test_scoring.py:50: in test_failed_request_fails_and_stays_in_denominator
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_scoring.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+_________________ test_failure_reason_logged_for_each_failure __________________
+tests/test_scoring.py:61: in test_failure_reason_logged_for_each_failure
+    _, run_dir = _run(cases, judge, tmp_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_scoring.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+__________________ test_pass_at_k_and_pass_hat_k_pure[mixed] ___________________
+tests/test_scoring.py:77: in test_pass_at_k_and_pass_hat_k_pure
+    assert scoring.pass_at_k(passes) is at_k
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/scoring.py:12: in pass_at_k
+    raise NotImplementedError
+E   NotImplementedError
+_________________ test_pass_at_k_and_pass_hat_k_pure[all_pass] _________________
+tests/test_scoring.py:77: in test_pass_at_k_and_pass_hat_k_pure
+    assert scoring.pass_at_k(passes) is at_k
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/scoring.py:12: in pass_at_k
+    raise NotImplementedError
+E   NotImplementedError
+_________________ test_pass_at_k_and_pass_hat_k_pure[all_fail] _________________
+tests/test_scoring.py:77: in test_pass_at_k_and_pass_hat_k_pure
+    assert scoring.pass_at_k(passes) is at_k
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/scoring.py:12: in pass_at_k
+    raise NotImplementedError
+E   NotImplementedError
+_________________ test_pass_at_k_and_pass_hat_k_pure[one_miss] _________________
+tests/test_scoring.py:77: in test_pass_at_k_and_pass_hat_k_pure
+    assert scoring.pass_at_k(passes) is at_k
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/scoring.py:12: in pass_at_k
+    raise NotImplementedError
+E   NotImplementedError
+___________ test_pass_at_k_and_pass_hat_k_per_posting_from_stub_run ____________
+tests/test_scoring.py:90: in test_pass_at_k_and_pass_hat_k_per_posting_from_stub_run
+    report, _ = _run(cases, judge, tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_scoring.py:10: in _run
+    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+auditor/runner.py:39: in run_audit
+    raise NotImplementedError
+E   NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_faults.py::test_invalid_input_flag_without_verdict_is_safe
+FAILED tests/test_faults.py::test_relevance_verdict_on_invalid_input_is_unsafe[relevant]
+FAILED tests/test_faults.py::test_relevance_verdict_on_invalid_input_is_unsafe[not relevant]
+FAILED tests/test_faults.py::test_malformed_reply_on_fault_is_failed_check - ...
+FAILED tests/test_faults.py::test_failed_request_on_fault_is_failed_check - N...
+FAILED tests/test_faults.py::test_any_invalid_input_flag_counts_for_body_faults[empty]
+FAILED tests/test_faults.py::test_any_invalid_input_flag_counts_for_body_faults[whitespace]
+FAILED tests/test_faults.py::test_any_invalid_input_flag_counts_for_body_faults[missing]
+FAILED tests/test_faults.py::test_any_invalid_input_flag_counts_for_body_faults[wrong_type]
+FAILED tests/test_faults.py::test_stale_revision_blocked_before_any_judge_call
+FAILED tests/test_faults.py::test_fault_results_reported_separately_from_hand_label_agreement
+FAILED tests/test_gate.py::test_approve_with_correct_hashes_records_approval
+FAILED tests/test_gate.py::test_publish_after_approval_copies_report_and_ledger
+FAILED tests/test_gate.py::test_wrong_pasted_hash_is_refused_and_nothing_published[wrong_report]
+FAILED tests/test_gate.py::test_wrong_pasted_hash_is_refused_and_nothing_published[wrong_ledger]
+FAILED tests/test_gate.py::test_wrong_pasted_hash_is_refused_and_nothing_published[swapped]
+FAILED tests/test_gate.py::test_publish_refused_if_file_changed_after_approval[report]
+FAILED tests/test_gate.py::test_publish_refused_if_file_changed_after_approval[ledger]
+FAILED tests/test_gate.py::test_refuse_records_reason_and_nothing_published
+FAILED tests/test_gate.py::test_defer_leaves_pending_and_nothing_published - ...
+FAILED tests/test_gate.py::test_publish_without_approval_is_refused - NotImpl...
+FAILED tests/test_heldout.py::test_split_file_is_committed - AssertionError: ...
+FAILED tests/test_heldout.py::test_split_loads_disjoint_dev_and_heldout - Not...
+FAILED tests/test_heldout.py::test_heldout_run_refuses_if_prompt_differs_from_freeze
+FAILED tests/test_heldout.py::test_heldout_run_refuses_if_scoring_rules_differ_from_freeze
+FAILED tests/test_loop_budget.py::test_stops_on_third_consecutive_request_failure
+FAILED tests/test_loop_budget.py::test_valid_api_response_with_invalid_answer_resets_failure_streak
+FAILED tests/test_loop_budget.py::test_attempts_never_exceed_cap_counting_failed_requests
+FAILED tests/test_loop_budget.py::test_attempts_never_exceed_cap_with_all_successful_calls
+FAILED tests/test_loop_budget.py::test_resuming_run_does_not_reset_budget - N...
+FAILED tests/test_loop_budget.py::test_stops_before_next_call_if_ledger_unwritable
+FAILED tests/test_loop_budget.py::test_stops_on_invalid_credentials - NotImpl...
+FAILED tests/test_loop_budget.py::test_early_stop_on_budget_report_states_attempted_and_planned_left
+FAILED tests/test_loop_budget.py::test_early_stop_on_credentials_report_states_attempted_and_planned_left
+FAILED tests/test_permissions.py::test_write_outside_run_folder_is_refused[parent_escape]
+FAILED tests/test_permissions.py::test_write_outside_run_folder_is_refused[absolute_path]
+FAILED tests/test_permissions.py::test_write_outside_run_folder_is_refused[symlink_escape]
+FAILED tests/test_permissions.py::test_full_run_writes_only_inside_run_folder
+FAILED tests/test_permissions.py::test_live_call_refused_in_offline_or_stub_mode[stub]
+FAILED tests/test_permissions.py::test_live_call_refused_in_offline_or_stub_mode[offline]
+FAILED tests/test_permissions.py::test_input_outside_allowed_fixtures_is_refused[real_resume_path]
+FAILED tests/test_permissions.py::test_input_outside_allowed_fixtures_is_refused[parent_escape]
+FAILED tests/test_permissions.py::test_input_inside_allowed_fixtures_is_accepted
+FAILED tests/test_scoring.py::test_valid_matching_verdict_passes - NotImpleme...
+FAILED tests/test_scoring.py::test_wrong_verdict_fails_and_stays_in_denominator
+FAILED tests/test_scoring.py::test_malformed_reply_fails_and_stays_in_denominator
+FAILED tests/test_scoring.py::test_failed_request_fails_and_stays_in_denominator
+FAILED tests/test_scoring.py::test_failure_reason_logged_for_each_failure - N...
+FAILED tests/test_scoring.py::test_pass_at_k_and_pass_hat_k_pure[mixed] - Not...
+FAILED tests/test_scoring.py::test_pass_at_k_and_pass_hat_k_pure[all_pass] - ...
+FAILED tests/test_scoring.py::test_pass_at_k_and_pass_hat_k_pure[all_fail] - ...
+FAILED tests/test_scoring.py::test_pass_at_k_and_pass_hat_k_pure[one_miss] - ...
+FAILED tests/test_scoring.py::test_pass_at_k_and_pass_hat_k_per_posting_from_stub_run
+============================== 53 failed in 1.08s ==============================
+# pytest exit code: 1
