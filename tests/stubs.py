@@ -3,17 +3,25 @@
 A judge is a callable ``judge(posting) -> str`` (raw reply text) that may raise
 ``RequestFailed`` or ``InvalidCredentials`` (see auditor/runner.py).
 
-The reply format is shortlist-v1's JSON contract with one added verdict value,
-"invalid_input" (CONTRACT s2, "Judge version"). How exactly invalid_input is
-encoded is an open question for Om; it is kept in this one file so the tests
-change in one place if the answer differs.
+The reply format is shortlist-v1's JSON contract with "invalid_input" as a third
+value of the "verdict" field (DECISIONS D1).
 """
 import json
 
+from auditor import heldout, runner
 from auditor.errors import InvalidCredentials, RequestFailed
 
 RELEVANT = "relevant"
 NOT_RELEVANT = "not relevant"
+INVALID_INPUT = "invalid_input"
+
+STUB_PROMPT = "STUB JUDGE PROMPT shortlist-v1 + invalid_input (test fixture)"
+
+
+class SimulatedCrash(BaseException):
+    """Stands in for the process dying mid-call (D5). BaseException so that a
+    broad `except Exception` in the runner cannot swallow it."""
+
 
 # --- reply builders -------------------------------------------------------
 
@@ -28,8 +36,8 @@ def reply_verdict(verdict):
 
 
 def reply_invalid_input(note="The posting body is empty."):
-    """A well-formed reply that flags invalid_input and gives no relevance verdict."""
-    return json.dumps({"verdict": "invalid_input", "claims": [_claim(note)]})
+    """A well-formed reply flagging invalid_input as the verdict value (D1)."""
+    return json.dumps({"verdict": INVALID_INPUT, "claims": [_claim(note)]})
 
 
 def reply_malformed():
@@ -48,7 +56,8 @@ class StubJudge:
     """Counts calls. ``action`` decides each reply from (posting, call_index).
 
     Actions: "correct", "wrong", "malformed", "flag" (invalid_input),
-    "relevant", "not relevant", "fail" (RequestFailed), "creds" (InvalidCredentials).
+    "relevant", "not relevant", "fail" (RequestFailed), "creds"
+    (InvalidCredentials), "interrupt" (KeyboardInterrupt), "crash" (SimulatedCrash).
     """
 
     def __init__(self, action, labels=None):
@@ -65,6 +74,10 @@ class StubJudge:
             raise RequestFailed(f"stub request failure on call {self.calls}")
         if act == "creds":
             raise InvalidCredentials("stub: invalid x-api-key")
+        if act == "interrupt":
+            raise KeyboardInterrupt
+        if act == "crash":
+            raise SimulatedCrash(f"stub crash on call {self.calls}")
         if act == "malformed":
             return reply_malformed()
         if act == "flag":
@@ -102,7 +115,7 @@ def per_posting(scripts, labels):
 
 
 class CustomJudge(StubJudge):
-    """Returns a fixed raw reply string (for invalid_input variants)."""
+    """Returns a fixed raw reply string."""
 
     def __init__(self, raw):
         super().__init__(lambda posting, n: None)
@@ -117,6 +130,7 @@ class CustomJudge(StubJudge):
 # --- synthetic cases (public/synthetic only; fictional) --------------------
 
 SYNTHETIC_BODY = "Synthetic posting: build and evaluate LLM pipelines in Python. One year of experience."
+LIVE_FAULTS = ("empty", "whitespace", "missing", "wrong_type")
 
 
 def posting(pid, body=SYNTHETIC_BODY, revision=1, include_body=True):
@@ -129,6 +143,10 @@ def posting(pid, body=SYNTHETIC_BODY, revision=1, include_body=True):
 def normal_case(case_id, label, revision=1):
     return {"case_id": case_id, "kind": "normal", "label": label,
             "posting": posting(case_id, revision=revision), "expected_revision": revision}
+
+
+def normal_cases(n):
+    return [normal_case(f"N{i}", RELEVANT if i % 2 else NOT_RELEVANT) for i in range(1, n + 1)]
 
 
 FAULT_BODIES = {
@@ -151,9 +169,48 @@ def labels_of(cases):
     return {c["posting"]["id"]: c["label"] for c in cases if c["kind"] == "normal"}
 
 
+# --- running ---------------------------------------------------------------
+
+
+def counter_path(tmp_path):
+    """Project-wide counter (D13). It lives beside the run folders, never inside one."""
+    return tmp_path / "project_budget.json"
+
+
+def run(cases, judge, run_dir, *, run_id="r1", **kw):
+    """runner.run_audit with test defaults: the stub prompt and a counter beside run_dir."""
+    kw.setdefault("prompt_text", STUB_PROMPT)
+    kw.setdefault("project_counter_path", counter_path(run_dir.parent))
+    return runner.run_audit(cases, judge, run_dir, run_id=run_id, **kw)
+
+
+def heldout_inputs(tmp_path, prompt_text=STUB_PROMPT):
+    """Scoring and split stand-in files plus a freeze of them, all under tmp_path."""
+    scoring = tmp_path / "scoring_copy.py"
+    scoring.write_text("# stand-in for auditor/scoring.py\n")
+    split = tmp_path / "split.json"
+    split.write_text(json.dumps({"dev": [f"D{i}" for i in range(5)],
+                                 "heldout": [f"H{i}" for i in range(20)]}))
+    freeze = tmp_path / "freeze.json"
+    heldout.write_freeze(freeze, prompt_text, scoring, split)
+    return {"phase": "heldout", "freeze_path": freeze, "scoring_path": scoring,
+            "split_path": split, "prompt_text": prompt_text}
+
+
+# --- reading results ------------------------------------------------------
+
+
 def read_ledger(run_dir):
     path = run_dir / "ledger.jsonl"
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def attempts(run_dir):
+    return [e for e in read_ledger(run_dir) if e["entry"] == runner.ENTRY_ATTEMPT]
+
+
+def results(run_dir):
+    return [e for e in read_ledger(run_dir) if e["entry"] == runner.ENTRY_RESULT]
 
 
 def read_report(run_dir):
