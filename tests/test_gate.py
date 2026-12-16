@@ -1,4 +1,4 @@
-"""Publication gate: TESTS.md G1-G5 (CONTRACT s5). No runner involved: the
+"""Publication gate: TESTS.md G1-G6 (CONTRACT s5; DECISIONS D12). No runner involved: the
 report and ledger are written directly by the test."""
 import hashlib
 
@@ -101,3 +101,32 @@ def test_publish_without_approval_is_refused(run_dir):
     with pytest.raises(GateRefused):
         gate.publish(run_dir, RUN_ID)
     assert _nothing_published(run_dir)
+
+
+# G6 (s5; D12)
+def test_approve_after_refuse_same_pair_is_refused(run_dir):
+    r, l = _hashes(run_dir)
+    gate.refuse(run_dir, RUN_ID, "not this pair")
+    with pytest.raises(GateRefused):
+        gate.approve(run_dir, RUN_ID, r, l)           # same run ID + same hash pair: refusal is final
+    st = gate.status(run_dir, RUN_ID)
+    assert st["state"] == "refused"
+    assert st["reason"] == "not this pair"
+    with pytest.raises(GateRefused):
+        gate.publish(run_dir, RUN_ID)
+    assert _nothing_published(run_dir)
+
+
+def test_new_request_after_refuse_allows_publish_and_keeps_refusal_record(run_dir):
+    r, l = _hashes(run_dir)
+    gate.refuse(run_dir, RUN_ID, "first look: not yet")
+    gate.open_request(run_dir, RUN_ID)                 # a new publication request for the same pair
+    gate.approve(run_dir, RUN_ID, r, l)
+    gate.publish(run_dir, RUN_ID)
+    pub = run_dir / gate.PUBLISHED_DIR
+    assert (pub / gate.REPORT_NAME).read_bytes() == (run_dir / gate.REPORT_NAME).read_bytes()
+    events = gate.history(run_dir, RUN_ID)
+    refusals = [e for e in events if e["action"] == "refuse"]
+    assert [e["reason"] for e in refusals] == ["first look: not yet"]   # the refusal stays in the record
+    actions = [e["action"] for e in events]
+    assert actions.index("refuse") < actions.index("open_request") < actions.index("approve") < actions.index("publish")
