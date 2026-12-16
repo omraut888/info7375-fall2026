@@ -1,0 +1,34 @@
+"""Exception types (interface only: no behavior)."""
+
+
+class AuditorError(Exception):
+    """Base class for every auditor refusal or stop."""
+
+
+class RequestFailed(AuditorError):
+    """The API request itself failed (network, 5xx, timeout): no judge answer exists.
+    Counts toward the 3-in-a-row request-failure streak (CONTRACT s1)."""
+
+
+class InvalidCredentials(AuditorError):
+    """The API rejected the credentials. The run stops (CONTRACT s4)."""
+
+
+class PermissionRefused(AuditorError):
+    """A write outside the run folder was attempted (CONTRACT s4)."""
+
+
+class InputRefused(AuditorError):
+    """An input outside the allowed fixtures was requested (CONTRACT s4)."""
+
+
+class LiveCallRefused(AuditorError):
+    """The live-call tool was invoked while not in live mode (CONTRACT s3, s4)."""
+
+
+class GateRefused(AuditorError):
+    """The publication gate refused an approve or publish (CONTRACT s5)."""
+
+
+class FreezeMismatch(AuditorError):
+    """A held-out run's prompt or scoring rules differ from the frozen version (CONTRACT s3)."""
