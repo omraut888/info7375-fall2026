@@ -1,13 +1,16 @@
-"""Scoring: TESTS.md S1-S3 (CONTRACT s2). Offline stubs only."""
+"""Scoring: TESTS.md S1-S5 (CONTRACT s1, s2; DECISIONS D2, D7, D8). Offline stubs only."""
+import hashlib
+
 import pytest
 
-from auditor import runner, scoring
+from auditor import scoring
+from auditor.errors import JudgeVersionMismatch
 from tests import stubs
 
 
-def _run(cases, judge, tmp_path):
+def _run(cases, judge, tmp_path, **kw):
     run_dir = tmp_path / "run"
-    return runner.run_audit(cases, judge, run_dir, run_id="r1", budget_cap=30), run_dir
+    return stubs.run(cases, judge, run_dir, budget_cap=30, **kw), run_dir
 
 
 # S1
@@ -45,23 +48,23 @@ def test_malformed_reply_fails_and_stays_in_denominator(tmp_path):
 def test_failed_request_fails_and_stays_in_denominator(tmp_path):
     cases = [stubs.normal_case("N1", stubs.RELEVANT)]
     # 2 failed requests, never 3 in a row
-    judge = stubs.scripted(["correct", "fail", "correct", "fail", "correct"], then="correct",
+    judge = stubs.scripted(["correct", "fail", "correct", "fail", "correct"],
                            labels=stubs.labels_of(cases))
     report, _ = _run(cases, judge, tmp_path)
-    hl = report["hand_label"]
-    assert hl["total"] == judge.calls          # every attempt, failed requests included, is in the denominator
-    assert hl["total"] - hl["passed"] == 2      # exactly the two failed requests are failures
-    assert len(report["per_posting"]["N1"]["results"]) == judge.calls
+    assert judge.calls == 5                     # D2: no retries; each failed request is its slot's result
+    assert report["hand_label"] == {"passed": 3, "total": 5}
+    passed = [r["passed"] for r in report["per_posting"]["N1"]["results"]]
+    assert passed == [True, False, True, False, True]
 
 
 def test_failure_reason_logged_for_each_failure(tmp_path):
     cases = [stubs.normal_case("N1", stubs.RELEVANT)]
-    judge = stubs.scripted(["correct", "wrong", "malformed", "fail", "correct"], then="correct",
+    judge = stubs.scripted(["correct", "wrong", "malformed", "fail", "correct"],
                            labels=stubs.labels_of(cases))
     _, run_dir = _run(cases, judge, tmp_path)
-    ledger = stubs.read_ledger(run_dir)
-    assert len(ledger) == judge.calls
-    reasons = [e["failure_reason"] for e in ledger[:5]]
+    res = stubs.results(run_dir)
+    assert len(res) == 5
+    reasons = [e["failure_reason"] for e in res]
     assert not reasons[0] and not reasons[4]                  # the two passes carry no failure reason
     assert all(isinstance(r, str) and r.strip() for r in reasons[1:4])  # wrong, malformed, failed request
 
@@ -93,3 +96,50 @@ def test_pass_at_k_and_pass_hat_k_per_posting_from_stub_run(tmp_path):
     assert (pp["N2"]["pass_at_k"], pp["N2"]["pass_hat_k"]) == (True, True)
     assert (pp["N3"]["pass_at_k"], pp["N3"]["pass_hat_k"]) == (False, False)
     assert report["hand_label"] == {"passed": 9, "total": 15}
+
+
+# S4 (s1 "records how often the verdict changes"; D7)
+R, N = stubs.RELEVANT, stubs.NOT_RELEVANT
+
+
+@pytest.mark.parametrize("verdicts, flips", [
+    ([R, R, R, R, R], 0),
+    ([R, N, R, R, R], 1),
+    ([N, R, N, R, N], 2),
+], ids=["stable", "one_flip", "two_flips"])
+def test_flip_count_pure(verdicts, flips):
+    assert scoring.flip_count(verdicts) == flips
+
+
+def test_flip_count_per_posting_from_stub_run(tmp_path):
+    cases = [stubs.normal_case("N1", R), stubs.normal_case("N2", N)]
+    judge = stubs.per_posting({
+        "N1": ["correct", "wrong", "correct", "correct", "correct"],  # 1 differs from the mode
+        "N2": ["wrong", "correct", "wrong", "correct", "wrong"],      # mode is the wrong verdict; 2 differ
+    }, labels=stubs.labels_of(cases))
+    report, _ = _run(cases, judge, tmp_path)
+    assert report["per_posting"]["N1"]["flips"] == 1
+    assert report["per_posting"]["N2"]["flips"] == 2
+
+
+# S5 (s2 "Judge version"; D8)
+def test_every_result_entry_records_judge_prompt_sha256(tmp_path):
+    cases = [stubs.normal_case("N1", R)]
+    judge = stubs.always("correct", labels=stubs.labels_of(cases))
+    _, run_dir = _run(cases, judge, tmp_path)
+    expected = hashlib.sha256(stubs.STUB_PROMPT.encode("utf-8")).hexdigest()
+    res = stubs.results(run_dir)
+    assert len(res) == 5
+    assert all(e["judge_prompt_sha256"] == expected for e in res)
+
+
+def test_resume_with_different_judge_prompt_is_refused(tmp_path):
+    cases = stubs.normal_cases(2)
+    run_dir = tmp_path / "run"
+    first = stubs.always("correct", labels=stubs.labels_of(cases))
+    stubs.run(cases, first, run_dir, budget_cap=4, prompt_text="PROMPT v1")
+    second = stubs.always("correct", labels=stubs.labels_of(cases))
+    with pytest.raises(JudgeVersionMismatch):
+        stubs.run(cases, second, run_dir, budget_cap=30, prompt_text="PROMPT v2")
+    assert second.calls == 0
+    assert len(stubs.results(run_dir)) == 4     # nothing appended under the second version
