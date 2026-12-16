@@ -1,4 +1,5 @@
-"""The live-call tool (the only code allowed to reach the API). INTERFACE ONLY."""
+"""The live-call tool: the only module allowed to import a network or
+messaging library (DECISIONS D9). INTERFACE ONLY."""
 
 
 def live_judge(posting, *, mode):

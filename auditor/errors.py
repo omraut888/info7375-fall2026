@@ -30,5 +30,9 @@ class GateRefused(AuditorError):
     """The publication gate refused an approve or publish (CONTRACT s5)."""
 
 
+class JudgeVersionMismatch(AuditorError):
+    """A run's ledger entries would mix judge prompt versions (D8)."""
+
+
 class FreezeMismatch(AuditorError):
     """A held-out run's prompt or scoring rules differ from the frozen version (CONTRACT s3)."""

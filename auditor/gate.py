@@ -1,4 +1,4 @@
-"""Publication gate (CONTRACT s5). INTERFACE ONLY."""
+"""Publication gate (CONTRACT s5; DECISIONS D12). INTERFACE ONLY."""
 
 REPORT_NAME = "report.json"
 LEDGER_NAME = "ledger.jsonl"
@@ -19,6 +19,19 @@ def refuse(run_dir, run_id, reason):
 
 def defer(run_dir, run_id):
     """Leave the publication request pending. Publishes nothing."""
+    raise NotImplementedError
+
+
+def open_request(run_dir, run_id):
+    """Open a new publication request for run_id. Needed to publish a hash pair
+    that was refused under an earlier request; earlier records are kept (D12)."""
+    raise NotImplementedError
+
+
+def history(run_dir, run_id):
+    """Return every recorded gate event for run_id, oldest first, as dicts with
+    at least "action" ("approve" | "refuse" | "defer" | "open_request" | "publish")
+    and, for refusals, "reason" (D12)."""
     raise NotImplementedError
 
 
