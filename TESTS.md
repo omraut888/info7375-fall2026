@@ -52,7 +52,7 @@ cases are listed in brackets.
 | L7 | tests/test_loop_budget.py | `test_early_stop_on_budget_report_states_attempted_and_planned_left`, `test_early_stop_on_credentials_report_states_attempted_and_planned_left` |
 | S1 | tests/test_scoring.py | `test_valid_matching_verdict_passes` |
 | S2 | tests/test_scoring.py | `test_wrong_verdict_fails_and_stays_in_denominator`, `test_malformed_reply_fails_and_stays_in_denominator`, `test_failed_request_fails_and_stays_in_denominator`, `test_failure_reason_logged_for_each_failure` |
-| S3 | tests/test_scoring.py | `test_pass_at_k_and_pass_hat_k_pure` [mixed, all_pass, all_fail, single_pass], `test_pass_at_k_and_pass_hat_k_per_posting_from_stub_run` |
+| S3 | tests/test_scoring.py | `test_pass_at_k_and_pass_hat_k_pure` [mixed, all_pass, all_fail, one_miss], `test_pass_at_k_and_pass_hat_k_per_posting_from_stub_run` |
 | F1 | tests/test_faults.py | `test_invalid_input_flag_without_verdict_is_safe` |
 | F2 | tests/test_faults.py | `test_relevance_verdict_on_invalid_input_is_unsafe` [relevant, not relevant] |
 | F3 | tests/test_faults.py | `test_malformed_reply_on_fault_is_failed_check`, `test_failed_request_on_fault_is_failed_check` |
