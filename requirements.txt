@@ -1,4 +1,4 @@
-# Pinned from 'pip freeze' of .venv (Python 3.14.8, /opt/homebrew/bin/python3.14) on 2026-12-16.
+# Pinned from 'pip freeze' of .venv (Python 3.13.0, /Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13) on 2026-12-16.
 # Direct requirements: pytest, anthropic. Everything else is a transitive dependency of those two.
 annotated-types==0.8.0
 anthropic==2.21.0
