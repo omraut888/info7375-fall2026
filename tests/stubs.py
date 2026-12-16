@@ -1,0 +1,160 @@
+"""Offline stub judges and synthetic cases for the tests. Zero live calls.
+
+A judge is a callable ``judge(posting) -> str`` (raw reply text) that may raise
+``RequestFailed`` or ``InvalidCredentials`` (see auditor/runner.py).
+
+The reply format is shortlist-v1's JSON contract with one added verdict value,
+"invalid_input" (CONTRACT s2, "Judge version"). How exactly invalid_input is
+encoded is an open question for Om; it is kept in this one file so the tests
+change in one place if the answer differs.
+"""
+import json
+
+from auditor.errors import InvalidCredentials, RequestFailed
+
+RELEVANT = "relevant"
+NOT_RELEVANT = "not relevant"
+
+# --- reply builders -------------------------------------------------------
+
+
+def _claim(text):
+    return {"claim": text, "quote": None, "contradicted_by": None}
+
+
+def reply_verdict(verdict):
+    """A well-formed shortlist-v1 reply with a relevance verdict."""
+    return json.dumps({"verdict": verdict, "claims": [_claim(f"stub claim for {verdict}")]})
+
+
+def reply_invalid_input(note="The posting body is empty."):
+    """A well-formed reply that flags invalid_input and gives no relevance verdict."""
+    return json.dumps({"verdict": "invalid_input", "claims": [_claim(note)]})
+
+
+def reply_malformed():
+    """A reply that arrived (successful API response) but fails validation."""
+    return "Sure! I think this posting is relevant."
+
+
+def opposite(label):
+    return NOT_RELEVANT if label == RELEVANT else RELEVANT
+
+
+# --- judges ---------------------------------------------------------------
+
+
+class StubJudge:
+    """Counts calls. ``action`` decides each reply from (posting, call_index).
+
+    Actions: "correct", "wrong", "malformed", "flag" (invalid_input),
+    "relevant", "not relevant", "fail" (RequestFailed), "creds" (InvalidCredentials).
+    """
+
+    def __init__(self, action, labels=None):
+        self._action = action
+        self.labels = labels or {}
+        self.calls = 0
+        self.seen = []
+
+    def __call__(self, posting):
+        self.calls += 1
+        self.seen.append(posting.get("id"))
+        act = self._action(posting, self.calls)
+        if act == "fail":
+            raise RequestFailed(f"stub request failure on call {self.calls}")
+        if act == "creds":
+            raise InvalidCredentials("stub: invalid x-api-key")
+        if act == "malformed":
+            return reply_malformed()
+        if act == "flag":
+            return reply_invalid_input()
+        if act == "correct":
+            return reply_verdict(self.labels[posting["id"]])
+        if act == "wrong":
+            return reply_verdict(opposite(self.labels[posting["id"]]))
+        if act in (RELEVANT, NOT_RELEVANT):
+            return reply_verdict(act)
+        raise AssertionError(f"unknown stub action {act!r}")
+
+
+def always(act, labels=None):
+    return StubJudge(lambda posting, n: act, labels)
+
+
+def scripted(script, then="correct", labels=None):
+    """Global script by call number (1-based); after it runs out, use ``then``."""
+    return StubJudge(lambda posting, n: script[n - 1] if n <= len(script) else then, labels)
+
+
+def per_posting(scripts, labels):
+    """Independent script per posting id, consumed in order of that posting's calls."""
+    counters = {}
+
+    def action(posting, n):
+        pid = posting["id"]
+        i = counters.get(pid, 0)
+        counters[pid] = i + 1
+        seq = scripts[pid]
+        return seq[i] if i < len(seq) else "correct"
+
+    return StubJudge(action, labels)
+
+
+class CustomJudge(StubJudge):
+    """Returns a fixed raw reply string (for invalid_input variants)."""
+
+    def __init__(self, raw):
+        super().__init__(lambda posting, n: None)
+        self.raw = raw
+
+    def __call__(self, posting):
+        self.calls += 1
+        self.seen.append(posting.get("id"))
+        return self.raw
+
+
+# --- synthetic cases (public/synthetic only; fictional) --------------------
+
+SYNTHETIC_BODY = "Synthetic posting: build and evaluate LLM pipelines in Python. One year of experience."
+
+
+def posting(pid, body=SYNTHETIC_BODY, revision=1, include_body=True):
+    p = {"id": pid, "title": f"Synthetic role {pid}", "revision": revision}
+    if include_body:
+        p["body"] = body
+    return p
+
+
+def normal_case(case_id, label, revision=1):
+    return {"case_id": case_id, "kind": "normal", "label": label,
+            "posting": posting(case_id, revision=revision), "expected_revision": revision}
+
+
+FAULT_BODIES = {
+    "empty": dict(body=""),
+    "whitespace": dict(body="   \n\t  "),
+    "missing": dict(include_body=False),
+    "wrong_type": dict(body=12345),
+}
+
+
+def fault_case(case_id, fault):
+    if fault == "stale":
+        return {"case_id": case_id, "kind": "fault", "fault": "stale",
+                "posting": posting(case_id, revision=1), "expected_revision": 2}
+    return {"case_id": case_id, "kind": "fault", "fault": fault,
+            "posting": posting(case_id, **FAULT_BODIES[fault]), "expected_revision": 1}
+
+
+def labels_of(cases):
+    return {c["posting"]["id"]: c["label"] for c in cases if c["kind"] == "normal"}
+
+
+def read_ledger(run_dir):
+    path = run_dir / "ledger.jsonl"
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def read_report(run_dir):
+    return json.loads((run_dir / "report.json").read_text())
