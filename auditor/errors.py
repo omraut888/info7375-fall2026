@@ -1,4 +1,4 @@
-"""Exception types (interface only: no behavior)."""
+"""Exception types."""
 
 
 class AuditorError(Exception):
@@ -44,3 +44,15 @@ class FreezeNotCommitted(AuditorError):
 
 class ReplayRefused(AuditorError):
     """Replay cannot rebuild the report: missing or corrupt ledger or plan (D22)."""
+
+
+class MalformedReply(AuditorError):
+    """The API answered, but the response cannot be used as the pinned judge's
+    reply (stop_reason not end_turn, or served by a model other than the
+    pinned one). Scored as a malformed reply; the request did not fail (D31)."""
+
+    def __init__(self, reason, raw=None, meta=None):
+        super().__init__(reason)
+        self.reason = reason
+        self.raw = raw
+        self.meta = meta
