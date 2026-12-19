@@ -63,3 +63,20 @@ D22 Replay mode: `replay` rebuilds the report from a recorded run's ledger
     with zero live calls, labels the report "REPLAY of run <id>", and must
     reproduce the original run's numbers exactly. This is how a stranger
     without an API key checks the results.
+
+Decided during implementation by Claude Code, pending Om's review (2026-12-18):
+D23 Project budget per mode: the D14 count only includes attempt entries
+    whose "mode" matches the current run. Stub attempts never consume the
+    140 live attempts; stub runs get their own 140 so the cap is testable
+    offline.
+D24 Run folders: every run lives at <runs root>/<run id>, and the runs root
+    scanned for D14 is the run folder's parent (runs/ for the CLI).
+D25 Self-contained run folder: at the start of a run the planned cases are
+    written to <run>/plan.json; every ledger entry carries "mode"; every
+    result entry carries the raw reply text. Replay (D22) needs nothing
+    outside the run folder.
+D26 Fault cases are generated from the first posting of the phase's split
+    list; each fault posting gets the id "<base id>__<fault>".
+D27 Rendering for the judge: a missing body omits the "posting.content:"
+    line; a non-text body is rendered as its JSON text. The generated
+    wrong_type body is the integer 12345.
