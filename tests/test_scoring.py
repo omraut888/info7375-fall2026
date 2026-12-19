@@ -1,4 +1,4 @@
-"""Scoring: TESTS.md S1-S5 (CONTRACT s1, s2; DECISIONS D2, D7, D8). Offline stubs only."""
+"""Scoring: TESTS.md S1-S6 (CONTRACT s1, s2; DECISIONS D2, D7, D8, D15, D21). Offline stubs only."""
 import hashlib
 
 import pytest
@@ -98,31 +98,37 @@ def test_pass_at_k_and_pass_hat_k_per_posting_from_stub_run(tmp_path):
     assert report["hand_label"] == {"passed": 9, "total": 15}
 
 
-# S4 (s1 "records how often the verdict changes"; D7)
+# S4 (s1 "records how often the verdict changes"; D7, D15)
 R, N = stubs.RELEVANT, stubs.NOT_RELEVANT
 
 
+# None stands for a call with no valid verdict (malformed reply or failed request).
 @pytest.mark.parametrize("verdicts, flips", [
     ([R, R, R, R, R], 0),
     ([R, N, R, R, R], 1),
     ([N, R, N, R, N], 2),
-], ids=["stable", "one_flip", "two_flips"])
+    ([R, None, N, None, R], 1),      # D15: no-verdict calls are not counted as flips
+    ([R, N, R, N, None], 2),         # D15: a 2-2 tie gives 2 whichever verdict is taken as the mode
+    ([None, None, None, None, None], 0),
+], ids=["stable", "one_flip", "two_flips", "ignores_no_verdict", "tie", "all_no_verdict"])
 def test_flip_count_pure(verdicts, flips):
     assert scoring.flip_count(verdicts) == flips
 
 
 def test_flip_count_per_posting_from_stub_run(tmp_path):
-    cases = [stubs.normal_case("N1", R), stubs.normal_case("N2", N)]
+    cases = [stubs.normal_case("N1", R), stubs.normal_case("N2", N), stubs.normal_case("N3", R)]
     judge = stubs.per_posting({
         "N1": ["correct", "wrong", "correct", "correct", "correct"],  # 1 differs from the mode
         "N2": ["wrong", "correct", "wrong", "correct", "wrong"],      # mode is the wrong verdict; 2 differ
+        "N3": ["correct", "malformed", "wrong", "fail", "correct"],   # D15: valid R, N, R -> 1
     }, labels=stubs.labels_of(cases))
     report, _ = _run(cases, judge, tmp_path)
     assert report["per_posting"]["N1"]["flips"] == 1
     assert report["per_posting"]["N2"]["flips"] == 2
+    assert report["per_posting"]["N3"]["flips"] == 1
 
 
-# S5 (s2 "Judge version"; D8)
+# S5 (s2 "Judge version"; D8, D21)
 def test_every_result_entry_records_judge_prompt_sha256(tmp_path):
     cases = [stubs.normal_case("N1", R)]
     judge = stubs.always("correct", labels=stubs.labels_of(cases))
@@ -143,3 +149,15 @@ def test_resume_with_different_judge_prompt_is_refused(tmp_path):
         stubs.run(cases, second, run_dir, budget_cap=30, prompt_text="PROMPT v2")
     assert second.calls == 0
     assert len(stubs.results(run_dir)) == 4     # nothing appended under the second version
+
+
+# S6 (s1; D15)
+def test_no_verdict_calls_reported_separately_per_posting(tmp_path):
+    cases = [stubs.normal_case("N1", R), stubs.normal_case("N2", N)]
+    judge = stubs.per_posting({
+        "N1": ["correct", "malformed", "wrong", "fail", "correct"],   # 2 no-verdict calls
+        "N2": ["correct"] * 5,                                        # 0
+    }, labels=stubs.labels_of(cases))
+    report, _ = _run(cases, judge, tmp_path)
+    assert report["per_posting"]["N1"]["no_verdict"] == 2
+    assert report["per_posting"]["N2"]["no_verdict"] == 0
