@@ -96,3 +96,26 @@ D30 Split seed and order (decided during implementation by Claude Code,
     2 relevant (sorted), then the 18 random not-relevant (sorted). The first
     dev id (D26 fault base) is therefore a relevant posting. split.json also
     records postings_sha256 of fixtures/postings.json.
+D31 Judge failures (decided during implementation by Claude Code, pending
+    Om's review): the API answering with an unusable reply (stop_reason not
+    end_turn, or served by a model other than claude-opus-5-5, as in JS3)
+    raises errors.MalformedReply; it is scored as a malformed reply and, being
+    a successful API response, resets the failure streak. Any other exception
+    from the judge (not RequestFailed/InvalidCredentials) is recorded as a
+    failed request. A Ctrl-C during a call writes a result entry with status
+    "cancelled", which stays in the denominator as a no-verdict failure; an
+    attempt with no result entry (crash) is likewise scored as a no-verdict
+    failure, and as failed_check on a fault case. pass^k is true only when all
+    k planned calls were made and passed.
+D32 Stop entries (decided during implementation by Claude Code, pending
+    Om's review): besides "attempt" and "result" (D5), each invocation ends
+    by appending one "stop" entry (stop reason, run cap, project attempts,
+    prompt sha256) to the ledger, so replay can restore the stop reason that
+    the ledger alone cannot show (budget vs project budget). Resuming a run
+    re-checks plan.json; a different plan needs a new run id. The
+    request-failure streak starts at zero in each invocation; the budget
+    does not reset.
+D33 Project total (decided during implementation by Claude Code, pending
+    Om's review): a ledger line that cannot be parsed counts as one attempt
+    in every mode, so unknown spend is never under-counted. A resumed run
+    whose own ledger has a corrupt line is refused.
