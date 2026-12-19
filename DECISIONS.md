@@ -89,3 +89,10 @@ D29 Vendored postings all get revision 1: the board evidence carries no
     revision 1". Posting bodies are js3.filter.field_text of the committed
     evidence content (the text shortlist-v1 was sent in JS3/JS4 and on Nov
     23); JS4's boundary sanitizer is not applied (it is not part of the judge).
+D30 Split seed and order (decided during implementation by Claude Code,
+    pending Om's review): seed 20261218 (the date the split was made),
+    random.Random(seed) over sorted ids. Dev order = the 2 seeded relevant
+    (sorted), A17, H07, the 1 random not-relevant; held-out order = the other
+    2 relevant (sorted), then the 18 random not-relevant (sorted). The first
+    dev id (D26 fault base) is therefore a relevant posting. split.json also
+    records postings_sha256 of fixtures/postings.json.
