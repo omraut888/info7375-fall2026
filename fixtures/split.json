@@ -1,0 +1,33 @@
+{
+  "seed": 20261218,
+  "dev": [
+    "gitlab_8704363002",
+    "palantir_2e6b0ac8-83e9-4be5-a3aa-cf319f751728",
+    "stripe_8130876",
+    "stripe_8175656",
+    "stripe_8336717"
+  ],
+  "heldout": [
+    "gitlab_8940982002",
+    "palantir_26e23f5d-083b-45aa-b223-1a6e43d960bf",
+    "gitlab_8621733002",
+    "gitlab_8682860002",
+    "gitlab_8937275002",
+    "palantir_3531977a-9b2f-40a0-a486-4eeb38e75fc1",
+    "palantir_58367f3e-1be8-4452-9282-c0d0deb69afc",
+    "palantir_6940fc9a-b79c-4935-a90f-1c6a02e54fb1",
+    "palantir_d5d83a8f-cb96-41cc-9612-c7224fbb2fbc",
+    "stripe_7377101",
+    "stripe_7718947",
+    "stripe_7917880",
+    "stripe_7923653",
+    "stripe_8131132",
+    "stripe_8168813",
+    "stripe_8181026",
+    "stripe_8189909",
+    "stripe_8203975",
+    "stripe_8243617",
+    "stripe_8356917"
+  ],
+  "postings_sha256": "36c2ab7649c7498088ed5f4aa8b5f15f2c11f60311ebe418c13aeff606a67b63"
+}
