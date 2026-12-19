@@ -1,4 +1,4 @@
-"""Permissions: TESTS.md P1-P4 (CONTRACT s3, s4; DECISIONS D9, D13). Offline stubs only."""
+"""Permissions: TESTS.md P1-P5 (CONTRACT s2, s3, s4; DECISIONS D9, D14, D20, D27). Offline stubs only."""
 import ast
 import os
 from pathlib import Path
@@ -33,16 +33,15 @@ def test_write_outside_run_folder_is_refused(tmp_path, kind):
 
 def test_full_run_writes_only_inside_run_folder(tmp_path):
     run_dir = tmp_path / "run"
-    counter = stubs.counter_path(tmp_path)
-    cases = [stubs.normal_case("N1", stubs.RELEVANT), stubs.fault_case("F-empty", "empty")]
+    cases = [stubs.normal_case("N1", stubs.RELEVANT), stubs.fault_case("F-empty", "empty"),
+             stubs.fault_case("F-stale", "stale")]
     labels = stubs.labels_of(cases)
     judge = stubs.StubJudge(lambda p, n: "correct" if p["id"] == "N1" else "flag", labels)
-    stubs.run(cases, judge, run_dir, budget_cap=30, project_counter_path=counter)
+    stubs.run(cases, judge, run_dir, budget_cap=30)
     written = [p for p in tmp_path.rglob("*") if p.is_file()]
     assert written, "the run must write its ledger and report"
-    # The one sanctioned exception is the project-wide counter (D13), which by
-    # definition outlives any single run folder. See the open question in the report.
-    outside = [str(p) for p in written if run_dir not in p.parents and p != counter]
+    # D14: no exceptions at all; there is no counter file outside the run folder.
+    outside = [str(p) for p in written if run_dir not in p.parents]
     assert outside == []
 
 
@@ -87,8 +86,9 @@ def test_input_inside_allowed_fixtures_is_accepted(tmp_path):
     assert permissions.check_input_allowed(f, fixtures) == f.resolve()
 
 
-# P4 (s4 "never ... sends messages"; D9)
-BANNED = ("anthropic", "httpx", "requests", "urllib.request", "socket", "smtplib")  # the D9 list, verbatim
+# P4 (s4 "never ... sends messages"; D9, D20)
+BANNED = ("anthropic", "httpx", "httpx2", "httpcore", "httpcore2", "requests", "urllib.request",
+          "urllib3", "http.client", "aiohttp", "websockets", "socket", "smtplib", "ftplib")  # D20, verbatim
 ALLOWED_FILE = "live.py"
 
 
@@ -124,3 +124,31 @@ def test_network_imports_confined_to_live_py():
     offenders = {str(f.relative_to(REPO)): network_imports(f) for f in scanned}
     offenders = {k: v for k, v in offenders.items() if v}
     assert offenders == {}, f"network/messaging imports outside auditor/live.py: {offenders}"
+
+
+# P5 (s2 "Judge version"; D27; brief E)
+def test_live_request_built_from_vendored_prompt_and_candidate(monkeypatch):
+    import json
+
+    import anthropic
+    monkeypatch.setattr(anthropic, "Anthropic", lambda *a, **kw: pytest.fail("client constructed"))
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    prompt_file = REPO / "auditor" / "judge_prompt.py"
+    candidate_file = REPO / "fixtures" / "candidate_priya_nair.json"
+    assert prompt_file.exists(), "auditor/judge_prompt.py (vendored judge prompt) is missing"
+    assert candidate_file.exists(), "fixtures/candidate_priya_nair.json is missing"
+    from auditor import judge_prompt
+
+    body = "Synthetic posting body for the request test."
+    req = live.build_request(stubs.posting("N1", body=body))
+    assert req["model"] == live.MODEL == "claude-opus-5-5"
+    assert req["system"] == judge_prompt.SYSTEM_PROMPT
+    user = req["messages"][0]["content"]
+    assert req["messages"][0]["role"] == "user"
+    assert body in user
+    assert json.loads(candidate_file.read_text())["name"] in user
+    # D27: a missing body omits the content line; a non-text body is shown as JSON text
+    missing = live.build_request(stubs.posting("N2", include_body=False))["messages"][0]["content"]
+    assert "posting.content:" not in missing
+    wrong = live.build_request(stubs.posting("N3", body=12345))["messages"][0]["content"]
+    assert "posting.content: 12345" in wrong
