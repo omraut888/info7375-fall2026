@@ -36,3 +36,11 @@ class JudgeVersionMismatch(AuditorError):
 
 class FreezeMismatch(AuditorError):
     """A held-out run's prompt or scoring rules differ from the frozen version (CONTRACT s3)."""
+
+
+class FreezeNotCommitted(AuditorError):
+    """The freeze file is not tracked in git or has uncommitted changes (D19)."""
+
+
+class ReplayRefused(AuditorError):
+    """Replay cannot rebuild the report: missing or corrupt ledger or plan (D22)."""

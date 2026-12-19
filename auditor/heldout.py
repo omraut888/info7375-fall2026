@@ -2,6 +2,7 @@
 
 SPLIT_PATH = "fixtures/split.json"      # repo-relative; must be committed (D10)
 SCORING_PATH = "auditor/scoring.py"     # repo-relative; hashed into the freeze (D11)
+FREEZE_PATH = "fixtures/freeze.json"    # repo-relative; must be committed and clean (D19)
 
 
 def load_split(path=SPLIT_PATH):
