@@ -40,3 +40,26 @@ D12 Refuse is final for that run ID + hash pair. Publishing the same pair
 D13 Budgets: 30 (dev) and 110 (held-out) are built-in defaults. A
    project-wide counter, persisted across runs, refuses any call that would
    take total live attempts past 140.
+D14 Project budget: no counter file. Total live attempts are computed by
+    reading the attempt entries of every ledger under runs/. Nothing is
+    written outside a run folder. Known limit: deleting a run folder hides
+    its spend (to be stated in "Not claiming").
+D15 Flip count: computed over valid verdicts only (verdicts differing from
+    the most common valid verdict; ties give the same number). No-verdict
+    calls (malformed or failed) are reported separately per posting.
+D16 Cancel: on KeyboardInterrupt the runner writes the report and returns
+    normally with stop_reason "cancelled".
+D17 A refusal binds only that run ID + hash pair. If either file changes,
+    the new pair can be approved normally.
+D18 The split seed is stored inside fixtures/split.json, and the selection
+    script that produced it is committed.
+D19 freeze.json lives at fixtures/freeze.json. A held-out run refuses unless
+    that file is tracked in git and has no uncommitted changes.
+D20 Banned outside auditor/live.py: anthropic, httpx, httpx2, httpcore,
+    httpcore2, requests, urllib.request, urllib3, http.client, aiohttp,
+    websockets, socket, smtplib, ftplib.
+D21 Prompt hashes are sha256 over UTF-8 bytes.
+D22 Replay mode: `replay` rebuilds the report from a recorded run's ledger
+    with zero live calls, labels the report "REPLAY of run <id>", and must
+    reproduce the original run's numbers exactly. This is how a stranger
+    without an API key checks the results.
