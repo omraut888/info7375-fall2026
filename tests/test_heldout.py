@@ -1,13 +1,15 @@
-"""Held-out discipline: TESTS.md H1-H3 (CONTRACT s3, s4; DECISIONS D10, D11). Offline stubs only."""
+"""Held-out discipline: TESTS.md H1-H5 (CONTRACT s3, s4; DECISIONS D10, D11, D18, D19, D28). Offline stubs only."""
 import hashlib
 import json
 import subprocess
 from pathlib import Path
 
+import importlib.util
+
 import pytest
 
 from auditor import heldout
-from auditor.errors import FreezeMismatch
+from auditor.errors import FreezeMismatch, FreezeNotCommitted
 from tests import stubs
 
 REPO = Path(__file__).resolve().parents[1]
@@ -17,15 +19,23 @@ def _sha_bytes(b):
     return hashlib.sha256(b).hexdigest()
 
 
-# H1 (s3, s4; D10)
+SPLIT_SCRIPT = "tools/make_split.py"
+
+
+def _tracked_and_clean(rel):
+    res = subprocess.run(["git", "ls-files", "--error-unmatch", rel], cwd=REPO, capture_output=True, text=True)
+    assert res.returncode == 0, f"{rel} is not tracked by git: {res.stderr.strip()}"
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", rel], cwd=REPO, capture_output=True, text=True)
+    assert dirty.stdout == "", f"{rel} has uncommitted changes"
+
+
+# H1 (s3, s4; D10, D18)
 def test_split_file_is_committed():
     assert heldout.SPLIT_PATH == "fixtures/split.json"     # D10 location
-    res = subprocess.run(["git", "ls-files", "--error-unmatch", heldout.SPLIT_PATH],
-                         cwd=REPO, capture_output=True, text=True)
-    assert res.returncode == 0, f"{heldout.SPLIT_PATH} is not tracked by git: {res.stderr.strip()}"
-    dirty = subprocess.run(["git", "status", "--porcelain", "--", heldout.SPLIT_PATH],
-                           cwd=REPO, capture_output=True, text=True)
-    assert dirty.stdout == "", "the committed split has uncommitted changes"
+    _tracked_and_clean(heldout.SPLIT_PATH)
+    _tracked_and_clean(SPLIT_SCRIPT)                        # D18: the selection script is committed
+    split = json.loads((REPO / heldout.SPLIT_PATH).read_text())
+    assert isinstance(split.get("seed"), int)               # D18: the seed is inside split.json
 
 
 def test_split_loads_disjoint_dev_and_heldout():
@@ -80,3 +90,64 @@ def _walk_values(obj):
             yield from _walk_values(v)
     else:
         yield obj
+
+
+# H4 (s3; D19)
+@pytest.mark.parametrize("state", ["untracked", "modified"])
+def test_heldout_run_requires_committed_clean_freeze(tmp_path, state):
+    assert heldout.FREEZE_PATH == "fixtures/freeze.json"    # D19 location
+    inputs = stubs.heldout_inputs(tmp_path, commit=(state == "modified"))
+    if state == "modified":
+        with open(inputs["freeze_path"], "a") as fh:
+            fh.write("\n")                                   # uncommitted change to the committed freeze
+    cases = [stubs.normal_case("H1", stubs.RELEVANT)]
+    judge = stubs.always("correct", labels=stubs.labels_of(cases))
+    with pytest.raises(FreezeNotCommitted):
+        stubs.run(cases, judge, tmp_path / "run", run_id="h1", **inputs)
+    assert judge.calls == 0
+
+
+def test_heldout_run_proceeds_with_committed_clean_freeze(tmp_path):
+    inputs = stubs.heldout_inputs(tmp_path)                 # committed and clean
+    cases = [stubs.normal_case("H1", stubs.RELEVANT)]
+    judge = stubs.always("correct", labels=stubs.labels_of(cases))
+    report = stubs.run(cases, judge, tmp_path / "run", run_id="h1", **inputs)
+    assert judge.calls == 5
+    assert report["hand_label"] == {"passed": 5, "total": 5}
+
+
+# H5 (s3; D10, D18, D28)
+A17, H07 = "stripe_8130876", "stripe_8175656"
+
+
+def _fixture(rel):
+    path = REPO / rel
+    assert path.exists(), f"{rel} is missing"
+    return json.loads(path.read_text())
+
+
+def test_split_composition_follows_d10():
+    split = _fixture(heldout.SPLIT_PATH)
+    labels = {p["id"]: p["label"] for p in _fixture("fixtures/postings.json")}
+    dev, held = split["dev"], split["heldout"]
+    assert set(dev) | set(held) <= set(labels), "split names a posting that is not in postings.json"
+    assert A17 in dev and H07 in dev
+    rel = {i for i, lab in labels.items() if lab == "relevant"}
+    assert len(rel) == 4
+    assert len(set(dev) & rel) == 2 and len(set(held) & rel) == 2      # all 4 relevant used, 2 each
+    assert len([i for i in dev if labels[i] == "not relevant"]) == 3     # A17 + H07 + 1 random
+    assert len([i for i in held if labels[i] == "not relevant"]) == 18
+    assert not set(dev) & set(held)
+
+
+def test_make_split_reproduces_committed_split():
+    split = _fixture(heldout.SPLIT_PATH)
+    script = REPO / SPLIT_SCRIPT
+    assert script.exists(), f"{SPLIT_SCRIPT} is missing"
+    spec = importlib.util.spec_from_file_location("make_split", script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    again = mod.make_split(_fixture("fixtures/postings.json"), split["seed"])
+    assert (again["dev"], again["heldout"]) == (split["dev"], split["heldout"])
+    other = mod.make_split(_fixture("fixtures/postings.json"), split["seed"] + 1)
+    assert set(other["dev"]) >= {A17, H07}                  # A17 and H07 are fixed in dev for any seed
