@@ -1,4 +1,4 @@
-"""Publication gate: TESTS.md G1-G6 (CONTRACT s5; DECISIONS D12). No runner involved: the
+"""Publication gate: TESTS.md G1-G7 (CONTRACT s5; DECISIONS D12, D17). No runner involved: the
 report and ledger are written directly by the test."""
 import hashlib
 
@@ -130,3 +130,20 @@ def test_new_request_after_refuse_allows_publish_and_keeps_refusal_record(run_di
     assert [e["reason"] for e in refusals] == ["first look: not yet"]   # the refusal stays in the record
     actions = [e["action"] for e in events]
     assert actions.index("refuse") < actions.index("open_request") < actions.index("approve") < actions.index("publish")
+
+
+# G7 (s5; D17)
+@pytest.mark.parametrize("changed", [gate.REPORT_NAME, gate.LEDGER_NAME], ids=["report", "ledger"])
+def test_changed_pair_after_refuse_can_be_approved_and_published(run_dir, changed):
+    gate.refuse(run_dir, RUN_ID, "fix the numbers first")
+    with open(run_dir / changed, "a") as fh:
+        fh.write("revised after the refusal\n")
+    r, l = _hashes(run_dir)                       # the NEW pair
+    gate.approve(run_dir, RUN_ID, r, l)           # no new request needed for a different pair
+    st = gate.status(run_dir, RUN_ID)
+    assert st["state"] == "approved"
+    assert (st["report_sha256"], st["ledger_sha256"]) == (r, l)
+    gate.publish(run_dir, RUN_ID)
+    pub = run_dir / gate.PUBLISHED_DIR
+    assert (pub / changed).read_bytes() == (run_dir / changed).read_bytes()
+    assert [e["reason"] for e in gate.history(run_dir, RUN_ID) if e["action"] == "refuse"] == ["fix the numbers first"]
