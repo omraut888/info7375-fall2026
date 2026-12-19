@@ -1,4 +1,4 @@
-"""Loop and budget: TESTS.md L1-L12 (CONTRACT s1, s4; DECISIONS D2, D5, D6, D13). Offline stubs only."""
+"""Loop and budget: TESTS.md L1-L13 (CONTRACT s1, s4; DECISIONS D2, D5, D6, D13, D14, D16, D23, D24). Offline stubs only."""
 import json
 
 import pytest
@@ -136,19 +136,22 @@ def test_finishing_planned_calls_stops_with_own_reason(tmp_path):
     assert report["planned_calls_left"] == 0
 
 
-# L10 (s4; D13)
-def test_project_wide_counter_refuses_calls_past_140_across_runs(tmp_path):
+# L10 (s4; D13, D14, D24)
+def test_project_wide_total_from_ledgers_refuses_calls_past_140_across_runs(tmp_path):
     cases = stubs.normal_cases(6)           # 30 planned per run
-    counter = stubs.counter_path(tmp_path)
+    run_dirs = [tmp_path / f"run{i}" for i in range(6)]
     calls = []
-    for i in range(6):
+    for i, run_dir in enumerate(run_dirs):
         judge = stubs.always("correct", labels=stubs.labels_of(cases))
-        report = stubs.run(cases, judge, tmp_path / f"run{i}", run_id=f"r{i}",
-                           budget_cap=30, project_counter_path=counter)
+        report = stubs.run(cases, judge, run_dir, run_id=f"r{i}", budget_cap=30)
         calls.append(judge.calls)
     assert calls == [30, 30, 30, 30, 20, 0]  # 140 in total, then nothing
     assert report["stop_reason"] == runner.STOP_PROJECT_BUDGET
-    assert counter.exists()                 # persisted outside any single run
+    assert runner.project_attempts(tmp_path, "stub") == 140
+    # D14: no counter file; everything written lives inside some run folder
+    stray = [str(p) for p in tmp_path.rglob("*") if p.is_file()
+             and not any(d in p.parents for d in run_dirs)]
+    assert stray == []
 
 
 # L11 (s4; D13)
@@ -203,3 +206,31 @@ def test_attempt_without_result_counts_against_budget(tmp_path):
     report = stubs.run(cases, second, run_dir, budget_cap=7)
     assert second.calls == 4                # 7 - 3: the crashed attempt still counted
     assert report["stop_reason"] == runner.STOP_BUDGET
+
+
+# L13 (s4; D23)
+def _write_ledger(run_dir, mode, n):
+    run_dir.mkdir(parents=True)
+    lines = []
+    for i in range(n):
+        lines.append(json.dumps({"entry": runner.ENTRY_ATTEMPT, "mode": mode, "case_id": f"X{i}"}))
+        lines.append(json.dumps({"entry": runner.ENTRY_RESULT, "mode": mode, "case_id": f"X{i}",
+                                 "status": "ok", "failure_reason": None}))
+    (run_dir / "ledger.jsonl").write_text("\n".join(lines) + "\n")
+
+
+def test_project_attempts_counts_only_same_mode_attempt_entries(tmp_path):
+    _write_ledger(tmp_path / "a", "live", 7)
+    _write_ledger(tmp_path / "b", "stub", 5)
+    _write_ledger(tmp_path / "c", "live", 3)
+    assert runner.project_attempts(tmp_path, "live") == 10   # attempt entries only, results ignored
+    assert runner.project_attempts(tmp_path, "stub") == 5
+
+
+def test_live_attempts_do_not_block_stub_run(tmp_path):
+    _write_ledger(tmp_path / "old-live", "live", 140)        # live budget fully spent
+    cases = stubs.normal_cases(1)
+    judge = stubs.always("correct", labels=stubs.labels_of(cases))
+    report = stubs.run(cases, judge, tmp_path / "run", budget_cap=30, mode="stub")
+    assert judge.calls == 5
+    assert report["stop_reason"] == runner.STOP_DONE

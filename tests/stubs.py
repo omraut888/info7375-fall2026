@@ -7,6 +7,7 @@ The reply format is shortlist-v1's JSON contract with "invalid_input" as a third
 value of the "verdict" field (DECISIONS D1).
 """
 import json
+import subprocess
 
 from auditor import heldout, runner
 from auditor.errors import InvalidCredentials, RequestFailed
@@ -172,27 +173,41 @@ def labels_of(cases):
 # --- running ---------------------------------------------------------------
 
 
-def counter_path(tmp_path):
-    """Project-wide counter (D13). It lives beside the run folders, never inside one."""
-    return tmp_path / "project_budget.json"
-
-
 def run(cases, judge, run_dir, *, run_id="r1", **kw):
-    """runner.run_audit with test defaults: the stub prompt and a counter beside run_dir."""
+    """runner.run_audit with test defaults (the stub prompt). The runs root
+    scanned for the project total is run_dir's parent (D14, D24)."""
     kw.setdefault("prompt_text", STUB_PROMPT)
-    kw.setdefault("project_counter_path", counter_path(run_dir.parent))
     return runner.run_audit(cases, judge, run_dir, run_id=run_id, **kw)
 
 
-def heldout_inputs(tmp_path, prompt_text=STUB_PROMPT):
-    """Scoring and split stand-in files plus a freeze of them, all under tmp_path."""
-    scoring = tmp_path / "scoring_copy.py"
+GIT_ID = ["-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false"]
+
+
+def git(repo, *args):
+    """Run git in a throwaway test repo (identity passed per command; global config untouched)."""
+    return subprocess.run(["git", *GIT_ID, *args], cwd=repo, capture_output=True, text=True, check=True)
+
+
+def init_repo(repo):
+    repo.mkdir(parents=True, exist_ok=True)
+    git(repo, "init", "-q")
+    return repo
+
+
+def heldout_inputs(tmp_path, prompt_text=STUB_PROMPT, commit=True):
+    """Scoring and split stand-ins plus a freeze of them, inside a throwaway git
+    repo under tmp_path; the freeze is committed and clean unless commit=False (D19)."""
+    repo = init_repo(tmp_path / "repo")
+    scoring = repo / "scoring_copy.py"
     scoring.write_text("# stand-in for auditor/scoring.py\n")
-    split = tmp_path / "split.json"
-    split.write_text(json.dumps({"dev": [f"D{i}" for i in range(5)],
+    split = repo / "split.json"
+    split.write_text(json.dumps({"seed": 1, "dev": [f"D{i}" for i in range(5)],
                                  "heldout": [f"H{i}" for i in range(20)]}))
-    freeze = tmp_path / "freeze.json"
+    freeze = repo / "freeze.json"
     heldout.write_freeze(freeze, prompt_text, scoring, split)
+    if commit:
+        git(repo, "add", "freeze.json")
+        git(repo, "commit", "-q", "-m", "freeze")
     return {"phase": "heldout", "freeze_path": freeze, "scoring_path": scoring,
             "split_path": split, "prompt_text": prompt_text}
 
