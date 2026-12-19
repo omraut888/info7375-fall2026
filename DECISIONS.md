@@ -80,3 +80,7 @@ D26 Fault cases are generated from the first posting of the phase's split
 D27 Rendering for the judge: a missing body omits the "posting.content:"
     line; a non-text body is rendered as its JSON text. The generated
     wrong_type body is the integer 12345.
+D28 Posting ids in the fixtures are "<board>_<job id>", the same form as
+    the Nov 23 transcript file names (A17 = "stripe_8130876", H07 =
+    "stripe_8175656"). tools/make_split.py exposes make_split(postings, seed)
+    so the split can be re-derived and checked.
