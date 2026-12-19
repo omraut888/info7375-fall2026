@@ -84,3 +84,8 @@ D28 Posting ids in the fixtures are "<board>_<job id>", the same form as
     the Nov 23 transcript file names (A17 = "stripe_8130876", H07 =
     "stripe_8175656"). tools/make_split.py exposes make_split(postings, seed)
     so the split can be re-derived and checked.
+D29 Vendored postings all get revision 1: the board evidence carries no
+    revision number, so the stale fault (D4) is "expected revision 2, fixture
+    revision 1". Posting bodies are js3.filter.field_text of the committed
+    evidence content (the text shortlist-v1 was sent in JS3/JS4 and on Nov
+    23); JS4's boundary sanitizer is not applied (it is not part of the judge).
