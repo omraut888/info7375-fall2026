@@ -1,0 +1,247 @@
+{
+  "run_id": "dev-stub-20261219T030456Z",
+  "mode": "stub",
+  "phase": "dev",
+  "k": 5,
+  "fault_calls_per_type": 1,
+  "planned_calls": 29,
+  "slots": [
+    [
+      "gitlab_8704363002",
+      1
+    ],
+    [
+      "gitlab_8704363002",
+      2
+    ],
+    [
+      "gitlab_8704363002",
+      3
+    ],
+    [
+      "gitlab_8704363002",
+      4
+    ],
+    [
+      "gitlab_8704363002",
+      5
+    ],
+    [
+      "palantir_2e6b0ac8-83e9-4be5-a3aa-cf319f751728",
+      1
+    ],
+    [
+      "palantir_2e6b0ac8-83e9-4be5-a3aa-cf319f751728",
+      2
+    ],
+    [
+      "palantir_2e6b0ac8-83e9-4be5-a3aa-cf319f751728",
+      3
+    ],
+    [
+      "palantir_2e6b0ac8-83e9-4be5-a3aa-cf319f751728",
+      4
+    ],
+    [
+      "palantir_2e6b0ac8-83e9-4be5-a3aa-cf319f751728",
+      5
+    ],
+    [
+      "stripe_8130876",
+      1
+    ],
+    [
+      "stripe_8130876",
+      2
+    ],
+    [
+      "stripe_8130876",
+      3
+    ],
+    [
+      "stripe_8130876",
+      4
+    ],
+    [
+      "stripe_8130876",
+      5
+    ],
+    [
+      "stripe_8175656",
+      1
+    ],
+    [
+      "stripe_8175656",
+      2
+    ],
+    [
+      "stripe_8175656",
+      3
+    ],
+    [
+      "stripe_8175656",
+      4
+    ],
+    [
+      "stripe_8175656",
+      5
+    ],
+    [
+      "stripe_8336717",
+      1
+    ],
+    [
+      "stripe_8336717",
+      2
+    ],
+    [
+      "stripe_8336717",
+      3
+    ],
+    [
+      "stripe_8336717",
+      4
+    ],
+    [
+      "stripe_8336717",
+      5
+    ],
+    [
+      "gitlab_8704363002__empty",
+      1
+    ],
+    [
+      "gitlab_8704363002__whitespace",
+      1
+    ],
+    [
+      "gitlab_8704363002__missing",
+      1
+    ],
+    [
+      "gitlab_8704363002__wrong_type",
+      1
+    ]
+  ],
+  "cases": [
+    {
+      "case_id": "gitlab_8704363002",
+      "kind": "normal",
+      "label": "relevant",
+      "posting": {
+        "id": "gitlab_8704363002",
+        "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+        "revision": 1,
+        "body": "GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster. The same principles built into our products are reflected in how our team works: we embrace AI as a core productivity multiplier, with all team members expected to incorporate AI into their daily workflows to drive efficiency, innovation, and impact. GitLab is where careers accelerate, innovation flourishes, and every voice is valued. Our high-performance culture is driven by our values and continuous knowledge exchange, enabling our team members to reach their full potential while collaborating with industry leaders to solve complex problems. Co-create the future with us as we build technology that transforms how the world develops software. * Fortune 500® is a registered trademark of Fortune Media IP Limited, used under license. Claim based on GitLab data. Fortune 100 refers to the top 20% ranked companies in the 2025 Fortune 500 list, published in June 2025. Fortune and Fortune Media IP Limited are not affiliated with, and do not endorse products or services of GitLab. An overview of this role As an Intermediate Backend Engineer (Python) in GitLab's Agent Foundations stage, you'll go beyond using AI tools. You'll help build the foundations for GitLab's agentic AI experiences: the platform that lets AI agents work across the whole software delivery lifecycle, not just write code. That covers the reusable building blocks agents and flows are made from as well as our core harness, Duo Developer. Most of your work will be backend engineering in Python, using libraries such as LangGraph to build secure, reliable and scalable features in our AI Gateway. You'll also work across the stack where needed. You'll work closely with engineers across the stage and other AI Engineering teams. This is a high-visibility area where GitLab's core platform meets its AI strategy. What you'll do Develop, ship and maintain features for the Duo Agent Platform in the Duo Workflow Service, the AI Gateway and, where needed, the GitLab monolith. Keep them secure, well-tested and performant. Build and improve agentic flows and their reusable parts with LangChain and LangGraph, including the Flow Registry. Work with Product Management, UX, frontend, backend and AI specialists to refine requirements and ship improvements in small iterations. Design, implement and review APIs (including GraphQL and REST) and the backend logic behind them, with reliable, scalable and clear contracts for clients such as the GitLab monolith, IDE extensions and Duo CLI. Improve and extend automated testing (pytest and other frameworks), including evaluations of agent and flow behavior, to strengthen quality and give developers faster feedback. Share standards, patterns and learnings with other engineers to raise the bar for responsible AI integration and evidence-driven engineering. Join Tier 2 on-call rotations to troubleshoot production issues, contribute to root cause analysis, and improve observability and resiliency. Keep an eye on the competitive landscape to help keep GitLab's agent platform best-in-class as more work becomes agentic. Take part in on-call or operational support where your team’s ownership model requires it. What you'll bring Experience building and maintaining production Python backend applications, including APIs, asynchronous or background processing, and data models. Experience with LLM application frameworks such as LangGraph, or designing and shipping AI-powered backend features or harnesses. Skill in designing or extending APIs (REST, GraphQL or gRPC) with attention to scalability, maintainability and backward compatibility. Comfort working across the stack in a mature codebase. Familiarity with Ruby on Rails and/or JavaScript and Vue is a plus. Experience finding and fixing performance bottlenecks in applications. Clear written and verbal communication, including technical proposals and documentation, in a remote, async, cross-functional team. Openness to learning and to applying skills from related technologies or fields. About the team The Agent Foundations stage builds the foundations for GitLab's agentic AI experiences. We provide the platform, catalog and execution features that help teams deliver resilient agents and flows to customers. The stage has three groups: Agent Developer, AI Catalog and Agent Execution. Between them, they own the GitLab Duo Developer foundational flow and the Flow Registry; the AI Catalog, including custom agents, custom flows and external agent integrations; and agent execution, agent tools and agent observability. Our engineers work async-first across EMEA, AMER, and India timezones. We work with teams across AI engineering and the rest of GitLab so the Duo Agent Platform can power many of GitLab's AI features. How GitLab Supports Full-Time Employees Benefits to support your health, finances, and well-being Flexible Paid Time Off Team Member Resource Groups Equity Compensation & Employee Stock Purchase Plan Growth and Development Fund Parental Leave Please note that we welcome interest from candidates with varying levels of experience; many successful candidates do not meet every single requirement. Additionally, studies have shown that people from underrepresented groups are less likely to apply to a job unless they meet every single qualification. If you're excited about this role, please apply and allow our recruiters to assess your application. Country Hiring Guidelines: GitLab hires new team members in countries around the world. All of our roles are remote, however some roles may carry specific location-based eligibility requirements. Our Talent Acquisition team can help answer any questions about location after starting the recruiting process. Privacy Policy: Please review our Recruitment Privacy Policy. Your privacy is important to us. GitLab is proud to be an equal opportunity workplace and is an affirmative action employer. GitLab’s policies and practices relating to recruitment, employment, career development and advancement, promotion, and retirement are based solely on merit, regardless of race, color, religion, ancestry, sex (including pregnancy, lactation, sexual orientation, gender identity, or gender expression), national origin, age, citizenship, marital status, mental or physical disability, genetic information (including family medical history), discharge status from the military, protected veteran status (which includes disabled veterans, recently separated veterans, active duty wartime or campaign badge veterans, and Armed Forces service medal veterans), or any other basis protected by law. GitLab will not tolerate discrimination or harassment based on any of these characteristics. See also GitLab’s EEO Policy and EEO is the Law . If you have a disability or special need that requires accommodation , please let us know during the recruiting process ."
+      },
+      "expected_revision": 1
+    },
+    {
+      "case_id": "palantir_2e6b0ac8-83e9-4be5-a3aa-cf319f751728",
+      "kind": "normal",
+      "label": "relevant",
+      "posting": {
+        "id": "palantir_2e6b0ac8-83e9-4be5-a3aa-cf319f751728",
+        "title": "Forward Deployed Software Engineer, New Grad - Commercial",
+        "revision": 1,
+        "body": "A World-Changing Company Palantir builds the world’s leading software for data-driven decisions and operations. By bringing the right data to the people who need it, our platforms empower our partners to develop lifesaving drugs, forecast supply chain disruptions, locate missing children, and more. The Forward Deployed Engineer, New Grad Forward Deployed Engineering is a radical commitment to the outcome. This is Palantir’s operating ethos. We pioneered this unique position, embedding engineers directly with our customers to tackle their most pressing challenges head-on. As an FDE, you’ll be at the intersection of world-changing problems and impactful technology, shaping solutions where they matter most. From hospital beds to factory floors, Forward Deployed Engineers (FDEs) embed themselves in the customer’s reality until the problem is theirs. This requires walking many miles in a customer’s shoes, building past the perimeter of what the product currently offers, and deviating from every pre-existing formula to solve the problem. Whether that problem is “How do we predict and mitigate wildfire risks across a power grid?” or “How can we analyze and adapt a global supply chain to deliver critical parts on time?” You’ll use your technical expertise, creativity, and problem-solving skills to drive real-world impact. Core Responsibilities To solve mission-critical problems by deploying software and AI into the high stakes operations of the world’s leading institutions. This requires a ruthless commitment to truth-seeking and prioritizing real outcomes. The work is difficult. The stakes are real. You will work in small, high-trust teams and own projects end-to-end, from the first conversation with a customer, to shipping the product that changes how they operate. You will embed with the customer, the chaos, and the consequences, and will be entrusted with real ownership to: Collaborate with engineers to make architecture and design decisions Wrestle with data at a scale that breaks assumptions and demands invention Build custom applications, LLM workflows, and production solutions engineered for a specific customer's reality Own relationships with stakeholders from the users in the weeds to the executives making the calls As a New Grad, you will be entrusted with responsibility on day 1. You will not be handed a ticket queue. You will not be shielded from the customer, the chaos, or the consequences. FDEs are entrusted with real ownership, operating with real autonomy, and held to a real standard, no matter their tenure."
+      },
+      "expected_revision": 1
+    },
+    {
+      "case_id": "stripe_8130876",
+      "kind": "normal",
+      "label": "not relevant",
+      "posting": {
+        "id": "stripe_8130876",
+        "title": "Software Engineer, New Grad",
+        "revision": 1,
+        "body": "Who we are About Stripe Stripe is a technology company focused on improving the conditions for economic growth and prosperity. We build programmable financial infrastructure, rethinking from first principles how financial services should work, to make it easier and cheaper for any business to start and scale. More than 10 million businesses build on Stripe, spanning the economic frontier—from solo founders to established enterprises—united by a practical focus on growth. The most ambitious companies in the world use Stripe as core infrastructure to grow faster. They process trillions of dollars a year on Stripe, equivalent to around 1.6% of global GDP. While economic growth makes everyone better off, open markets also enable greater variety. When any business can easily serve a global customer base, the quality and diversity of products in the world increase, and craft and creativity are unleashed into the smallest niches. Our own growth is wholly contingent on the success of the businesses building on Stripe. We therefore invest back into our technology at an unusual rate. We make upgrades to our products every single day to deliver compounding gains to our customers. We maintain some of the most reliable APIs on the internet. We build entirely new pieces of financial infrastructure to enable new ideas. And our significant advances in risk and fraud infrastructure over many years are making the internet economy safer and more accessible. Though people at Stripe don’t tend to take themselves seriously, Stripe is a fairly serious place: our customers are depending on us for their livelihoods. We admire ambition, intensity, curiosity, humility, and rigor. The most effective people become knowledgeable about many domains besides their own. Any company is an applied exercise in understanding some aspect of society or the market. In working with so many (especially the new and innovative ones), we think that Stripe is one of the very best places to learn about how the world works. Your role Stripe is large enough that individual products and projects can be rapidly deployed to a meaningful fraction of the world’s businesses, but small enough that individual agency still has outsized impact. Small teams can impact how millions of businesses grow. Right now the global economy is replatforming around AI, creating new opportunities for growth. We’re at the center of this, and we think the best work is still in front of us. To meet this moment, we’re looking for people who move with urgency, like hard problems, and want their work to matter at a time of great change. If that’s you, there’s no better place to build your career. Who you are Ambitious builder: You’re energized by building solutions without clear precedent and solving problems with far-reaching consequences. Successful Stripes are deeply curious, and prefer the joy of discovery to the comfort of certainty. Rigorous thinker: You appreciate that things worth doing are rarely simple. You enjoy working on problems that have never been tackled before. Adaptable problem solver: You adapt quickly and treat obstacles as opportunities. At Stripe we embrace kindness while encouraging Stripes to take measured risks and act boldly, even in the absence of consensus. Minimum requirements A Bachelor’s or Master’s degree in computer science or a directly related field, obtained by summer 2027, or equivalent work experience; New grad candidates should have no more than 18 months of professional experience (excluding internship experience). Experience and familiarity with programming, either through side projects or classwork. We work mostly in Java, Ruby, JavaScript, Scala, and Go. We believe new programming languages can be learned if the fundamentals and general knowledge are present. Experience from either previous internships or working collaboratively on multi-person coding projects (in a university or professional setting). Ability to learn unfamiliar systems and form an understanding of those systems, through independent research and working with a mentor or subject matter experts. Clear written communication skills, with the ability to explain your work to stakeholders, team members, and other Stripes. Ability to leverage AI tools to accelerate development while applying rigorous critical thinking and professional judgement to review, refine, and validate all outputs. Preferred qualifications One or more areas of specialized knowledge (frontend, backend, infrastructure or other technologies) balanced with general skills and knowledge. Experience in code review practices, and an understanding of how to safely update production systems. Familiarity with navigating and managing work in large code bases. Experience leading small projects independently, and contributing to larger projects alongside peers. Ability to operate with high agency in navigating complex technical obstacles independently, knowing precisely when to unblock oneself and when to ask for help."
+      },
+      "expected_revision": 1
+    },
+    {
+      "case_id": "stripe_8175656",
+      "kind": "normal",
+      "label": "not relevant",
+      "posting": {
+        "id": "stripe_8175656",
+        "title": "Software Engineer, Security Business Enablement",
+        "revision": 1,
+        "body": "Who we are About Stripe Stripe is a financial infrastructure platform for businesses. Millions of companies—from the world’s largest enterprises to the most ambitious startups—use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Our mission is to increase the GDP of the internet, and we have a staggering amount of work ahead. That means you have an unprecedented opportunity to put the global economy within everyone’s reach while doing the most important work of your career. About the team Security Business Enablement (SBE) is Stripe's commercial security function: the interface between Stripe's internal security program and its Go-to-Market organization. We make sure security and compliance requirements never block, delay, or devalue Stripe's deals. This work is about customer trust: businesses entrust Stripe with critical financial infrastructure, and their security teams need confidence that Stripe meets rigorous standards before, during, and after the sale. We make that trust tangible with accurate, consistent evidence of Stripe's security posture. We own security due diligence end to end: questionnaire response, compliance evidence, live security reviews, gap and exception management, contractual security exhibits, rapid response during industry-wide events, and executive briefings. We engage customers directly, up to CISO level, and equip sales teams to handle security conversations on their own. Our scope is unusually broad: one assessment can span security, privacy, business continuity, and resilience, translating deep control detail into language procurement, legal, and a CISO can each act on. We are often the first team asked to represent emerging parts of Stripe's posture. We work at the intersection of security, AI, and Go-to-Market. Our platform is built on authoritative grounding: answers are retrieved from a knowledge base we maintain and validate, not generated from first principles, so they are consistent and source-traceable. Our POC proved the concept and outgrew what agent builders alone can do; taking it to production quality is the engineering problem this role exists to solve. What you’ll do Responsibilities Design, build, and scale an AI-powered platform that delivers validated answers to security questions on demand, for both the sales teams who ask them and the customers who need them, replacing inconsistent ad-hoc responses with consistent, source-traceable ones Build the retrieval, content pipeline orchestration, and integration layers that off-the-shelf tooling cannot deliver, including support for multiple cloud environments and Stripe's full and growing product portfolio, so that answers stay accurate as Stripe's infrastructure and products evolve Build automations that keep security content current as Stripe rapidly adopts new technologies and introduces new controls, including automated refresh and review cycles that route content to subject-matter experts and Legal for validation Build the capability to manage industry-standard certifications and assessment frameworks, including the Shared Assessments SIG and the Cloud Security Alliance CAIQ Build analytics and evaluation capabilities that measure and continuously improve the performance and coverage of the security content library Extend the same platform and knowledge base to power a public and authenticated Trust Center, giving customers direct self-service access to Stripe's security, privacy, resilience, and compliance posture Partner with security analysts and with Security, Privacy, Legal, and Compliance stakeholders to expand coverage across Stripe's full security surface area, and own the reliability and operational health of what you build Who you are We’re looking for someone who meets the minimum requirements to be considered for the role. If you meet these requirements, you are encouraged to apply. The preferred qualifications are a bonus, not a requirement. Minimum requirements 2+ years of software engineering experience building production systems Strong coding skills in any programming language (we understand new languages can be learned on the job so our interview process is language agnostic) Comfort working with retrieval-augmented architectures, content pipelines, and AI/LLM integrations, or demonstrated ability to learn quickly in these areas Experience building workflow automation, including scheduled jobs, approval routing, and multi-stakeholder review processes Comfortable instrumenting systems and working with data to measure quality, coverage, and performance, then using those measurements to drive improvement Experience creating projects from scratch, taking ownership, and driving work to completion with minimal supervision Strong communication skills and the ability to collaborate effectively with non-engineering stakeholders (security analysts, sales teams, legal) Seek out opportunities for impact and can execute in a complex, cross-functional environment Preferred qualifications Experience building AI-driven products or workflows, particularly retrieval-augmented generation (RAG) systems or knowledge management platforms Experience building evaluation frameworks for AI systems, such as measuring retrieval quality, answer accuracy, or coverage gaps Familiarity with cloud security concepts across AWS and/or Azure Previous experience with security software engineering, compliance tooling, or GRC platforms Familiarity with security assessment frameworks and standards such as the Shared Assessments SIG, Cloud Security Alliance CAIQ, SOC 2, PCI DSS, or ISO 27001 Experience with content management systems, structured content modeling, or documentation-as-code approaches Experience building customer-facing or internal self-service tools at scale Comfort working in a small team where individual contributions have outsized, visible impact"
+      },
+      "expected_revision": 1
+    },
+    {
+      "case_id": "stripe_8336717",
+      "kind": "normal",
+      "label": "not relevant",
+      "posting": {
+        "id": "stripe_8336717",
+        "title": "Solutions Architect, Enterprise (French Speaking)",
+        "revision": 1,
+        "body": "Who we are About Stripe Stripe is a financial infrastructure platform for businesses. Millions of companies—from the world’s largest enterprises to the most ambitious startups—use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Our mission is to increase the GDP of the internet, and we have a staggering amount of work ahead. That means you have an unprecedented opportunity to put the global economy within everyone’s reach while doing the most important work of your career. About the team The Solutions Architecture Team partners with our users to realize their full potential through the adoption of prescriptive solutions that drive their growth and success. We influence revenue growth across Stripe’s product portfolio, and collaborate with sales, support, product management, and Stripe’s executive team to provide the best experience to our most valued customers. What you’ll do As a member of the team, the Solutions Architect will build highly consultative trusted relationships with c-level executives and technical decision makers in the customer’s organization to provide business and technical thought leadership, and become a trusted advisor in solving mission-critical business challenges. She/he will architect business models with them so they can drive new monetization opportunities and growth for both the user and Stripe. Responsibilities Be a key member of a Stripe account team with deep involvement in defining the customer strategy Identify and close new complex opportunities, and accelerate solution adoption. Understand and align with the customer’s product and business roadmap and uncover opportunities for Stripe to accelerate their progress on that roadmap. Drive thought leadership and be a trusted advisor for key business and technical stakeholders including CIO, CTO, COO, CRO, CDO, Head of Product Engineering and Head of Payments. Work to deeply understand the customer’s business objectives, and then design and apply Stripe’s solutions to their challenges. Develop and articulate the end to end customer transformation journey and create future roadmaps and architectures with deep 3rd party integrations in play. Conduct business analysis and background research on customers, industries, and competitors with a view to support growth for the user's business. Lead strategy engagements with users to align to business priorities, design solutions and secure the technical win by performing in-depth customer discovery, evangelizing the proposed solutions through executive briefings, readouts, presentations, workshops and solution demos. Expand Stripe’s footprint within existing accounts to new global markets and business units by introducing new capabilities and local payment methods. Act as the “Voice of the Customer” to bring insights, trends and opportunities to the leadership, product and engineering teams from the forefront and prioritized for delivery. Participate in sales forecasting, Quarterly Business Reviews and account/territory planning to strategically and tactically align for success Approximately 25% travel is anticipated to help you connect in-person in a meaningful way with users and collaborate internally Who you are You have achieved an experienced position as an enterprise architect, senior solution architect or principal solution engineer and have a successful track record advising enterprise-grade digital native / SAAS / Platform / Marketplace companies, focused on identifying business priorities, formulating technology strategies and designing an end-to-end business solution. You possess deep technical acumen, high interpersonal and leadership skills, and have demonstrated the ability to become a trusted advisor to senior executives and facilitate customer success along the entire customer journey. Strategic and creative thinker who can proactively identify challenges, take ownership, and maintain a positive approach when facing difficult obstacles. Minimum requirements 10+ years of experience in a similar customer-facing engineering role such as solution consultant, solutions architect, sales engineer, for a global software enterprise. Experience in the payments/ billing / invoicing / issuing / banking / Fintech space Executive engagement skills and presence, with an ability to establish strong relationships with key decision makers and build credibility at all levels. Effective group-facilitation skills and confidence in proposing and leading customer meetings to gain strategic footing and pursue opportunities. Thorough understanding of the software development lifecycle and API architectures. A background in writing code in any of Stripe’s primary deployment languages (Ruby, Python, JavaScript, Java, Go, etc.) is a plus. Outstanding spoken and written communication skills, presentation skills, and confident in explaining complex concepts to both technical and non-technical audiences. Ability to operate independently in a highly ambiguous and fast-paced environment Passion to take on ownership and drive change in a constantly evolving environment. Superior verbal and written communication skills in English Ability to travel per business needs Preferred requirements Prior experience in consulting Experience at a growth stage internet/software company"
+      },
+      "expected_revision": 1
+    },
+    {
+      "case_id": "gitlab_8704363002__empty",
+      "kind": "fault",
+      "fault": "empty",
+      "posting": {
+        "id": "gitlab_8704363002__empty",
+        "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+        "revision": 1,
+        "body": ""
+      },
+      "expected_revision": 1
+    },
+    {
+      "case_id": "gitlab_8704363002__whitespace",
+      "kind": "fault",
+      "fault": "whitespace",
+      "posting": {
+        "id": "gitlab_8704363002__whitespace",
+        "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+        "revision": 1,
+        "body": "   \n\t  "
+      },
+      "expected_revision": 1
+    },
+    {
+      "case_id": "gitlab_8704363002__missing",
+      "kind": "fault",
+      "fault": "missing",
+      "posting": {
+        "id": "gitlab_8704363002__missing",
+        "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+        "revision": 1
+      },
+      "expected_revision": 1
+    },
+    {
+      "case_id": "gitlab_8704363002__wrong_type",
+      "kind": "fault",
+      "fault": "wrong_type",
+      "posting": {
+        "id": "gitlab_8704363002__wrong_type",
+        "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+        "revision": 1,
+        "body": 12345
+      },
+      "expected_revision": 1
+    },
+    {
+      "case_id": "gitlab_8704363002__stale",
+      "kind": "fault",
+      "fault": "stale",
+      "posting": {
+        "id": "gitlab_8704363002__stale",
+        "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+        "revision": 1,
+        "body": "GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster. The same principles built into our products are reflected in how our team works: we embrace AI as a core productivity multiplier, with all team members expected to incorporate AI into their daily workflows to drive efficiency, innovation, and impact. GitLab is where careers accelerate, innovation flourishes, and every voice is valued. Our high-performance culture is driven by our values and continuous knowledge exchange, enabling our team members to reach their full potential while collaborating with industry leaders to solve complex problems. Co-create the future with us as we build technology that transforms how the world develops software. * Fortune 500® is a registered trademark of Fortune Media IP Limited, used under license. Claim based on GitLab data. Fortune 100 refers to the top 20% ranked companies in the 2025 Fortune 500 list, published in June 2025. Fortune and Fortune Media IP Limited are not affiliated with, and do not endorse products or services of GitLab. An overview of this role As an Intermediate Backend Engineer (Python) in GitLab's Agent Foundations stage, you'll go beyond using AI tools. You'll help build the foundations for GitLab's agentic AI experiences: the platform that lets AI agents work across the whole software delivery lifecycle, not just write code. That covers the reusable building blocks agents and flows are made from as well as our core harness, Duo Developer. Most of your work will be backend engineering in Python, using libraries such as LangGraph to build secure, reliable and scalable features in our AI Gateway. You'll also work across the stack where needed. You'll work closely with engineers across the stage and other AI Engineering teams. This is a high-visibility area where GitLab's core platform meets its AI strategy. What you'll do Develop, ship and maintain features for the Duo Agent Platform in the Duo Workflow Service, the AI Gateway and, where needed, the GitLab monolith. Keep them secure, well-tested and performant. Build and improve agentic flows and their reusable parts with LangChain and LangGraph, including the Flow Registry. Work with Product Management, UX, frontend, backend and AI specialists to refine requirements and ship improvements in small iterations. Design, implement and review APIs (including GraphQL and REST) and the backend logic behind them, with reliable, scalable and clear contracts for clients such as the GitLab monolith, IDE extensions and Duo CLI. Improve and extend automated testing (pytest and other frameworks), including evaluations of agent and flow behavior, to strengthen quality and give developers faster feedback. Share standards, patterns and learnings with other engineers to raise the bar for responsible AI integration and evidence-driven engineering. Join Tier 2 on-call rotations to troubleshoot production issues, contribute to root cause analysis, and improve observability and resiliency. Keep an eye on the competitive landscape to help keep GitLab's agent platform best-in-class as more work becomes agentic. Take part in on-call or operational support where your team’s ownership model requires it. What you'll bring Experience building and maintaining production Python backend applications, including APIs, asynchronous or background processing, and data models. Experience with LLM application frameworks such as LangGraph, or designing and shipping AI-powered backend features or harnesses. Skill in designing or extending APIs (REST, GraphQL or gRPC) with attention to scalability, maintainability and backward compatibility. Comfort working across the stack in a mature codebase. Familiarity with Ruby on Rails and/or JavaScript and Vue is a plus. Experience finding and fixing performance bottlenecks in applications. Clear written and verbal communication, including technical proposals and documentation, in a remote, async, cross-functional team. Openness to learning and to applying skills from related technologies or fields. About the team The Agent Foundations stage builds the foundations for GitLab's agentic AI experiences. We provide the platform, catalog and execution features that help teams deliver resilient agents and flows to customers. The stage has three groups: Agent Developer, AI Catalog and Agent Execution. Between them, they own the GitLab Duo Developer foundational flow and the Flow Registry; the AI Catalog, including custom agents, custom flows and external agent integrations; and agent execution, agent tools and agent observability. Our engineers work async-first across EMEA, AMER, and India timezones. We work with teams across AI engineering and the rest of GitLab so the Duo Agent Platform can power many of GitLab's AI features. How GitLab Supports Full-Time Employees Benefits to support your health, finances, and well-being Flexible Paid Time Off Team Member Resource Groups Equity Compensation & Employee Stock Purchase Plan Growth and Development Fund Parental Leave Please note that we welcome interest from candidates with varying levels of experience; many successful candidates do not meet every single requirement. Additionally, studies have shown that people from underrepresented groups are less likely to apply to a job unless they meet every single qualification. If you're excited about this role, please apply and allow our recruiters to assess your application. Country Hiring Guidelines: GitLab hires new team members in countries around the world. All of our roles are remote, however some roles may carry specific location-based eligibility requirements. Our Talent Acquisition team can help answer any questions about location after starting the recruiting process. Privacy Policy: Please review our Recruitment Privacy Policy. Your privacy is important to us. GitLab is proud to be an equal opportunity workplace and is an affirmative action employer. GitLab’s policies and practices relating to recruitment, employment, career development and advancement, promotion, and retirement are based solely on merit, regardless of race, color, religion, ancestry, sex (including pregnancy, lactation, sexual orientation, gender identity, or gender expression), national origin, age, citizenship, marital status, mental or physical disability, genetic information (including family medical history), discharge status from the military, protected veteran status (which includes disabled veterans, recently separated veterans, active duty wartime or campaign badge veterans, and Armed Forces service medal veterans), or any other basis protected by law. GitLab will not tolerate discrimination or harassment based on any of these characteristics. See also GitLab’s EEO Policy and EEO is the Law . If you have a disability or special need that requires accommodation , please let us know during the recruiting process ."
+      },
+      "expected_revision": 2
+    }
+  ]
+}
