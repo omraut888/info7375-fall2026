@@ -58,19 +58,48 @@ def test_candidate_profile_is_fictional():
 
 
 # V3 (s2 "Judge version"; D1; brief C1)
+def _only_invalid_input_change(old_lines, new_lines):
+    """Every line-level difference must be part of the invalid_input change:
+    inserted lines mention invalid_input; a replaced line keeps its line count,
+    its new version mentions invalid_input, and it stays an edit of the old line
+    (similarity >= 0.8); nothing is deleted outright. Returns the violations."""
+    bad = []
+    sm = difflib.SequenceMatcher(a=old_lines, b=new_lines, autojunk=False)
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == "equal":
+            continue
+        if op == "delete":
+            bad += [f"deleted: {l!r}" for l in old_lines[i1:i2]]
+        elif op == "insert":
+            bad += [f"inserted without invalid_input: {l!r}" for l in new_lines[j1:j2] if "invalid_input" not in l]
+        else:  # replace
+            if i2 - i1 != j2 - j1:
+                bad.append(f"replace changes line count: {old_lines[i1:i2]!r} -> {new_lines[j1:j2]!r}")
+                continue
+            for o, n in zip(old_lines[i1:i2], new_lines[j1:j2]):
+                if "invalid_input" not in n:
+                    bad.append(f"replaced without invalid_input: {o!r} -> {n!r}")
+                elif difflib.SequenceMatcher(a=o, b=n).ratio() < 0.8:
+                    bad.append(f"rewritten, not edited: {o!r} -> {n!r}")
+    return bad
+
+
 def test_judge_prompt_differs_from_original_only_by_invalid_input():
     _need(PROMPT_PY)
     original = _need(ORIGINAL).read_text()
     judge_prompt = importlib.import_module("auditor.judge_prompt")
     assert judge_prompt.ALLOWED_VERDICTS == ("relevant", "not relevant", "invalid_input")
-    changed = [l for l in difflib.unified_diff(original.splitlines(), judge_prompt.SYSTEM_PROMPT.splitlines(),
-                                               lineterm="", n=0)
-               if l[:1] in "+-" and not l.startswith(("+++", "---"))]
-    assert any(l.startswith("+") for l in changed), "the vendored prompt adds nothing"
-    assert all("invalid_input" in l for l in changed), [l for l in changed if "invalid_input" not in l]
-    diff_lines = [l for l in _need(DIFF).read_text().splitlines()
-                  if l[:1] in "+-" and not l.startswith(("+++", "---"))]
-    assert diff_lines and all("invalid_input" in l for l in diff_lines)
+    old, new = original.splitlines(), judge_prompt.SYSTEM_PROMPT.splitlines()
+    assert old != new, "the vendored prompt is unchanged"
+    assert _only_invalid_input_change(old, new) == []
+    # the committed diff file must describe exactly this change
+    diff = _need(DIFF).read_text().splitlines()
+    minus = [l[1:] for l in diff if l.startswith("-") and not l.startswith("---")]
+    plus = [l[1:] for l in diff if l.startswith("+") and not l.startswith("+++")]
+    assert plus and all("invalid_input" in l for l in plus)
+    want_minus = [l for l in old if l not in new]
+    want_plus = [l for l in new if l not in old]
+    assert (minus, plus) == (want_minus, want_plus)
 
 
 # V4 (brief C4)
