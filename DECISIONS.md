@@ -119,3 +119,25 @@ D33 Project total (decided during implementation by Claude Code, pending
     Om's review): a ledger line that cannot be parsed counts as one attempt
     in every mode, so unknown spend is never under-counted. A resumed run
     whose own ledger has a corrupt line is refused.
+D34 Live request (decided during implementation by Claude Code, pending
+    Om's review): same settings as JS3's shortlist-v1 call: max_tokens 8192,
+    output_config effort "medium", no refusal fallback (a fallback model
+    would be a different judge, D8). SDK retries off (max_retries=0, D2);
+    timeout 300 s. Response id, served model, stop reason and usage are
+    recorded on the result entry ("meta").
+D35 Gate records (decided during implementation by Claude Code, pending
+    Om's review): gate events are appended to <run>/gate.jsonl with the hash
+    pair at the time of the event. The state is the last approve / refuse /
+    defer since the last open_request; defer after an approval returns the
+    run to pending. approve also refuses if report.json names a different
+    run id. publish copies exactly the bytes whose hashes it checked.
+D36 CLI (decided during implementation by Claude Code, pending Om's
+    review): `python -m auditor`; every command takes --runs-dir (default
+    runs). New run ids are <phase>-<mode>-<UTC time> (suffix -2, -3 if
+    taken); --run-id resumes an existing run. Stub mode uses
+    auditor/stub_judge.py (hand label on normal postings, invalid_input on
+    missing/empty/non-text bodies), so stub numbers are perfect by
+    construction and mean nothing about the judge. A live run also requires
+    fixtures/split.json to be committed and clean (D10). Replay writes
+    <run>/replay_report.json. An extra command, open-request, exposes
+    gate.open_request (D12).
