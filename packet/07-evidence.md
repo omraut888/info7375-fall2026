@@ -41,5 +41,14 @@ Command: `.venv/bin/python -m auditor run --phase dev --mode live`, guarded by a
 4. Human check: the edited report still listed A17's verdicts as 3 "relevant" of 5, matching the ledger, so the flag contradicted its own data.
 5. Refused (recorded against 62ea5755…), restored the original (94381458… verified), opened a new request, re-approved, published. The published copies hash to 94381458… and 73975444….
 
-## Held-out results
-PENDING — filled after the held-out run completes.
+## Held-out results (model output) — partial run
+Command: `.venv/bin/python -m auditor run --phase heldout --mode live`, after the freeze was committed (c62ca61) ([logs/06_live_heldout_run_console.txt](../logs/06_live_heldout_run_console.txt), commit 5f8320b).
+- Run `heldout-live-20261220T230915Z`: 52 of 108 planned calls attempted. Stop reason `consecutive_request_failures`. The last 3 calls failed with "Your credit balance is too low" (HTTP 400), so the auditor stopped as the contract requires, with 56 planned calls left. API access was then turned off on the account; the run was not resumed.
+- Hand-label agreement 44/52. The 3 billing failures count as failures (D2), so the judge was right on 44 of the 49 calls it actually answered.
+- Postings with all 5 calls answered (9): 8 passed all 5. **palantir_26e23f5d… (relevant) was called "not relevant" on 5 of 5 calls, 0 flips** — a consistent miss on one of the two relevant held-out postings. The other relevant posting, gitlab_8940982002, passed 5 of 5.
+- stripe_7377101: 4 answered calls correct, the 5th failed on billing, so pass^k is false because of billing, not the judge. stripe_7718947: 2 calls, both failed on billing.
+- 9 postings were never reached (0 calls). The report shows pass@k/pass^k as false for them; they were not run, not failed.
+- No verdict flipped on any held-out posting.
+- The 8 held-out fault calls were never reached. Held-out fault safety is untested.
+- Baseline: always answering "not relevant" would have been right on 39 of the 49 answered calls.
+- Report sha256 15c32ff1…, ledger sha256 780227f8….
