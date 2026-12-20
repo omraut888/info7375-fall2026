@@ -19,6 +19,10 @@ The pitch described a general CLI/library for auditing any pluggable agent. The 
 ## Toolchain
 Python 3.13, with packages pinned in `requirements.txt` (pytest, anthropic, and their dependencies). macOS was used for development.
 
+**Prerequisites:** git must be installed (`git --version`). Some tests create temporary git repos to check the freeze rule. On a Mac, `xcode-select --install` provides it. Python 3.13 is required for the venv command below.
+
+**Known limit:** stub runs share a 140-attempt stub budget computed from the run folders in `runs/` (D23). The committed stub runs already used 58, so a fresh clone allows about two more stub runs before the auditor refuses. Deleting a stub run folder you created frees its attempts. Replay and the test suite are not affected.
+
 ## Run it
 ```bash
 python3.13 -m venv .venv
