@@ -108,3 +108,8 @@ Licenses below were read from the installed package metadata in `.venv`, using P
 | truststore | 0.10.5 | MIT | License-Expression |
 | typing-inspection | 0.4.5 | MIT | License-Expression |
 | typing_extensions | 4.16.0 | PSF-2.0 | License-Expression |
+
+## Who wrote what
+- **Om Raut:** CONTRACT.md (three passages worded by Claude and approved by Om, marked in FRICTIONAL.md); PREMORTEM.md (three passages worded by Claude and approved by Om); all hand labels; the approval of every D# in DECISIONS.md; every gate action (approve, refuse, publish); the review judgments in packet/09; packet/09 and 10; FRICTIONAL.md; SIGNOFF.md; DRIVERS-SEAT.md; STRANGER-RUN.md.
+- **Claude Code (Anthropic):** the code in auditor/ and tools/, the tests, the TESTS.md list (extracted from CONTRACT.md), DECISIONS.md wording (D1–D22 recommended in chat and approved by Om; D23–D36 decided during implementation, pending Om's review), and the vendoring with provenance.
+- **Claude (claude.ai chat):** the design, the contract questions, the drafts of packet/01–08 and this README (after a Claude Code outage), the reviewer findings in packet/09, and the commands used for the runs and the controlled failure.

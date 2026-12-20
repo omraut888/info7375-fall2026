@@ -1,0 +1,45 @@
+# agent-reliability-audit
+
+An agentic auditor that measures how reliably an LLM judge gives the same, correct verdict on the same input. It reports **pass@k** (right at least once in k calls) next to **pass^k** (right on all k calls), and checks whether the judge fails safely when its input is broken.
+
+The judge under test is `shortlist-v1+invalid_input`: Om's job-posting relevance judge from earlier coursework (JS3), with one added verdict, `invalid_input`. The candidate is the fictional persona Priya Nair. Language: Python.
+
+## Changed since the October pitch
+The pitch described a general CLI/library for auditing any pluggable agent. The built version audits **one** judge on **one** task. It uses offline stub judges with known outputs to test the auditor itself, and real postings with Om's hand labels to test the judge. The pitch film was a plan; this repository is what actually exists.
+
+## Where each agentic part lives
+| Requirement | Where |
+|---|---|
+| Loop (observe, decide, act, record, stop) with a budget | `auditor/runner.py`; budgets in [CONTRACT.md](CONTRACT.md) section 4 and D13/D14 in [DECISIONS.md](DECISIONS.md) |
+| Tools with a permission policy enforced in code | `auditor/live.py` (only network path), `auditor/permissions.py`; tests P1–P4 in [TESTS.md](TESTS.md) |
+| State | `runs/<run_id>/ledger.jsonl` (attempt and result entries), `plan.json`, `report.json` |
+| Stop condition (never "the model said it was done") | planned calls done, budget, 3 request failures in a row, invalid credentials, unwritable ledger, cancel |
+| Human gate bound to what the approver saw | `auditor/gate.py`: approve by pasting the SHA-256 of the report and ledger; refuse; defer; publish ([packet/05-gates.md](packet/05-gates.md)) |
+
+## Toolchain
+Python 3.13, with packages pinned in `requirements.txt` (pytest, anthropic, and their dependencies). macOS was used for development.
+
+## Run it
+```bash
+python3.13 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest -q                                    # offline, no API key
+.venv/bin/python -m auditor run --phase dev --mode stub           # stub run, no API key
+.venv/bin/python -m auditor replay dev-live-20261220T230316Z      # rebuild the real dev report from its ledger, zero live calls
+.venv/bin/python -m auditor status dev-live-20261220T230316Z
+```
+A live run needs `ANTHROPIC_API_KEY` and spends real budget: `.venv/bin/python -m auditor run --phase dev --mode live`.
+
+## What ran
+- The offline suite, before and after implementation (logs/00–02, logs/08).
+- A stub dry run with replay and the gate (logs/03).
+- The live dev run: 29/29 calls, 22/25 hand-label agreement, pass@k 5/5 postings, pass^k 4/5, faults 4/4 safe (logs/05).
+- The controlled failure on the dev report (logs/07).
+- The held-out run: stopped after 52 of 108 calls when the API account's credit ran out (logs/06). See [packet/07-evidence.md](packet/07-evidence.md).
+
+## What did not run
+- The remaining 56 held-out calls, including all 8 held-out fault calls.
+- A stranger run on another person's machine (see [STRANGER-RUN.md](STRANGER-RUN.md)).
+
+## The packet
+[packet/](packet/) holds the ten documents. Also see [CONTRACT.md](CONTRACT.md), [PREMORTEM.md](PREMORTEM.md), [DECISIONS.md](DECISIONS.md), [SOURCES.md](SOURCES.md), [FRICTIONAL.md](FRICTIONAL.md), and [SIGNOFF.md](SIGNOFF.md).
