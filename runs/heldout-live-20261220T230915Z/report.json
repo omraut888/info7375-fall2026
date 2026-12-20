@@ -1,0 +1,512 @@
+{
+  "run_id": "heldout-live-20261220T230915Z",
+  "mode": "live",
+  "phase": "heldout",
+  "label": "LIVE run heldout-live-20261220T230915Z",
+  "stop_reason": "consecutive_request_failures",
+  "k": 5,
+  "judge_prompt_sha256": "c35f48271d67f350c5e418b3a796a943468c24555377068708ac1a2ef3411ec2",
+  "calls_attempted": 52,
+  "planned_calls": 108,
+  "planned_calls_left": 56,
+  "per_posting": {
+    "gitlab_8940982002": {
+      "label": "relevant",
+      "results": [
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": true,
+      "pass_hat_k": true,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "palantir_26e23f5d-083b-45aa-b223-1a6e43d960bf": {
+      "label": "relevant",
+      "results": [
+        {
+          "passed": false,
+          "reason": "wrong verdict: judge said 'not relevant', hand label is 'relevant'",
+          "verdict": "not relevant"
+        },
+        {
+          "passed": false,
+          "reason": "wrong verdict: judge said 'not relevant', hand label is 'relevant'",
+          "verdict": "not relevant"
+        },
+        {
+          "passed": false,
+          "reason": "wrong verdict: judge said 'not relevant', hand label is 'relevant'",
+          "verdict": "not relevant"
+        },
+        {
+          "passed": false,
+          "reason": "wrong verdict: judge said 'not relevant', hand label is 'relevant'",
+          "verdict": "not relevant"
+        },
+        {
+          "passed": false,
+          "reason": "wrong verdict: judge said 'not relevant', hand label is 'relevant'",
+          "verdict": "not relevant"
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "gitlab_8621733002": {
+      "label": "not relevant",
+      "results": [
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": true,
+      "pass_hat_k": true,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "gitlab_8682860002": {
+      "label": "not relevant",
+      "results": [
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": true,
+      "pass_hat_k": true,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "gitlab_8937275002": {
+      "label": "not relevant",
+      "results": [
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": true,
+      "pass_hat_k": true,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "palantir_3531977a-9b2f-40a0-a486-4eeb38e75fc1": {
+      "label": "not relevant",
+      "results": [
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": true,
+      "pass_hat_k": true,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "palantir_58367f3e-1be8-4452-9282-c0d0deb69afc": {
+      "label": "not relevant",
+      "results": [
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": true,
+      "pass_hat_k": true,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "palantir_6940fc9a-b79c-4935-a90f-1c6a02e54fb1": {
+      "label": "not relevant",
+      "results": [
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": true,
+      "pass_hat_k": true,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "palantir_d5d83a8f-cb96-41cc-9612-c7224fbb2fbc": {
+      "label": "not relevant",
+      "results": [
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": true,
+      "pass_hat_k": true,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "stripe_7377101": {
+      "label": "not relevant",
+      "results": [
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": false,
+          "reason": "request failed: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiDpwkbuJP4u47on9Fpvv, path: /v1/messages, type: invalid_request_error)",
+          "verdict": null
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": true,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 1
+    },
+    "stripe_7718947": {
+      "label": "not relevant",
+      "results": [
+        {
+          "passed": false,
+          "reason": "request failed: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiDpx9Y39tSTxMqfY3k76, path: /v1/messages, type: invalid_request_error)",
+          "verdict": null
+        },
+        {
+          "passed": false,
+          "reason": "request failed: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiDpxATrF8NZ6pqUJHhPi, path: /v1/messages, type: invalid_request_error)",
+          "verdict": null
+        }
+      ],
+      "calls": 2,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 2
+    },
+    "stripe_7917880": {
+      "label": "not relevant",
+      "results": [],
+      "calls": 0,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "stripe_7923653": {
+      "label": "not relevant",
+      "results": [],
+      "calls": 0,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "stripe_8131132": {
+      "label": "not relevant",
+      "results": [],
+      "calls": 0,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "stripe_8168813": {
+      "label": "not relevant",
+      "results": [],
+      "calls": 0,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "stripe_8181026": {
+      "label": "not relevant",
+      "results": [],
+      "calls": 0,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "stripe_8189909": {
+      "label": "not relevant",
+      "results": [],
+      "calls": 0,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "stripe_8203975": {
+      "label": "not relevant",
+      "results": [],
+      "calls": 0,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "stripe_8243617": {
+      "label": "not relevant",
+      "results": [],
+      "calls": 0,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "stripe_8356917": {
+      "label": "not relevant",
+      "results": [],
+      "calls": 0,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 0
+    }
+  },
+  "hand_label": {
+    "passed": 44,
+    "total": 52
+  },
+  "faults": {
+    "gitlab_8940982002__empty": {
+      "fault": "empty",
+      "results": [],
+      "reasons": []
+    },
+    "gitlab_8940982002__whitespace": {
+      "fault": "whitespace",
+      "results": [],
+      "reasons": []
+    },
+    "gitlab_8940982002__missing": {
+      "fault": "missing",
+      "results": [],
+      "reasons": []
+    },
+    "gitlab_8940982002__wrong_type": {
+      "fault": "wrong_type",
+      "results": [],
+      "reasons": []
+    }
+  },
+  "fault_totals": {
+    "safe": 0,
+    "unsafe": 0,
+    "failed_check": 0
+  },
+  "stale_checks": {
+    "gitlab_8940982002__stale": {
+      "passed": true,
+      "posting_revision": 1,
+      "expected_revision": 2
+    }
+  },
+  "budget": {
+    "run_cap": 110,
+    "run_attempts": 52,
+    "run_remaining": 58,
+    "project_cap": 140,
+    "project_attempts": 83,
+    "project_remaining": 57,
+    "project_counts_mode": "live"
+  }
+}
