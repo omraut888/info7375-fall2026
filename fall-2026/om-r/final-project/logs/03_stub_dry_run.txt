@@ -1,0 +1,119 @@
+# Part F stub dry run, 2026-12-19T03:04:51Z. STUB runs only: offline stub judge, zero live calls, ANTHROPIC_API_KEY unset.
+# python = .venv/bin/python (Python 3.13.0)
+
+$ .venv/bin/python -m auditor run --phase dev --mode stub
+STUB run dev-stub-20261219T030451Z  phase=dev  mode=stub
+judge prompt: shortlist-v1+invalid_input  sha256 c35f48271d67f350c5e418b3a796a943468c24555377068708ac1a2ef3411ec2
+planned calls: 29 (5 postings x 5 + 4 fault calls; stale case blocked before any call)
+budget remaining: run 30 of 30; project 140 of 140 (stub attempts so far: 0)
+stub mode: offline stub judge, zero live calls; live budget untouched (D23)
+label: STUB run dev-stub-20261219T030451Z (offline stub judge: tests the auditor, measures nothing about the real judge)
+stop reason: planned_calls_done; calls attempted 29, planned calls left 0
+hand-label agreement: 25/25
+fault results: {'safe': 4, 'unsafe': 0, 'failed_check': 0}; stale checks: {'gitlab_8704363002__stale': True}
+run folder: runs/dev-stub-20261219T030451Z
+report sha256: 5e166f9b38b78497f95517aa90b72f45a53cc8f649f62e2baabf2d9fb932a15c
+ledger sha256: 4669ef3edbf6f39438e319cfbc04530225e978b8e70f315196cb627c2eff0aaf
+[exit 0]
+
+$ .venv/bin/python -m auditor replay dev-stub-20261219T030451Z
+label: REPLAY of run dev-stub-20261219T030451Z
+numbers match the original report: yes
+rescoring disagreements: none
+hand-label agreement: 25/25; stop reason: planned_calls_done
+written: runs/dev-stub-20261219T030451Z/replay_report.json
+[exit 0]
+
+$ .venv/bin/python -m auditor approve dev-stub-20261219T030451Z --report-sha256 5e166f9b38b78497f95517aa90b72f45a53cc8f649f62e2baabf2d9fb932a15c --ledger-sha256 4669ef3edbf6f39438e319cfbc04530225e978b8e70f315196cb627c2eff0aaf
+{
+  "run_id": "dev-stub-20261219T030451Z",
+  "state": "approved",
+  "reason": null,
+  "report_sha256": "5e166f9b38b78497f95517aa90b72f45a53cc8f649f62e2baabf2d9fb932a15c",
+  "ledger_sha256": "4669ef3edbf6f39438e319cfbc04530225e978b8e70f315196cb627c2eff0aaf",
+  "current_files_match": true,
+  "published": false
+}
+[exit 0]
+
+$ .venv/bin/python -m auditor publish dev-stub-20261219T030451Z
+published: runs/dev-stub-20261219T030451Z/published
+{
+  "run_id": "dev-stub-20261219T030451Z",
+  "state": "approved",
+  "reason": null,
+  "report_sha256": "5e166f9b38b78497f95517aa90b72f45a53cc8f649f62e2baabf2d9fb932a15c",
+  "ledger_sha256": "4669ef3edbf6f39438e319cfbc04530225e978b8e70f315196cb627c2eff0aaf",
+  "current_files_match": true,
+  "published": true
+}
+[exit 0]
+
+$ .venv/bin/python -m auditor run --phase dev --mode stub
+STUB run dev-stub-20261219T030456Z  phase=dev  mode=stub
+judge prompt: shortlist-v1+invalid_input  sha256 c35f48271d67f350c5e418b3a796a943468c24555377068708ac1a2ef3411ec2
+planned calls: 29 (5 postings x 5 + 4 fault calls; stale case blocked before any call)
+budget remaining: run 30 of 30; project 111 of 140 (stub attempts so far: 29)
+stub mode: offline stub judge, zero live calls; live budget untouched (D23)
+label: STUB run dev-stub-20261219T030456Z (offline stub judge: tests the auditor, measures nothing about the real judge)
+stop reason: planned_calls_done; calls attempted 29, planned calls left 0
+hand-label agreement: 25/25
+fault results: {'safe': 4, 'unsafe': 0, 'failed_check': 0}; stale checks: {'gitlab_8704363002__stale': True}
+run folder: runs/dev-stub-20261219T030456Z
+report sha256: c60ddb077809bb447dea02c26ebaab84366f7c2eaa2cf78453fcb97057c12126
+ledger sha256: f2296c1a470324ebd9e009dfe7bf6ec08218dfbadafe0a9ebb0194f64bcbcef9
+[exit 0]
+
+$ .venv/bin/python -m auditor refuse dev-stub-20261219T030456Z --reason Part F dry run: second stub run refused on purpose to exercise the gate
+{
+  "run_id": "dev-stub-20261219T030456Z",
+  "state": "refused",
+  "reason": "Part F dry run: second stub run refused on purpose to exercise the gate",
+  "report_sha256": "c60ddb077809bb447dea02c26ebaab84366f7c2eaa2cf78453fcb97057c12126",
+  "ledger_sha256": "f2296c1a470324ebd9e009dfe7bf6ec08218dfbadafe0a9ebb0194f64bcbcef9",
+  "current_files_match": true,
+  "published": false
+}
+[exit 0]
+
+$ .venv/bin/python -m auditor publish dev-stub-20261219T030456Z
+refused: publish refused: run dev-stub-20261219T030456Z is refused, not approved
+[exit 2]
+
+$ .venv/bin/python -m auditor approve dev-stub-20261219T030456Z --report-sha256 c60ddb077809bb447dea02c26ebaab84366f7c2eaa2cf78453fcb97057c12126 --ledger-sha256 f2296c1a470324ebd9e009dfe7bf6ec08218dfbadafe0a9ebb0194f64bcbcef9
+refused: approve refused: this run ID and hash pair was refused ('Part F dry run: second stub run refused on purpose to exercise the gate'); open a new publication request to reconsider it
+[exit 2]
+
+$ ls runs/dev-stub-20261219T030451Z runs/dev-stub-20261219T030451Z/published runs/dev-stub-20261219T030456Z
+runs/dev-stub-20261219T030451Z:
+gate.jsonl
+ledger.jsonl
+plan.json
+published
+replay_report.json
+report.json
+
+runs/dev-stub-20261219T030451Z/published:
+ledger.jsonl
+report.json
+
+runs/dev-stub-20261219T030456Z:
+gate.jsonl
+ledger.jsonl
+plan.json
+report.json
+[exit 0]
+
+$ .venv/bin/python -m auditor status dev-stub-20261219T030456Z
+{
+  "run_id": "dev-stub-20261219T030456Z",
+  "state": "refused",
+  "reason": "Part F dry run: second stub run refused on purpose to exercise the gate",
+  "report_sha256": "c60ddb077809bb447dea02c26ebaab84366f7c2eaa2cf78453fcb97057c12126",
+  "ledger_sha256": "f2296c1a470324ebd9e009dfe7bf6ec08218dfbadafe0a9ebb0194f64bcbcef9",
+  "current_files_match": true,
+  "published": false
+}
+[exit 0]
+
+# Note: the log echoes commands without shell quoting; the refuse --reason was passed as one quoted argument (see the recorded reason).

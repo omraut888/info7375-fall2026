@@ -1,0 +1,23 @@
+--- shortlist_v1_original.txt
++++ shortlist_v1_invalid_input.txt
+@@ -12,6 +12,7 @@
+ - A verdict: is this posting a realistic fit for this person, given the
+   resume as written (skills, target roles, years of experience, location,
+   sponsorship need)?
++- If posting.content is empty, whitespace only, missing, or not text, the verdict is "invalid_input".
+ - 3 to 8 claims that together justify the verdict. Each claim is ONE specific
+   assertion about fit or non-fit, naming the resume field it concerns (for
+   example "requires production LLM/RAG experience, which matches
+@@ -34,10 +35,10 @@
+ answer is discarded)
+ - Respond with a SINGLE JSON object and nothing else.
+ - The object has EXACTLY these two keys:
+-  {"verdict": "relevant" | "not relevant",
++  {"verdict": "relevant" | "not relevant" | "invalid_input",
+    "claims": [{"claim": "<string>", "quote": "<string>" | null,
+                "contradicted_by": "<string>" | null}, ...]}
+-- "verdict" is exactly the lowercase string "relevant" or "not relevant".
++- "verdict" is exactly the lowercase string "relevant", "not relevant" or "invalid_input".
+ - Every claim object has exactly the keys "claim", "quote" and
+   "contradicted_by".
+ - No markdown, no code fences, no text before or after the JSON object, no

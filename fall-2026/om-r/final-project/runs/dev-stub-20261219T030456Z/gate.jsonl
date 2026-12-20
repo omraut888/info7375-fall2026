@@ -1,0 +1,1 @@
+{"action": "refuse", "run_id": "dev-stub-20261219T030456Z", "time": "2026-12-19T03:05:03+00:00", "report_sha256": "c60ddb077809bb447dea02c26ebaab84366f7c2eaa2cf78453fcb97057c12126", "ledger_sha256": "f2296c1a470324ebd9e009dfe7bf6ec08218dfbadafe0a9ebb0194f64bcbcef9", "reason": "Part F dry run: second stub run refused on purpose to exercise the gate"}

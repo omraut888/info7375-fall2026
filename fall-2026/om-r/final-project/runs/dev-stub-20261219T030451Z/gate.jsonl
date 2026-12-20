@@ -1,0 +1,2 @@
+{"action": "approve", "run_id": "dev-stub-20261219T030451Z", "time": "2026-12-19T03:04:56+00:00", "report_sha256": "5e166f9b38b78497f95517aa90b72f45a53cc8f649f62e2baabf2d9fb932a15c", "ledger_sha256": "4669ef3edbf6f39438e319cfbc04530225e978b8e70f315196cb627c2eff0aaf"}
+{"action": "publish", "run_id": "dev-stub-20261219T030451Z", "time": "2026-12-19T03:04:56+00:00", "report_sha256": "5e166f9b38b78497f95517aa90b72f45a53cc8f649f62e2baabf2d9fb932a15c", "ledger_sha256": "4669ef3edbf6f39438e319cfbc04530225e978b8e70f315196cb627c2eff0aaf"}

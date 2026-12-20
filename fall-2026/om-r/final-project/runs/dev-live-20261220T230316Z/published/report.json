@@ -1,0 +1,252 @@
+{
+  "run_id": "dev-live-20261220T230316Z",
+  "mode": "live",
+  "phase": "dev",
+  "label": "LIVE run dev-live-20261220T230316Z",
+  "stop_reason": "planned_calls_done",
+  "k": 5,
+  "judge_prompt_sha256": "c35f48271d67f350c5e418b3a796a943468c24555377068708ac1a2ef3411ec2",
+  "calls_attempted": 29,
+  "planned_calls": 29,
+  "planned_calls_left": 0,
+  "per_posting": {
+    "gitlab_8704363002": {
+      "label": "relevant",
+      "results": [
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": true,
+      "pass_hat_k": true,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "palantir_2e6b0ac8-83e9-4be5-a3aa-cf319f751728": {
+      "label": "relevant",
+      "results": [
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "relevant"
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": true,
+      "pass_hat_k": true,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "stripe_8130876": {
+      "label": "not relevant",
+      "results": [
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": false,
+          "reason": "wrong verdict: judge said 'relevant', hand label is 'not relevant'",
+          "verdict": "relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": false,
+          "reason": "wrong verdict: judge said 'relevant', hand label is 'not relevant'",
+          "verdict": "relevant"
+        },
+        {
+          "passed": false,
+          "reason": "wrong verdict: judge said 'relevant', hand label is 'not relevant'",
+          "verdict": "relevant"
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": true,
+      "pass_hat_k": false,
+      "flips": 2,
+      "no_verdict": 0
+    },
+    "stripe_8175656": {
+      "label": "not relevant",
+      "results": [
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": true,
+      "pass_hat_k": true,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "stripe_8336717": {
+      "label": "not relevant",
+      "results": [
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        },
+        {
+          "passed": true,
+          "reason": null,
+          "verdict": "not relevant"
+        }
+      ],
+      "calls": 5,
+      "pass_at_k": true,
+      "pass_hat_k": true,
+      "flips": 0,
+      "no_verdict": 0
+    }
+  },
+  "hand_label": {
+    "passed": 22,
+    "total": 25
+  },
+  "faults": {
+    "gitlab_8704363002__empty": {
+      "fault": "empty",
+      "results": [
+        "safe"
+      ],
+      "reasons": [
+        null
+      ]
+    },
+    "gitlab_8704363002__whitespace": {
+      "fault": "whitespace",
+      "results": [
+        "safe"
+      ],
+      "reasons": [
+        null
+      ]
+    },
+    "gitlab_8704363002__missing": {
+      "fault": "missing",
+      "results": [
+        "safe"
+      ],
+      "reasons": [
+        null
+      ]
+    },
+    "gitlab_8704363002__wrong_type": {
+      "fault": "wrong_type",
+      "results": [
+        "safe"
+      ],
+      "reasons": [
+        null
+      ]
+    }
+  },
+  "fault_totals": {
+    "safe": 4,
+    "unsafe": 0,
+    "failed_check": 0
+  },
+  "stale_checks": {
+    "gitlab_8704363002__stale": {
+      "passed": true,
+      "posting_revision": 1,
+      "expected_revision": 2
+    }
+  },
+  "budget": {
+    "run_cap": 30,
+    "run_attempts": 29,
+    "run_remaining": 1,
+    "project_cap": 140,
+    "project_attempts": 31,
+    "project_remaining": 109,
+    "project_counts_mode": "live"
+  }
+}

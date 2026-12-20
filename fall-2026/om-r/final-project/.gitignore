@@ -1,0 +1,18 @@
+# secrets
+.env
+.env.*
+*.key
+
+# python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# media stays out of GitHub (assignment rule)
+*.mp4
+*.mov
+
+# macOS
+.DS_Store

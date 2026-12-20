@@ -1,0 +1,11 @@
+LIVE run dev-live-20261220T223831Z  phase=dev  mode=live
+judge prompt: shortlist-v1+invalid_input  sha256 c35f48271d67f350c5e418b3a796a943468c24555377068708ac1a2ef3411ec2
+planned calls: 29 (5 postings x 5 + 4 fault calls; stale case blocked before any call)
+budget remaining: run 30 of 30; project 140 of 140 (live attempts so far: 0)
+label: LIVE run dev-live-20261220T223831Z
+stop reason: invalid_credentials; calls attempted 1, planned calls left 28
+hand-label agreement: 0/1
+fault results: {'safe': 0, 'unsafe': 0, 'failed_check': 0}; stale checks: {'gitlab_8704363002__stale': True}
+run folder: runs/dev-live-20261220T223831Z
+report sha256: 0d7ad1d05b6ffdc3b8516460a1a13e3a0ddb2fc2680be08583ef0ff7543bcaa0
+ledger sha256: 5fc46eb0bce11752fe502d4a69ae13558aeb5bb874ca1bfc3b49e93168b3fa0a

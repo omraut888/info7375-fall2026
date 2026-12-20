@@ -1,0 +1,112 @@
+{
+  "run_id": "dev-live-20261220T223831Z",
+  "mode": "live",
+  "phase": "dev",
+  "label": "LIVE run dev-live-20261220T223831Z",
+  "stop_reason": "invalid_credentials",
+  "k": 5,
+  "judge_prompt_sha256": "c35f48271d67f350c5e418b3a796a943468c24555377068708ac1a2ef3411ec2",
+  "calls_attempted": 1,
+  "planned_calls": 29,
+  "planned_calls_left": 28,
+  "per_posting": {
+    "gitlab_8704363002": {
+      "label": "relevant",
+      "results": [
+        {
+          "passed": false,
+          "reason": "request rejected: invalid credentials",
+          "verdict": null
+        }
+      ],
+      "calls": 1,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 1
+    },
+    "palantir_2e6b0ac8-83e9-4be5-a3aa-cf319f751728": {
+      "label": "relevant",
+      "results": [],
+      "calls": 0,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "stripe_8130876": {
+      "label": "not relevant",
+      "results": [],
+      "calls": 0,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "stripe_8175656": {
+      "label": "not relevant",
+      "results": [],
+      "calls": 0,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 0
+    },
+    "stripe_8336717": {
+      "label": "not relevant",
+      "results": [],
+      "calls": 0,
+      "pass_at_k": false,
+      "pass_hat_k": false,
+      "flips": 0,
+      "no_verdict": 0
+    }
+  },
+  "hand_label": {
+    "passed": 0,
+    "total": 1
+  },
+  "faults": {
+    "gitlab_8704363002__empty": {
+      "fault": "empty",
+      "results": [],
+      "reasons": []
+    },
+    "gitlab_8704363002__whitespace": {
+      "fault": "whitespace",
+      "results": [],
+      "reasons": []
+    },
+    "gitlab_8704363002__missing": {
+      "fault": "missing",
+      "results": [],
+      "reasons": []
+    },
+    "gitlab_8704363002__wrong_type": {
+      "fault": "wrong_type",
+      "results": [],
+      "reasons": []
+    }
+  },
+  "fault_totals": {
+    "safe": 0,
+    "unsafe": 0,
+    "failed_check": 0
+  },
+  "stale_checks": {
+    "gitlab_8704363002__stale": {
+      "passed": true,
+      "posting_revision": 1,
+      "expected_revision": 2
+    }
+  },
+  "budget": {
+    "run_cap": 30,
+    "run_attempts": 1,
+    "run_remaining": 29,
+    "project_cap": 140,
+    "project_attempts": 1,
+    "project_remaining": 139,
+    "project_counts_mode": "live"
+  }
+}

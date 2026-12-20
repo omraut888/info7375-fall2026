@@ -1,0 +1,11 @@
+LIVE run heldout-live-20261220T230915Z  phase=heldout  mode=live
+judge prompt: shortlist-v1+invalid_input  sha256 c35f48271d67f350c5e418b3a796a943468c24555377068708ac1a2ef3411ec2
+planned calls: 108 (20 postings x 5 + 8 fault calls; stale case blocked before any call)
+budget remaining: run 110 of 110; project 109 of 140 (live attempts so far: 31)
+label: LIVE run heldout-live-20261220T230915Z
+stop reason: consecutive_request_failures; calls attempted 52, planned calls left 56
+hand-label agreement: 44/52
+fault results: {'safe': 0, 'unsafe': 0, 'failed_check': 0}; stale checks: {'gitlab_8940982002__stale': True}
+run folder: runs/heldout-live-20261220T230915Z
+report sha256: 15c32ff150b5df9925c0970a5c735edba5f98021922014faf568fbdb3de453aa
+ledger sha256: 780227f8455c9b26f2525edd870f7a481590fe0a637f820e67521da88006452c
