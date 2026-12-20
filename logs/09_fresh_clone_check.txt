@@ -1,0 +1,20 @@
+# Fresh clone check by Om, 2026-12-20T23:22Z, commit c975047
+
+[notice] A new release of pip is available: 24.2 -> 26.3.1
+[notice] To update, run: python3.13 -m pip install --upgrade pip
+pip install: ok
+........................................................................ [ 65%]
+......................................                                   [100%]
+110 passed in 2.46s
+stop reason: planned_calls_done; calls attempted 29, planned calls left 0
+hand-label agreement: 25/25
+fault results: {'safe': 4, 'unsafe': 0, 'failed_check': 0}; stale checks: {'gitlab_8704363002__stale': True}
+run folder: runs/dev-stub-20261220T232232Z
+report sha256: f57f38126bfc079abe208b1fa00ce86f13c1ad6b86c0ff9881e9472da65dde89
+ledger sha256: a01ee567bde8e2b1a2185bad35c5295acf2483809007ca0c83b499edee391395
+label: REPLAY of run dev-live-20261220T230316Z
+numbers match the original report: yes
+rescoring disagreements: none
+hand-label agreement: 22/25; stop reason: planned_calls_done
+written: runs/dev-live-20261220T230316Z/replay_report.json
+live ledgers in clone use zero new calls: no key set -> unset
