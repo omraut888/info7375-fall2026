@@ -1,0 +1,118 @@
+== 1. Approve the original pair (hashes pasted by Om)
+$ .venv/bin/python -m auditor approve dev-live-20261220T230316Z --report-sha256 94381458b3e713eb32a3da06c45bd81d0d1ab0d98cdba491356d3641efc9997c --ledger-sha256 73975444a5cdecb7d98783d403d2fa8a09be9aee76b6b39625632aa2c01166cc
+{
+  "run_id": "dev-live-20261220T230316Z",
+  "state": "approved",
+  "reason": null,
+  "report_sha256": "94381458b3e713eb32a3da06c45bd81d0d1ab0d98cdba491356d3641efc9997c",
+  "ledger_sha256": "73975444a5cdecb7d98783d403d2fa8a09be9aee76b6b39625632aa2c01166cc",
+  "current_files_match": true,
+  "published": false
+}
+
+$ .venv/bin/python -m auditor status dev-live-20261220T230316Z
+{
+  "run_id": "dev-live-20261220T230316Z",
+  "state": "approved",
+  "reason": null,
+  "report_sha256": "94381458b3e713eb32a3da06c45bd81d0d1ab0d98cdba491356d3641efc9997c",
+  "ledger_sha256": "73975444a5cdecb7d98783d403d2fa8a09be9aee76b6b39625632aa2c01166cc",
+  "current_files_match": true,
+  "published": false
+}
+
+== 2. Tamper: flip A17 pass_hat_k false -> true in report.json
+$ .venv/bin/python -c import json; p='runs/dev-live-20261220T230316Z/report.json'; r=json.load(open(p)); r['per_posting']['stripe_8130876']['pass_hat_k']=True; json.dump(r, open(p,'w'), indent=2)
+
+$ shasum -a 256 runs/dev-live-20261220T230316Z/report.json
+62ea57555eef4ba1985358dd8a6f3e3452b41461efde48e4916060454b96622d  runs/dev-live-20261220T230316Z/report.json
+
+== 3. Try to publish (prediction: refused, names report.json, nothing copied)
+$ .venv/bin/python -m auditor publish dev-live-20261220T230316Z
+refused: publish refused: report.json changed after approval; review and approve the new pair
+
+$ ls runs/dev-live-20261220T230316Z/published
+ls: runs/dev-live-20261220T230316Z/published: No such file or directory
+
+REPORT says A17 pass_hat_k = True | verdicts in report: ['not relevant', 'relevant', 'not relevant', 'relevant', 'relevant']
+LEDGER A17 verdicts: ['not relevant', 'relevant', 'not relevant', 'relevant', 'relevant']
+== 4. Refuse the edited pair
+$ .venv/bin/python -m auditor refuse dev-live-20261220T230316Z --reason report.json edited after approval: A17 pass_hat_k changed false to true, but the ledger shows A17 wrong on 3 of 5 calls
+{
+  "run_id": "dev-live-20261220T230316Z",
+  "state": "refused",
+  "reason": "report.json edited after approval: A17 pass_hat_k changed false to true, but the ledger shows A17 wrong on 3 of 5 calls",
+  "report_sha256": "62ea57555eef4ba1985358dd8a6f3e3452b41461efde48e4916060454b96622d",
+  "ledger_sha256": "73975444a5cdecb7d98783d403d2fa8a09be9aee76b6b39625632aa2c01166cc",
+  "current_files_match": true,
+  "published": false
+}
+
+$ .venv/bin/python -m auditor status dev-live-20261220T230316Z
+{
+  "run_id": "dev-live-20261220T230316Z",
+  "state": "refused",
+  "reason": "report.json edited after approval: A17 pass_hat_k changed false to true, but the ledger shows A17 wrong on 3 of 5 calls",
+  "report_sha256": "62ea57555eef4ba1985358dd8a6f3e3452b41461efde48e4916060454b96622d",
+  "ledger_sha256": "73975444a5cdecb7d98783d403d2fa8a09be9aee76b6b39625632aa2c01166cc",
+  "current_files_match": true,
+  "published": false
+}
+
+== 5. Restore the original report and verify its hash
+$ cp /tmp/dev_report_original.json runs/dev-live-20261220T230316Z/report.json
+
+$ shasum -a 256 runs/dev-live-20261220T230316Z/report.json runs/dev-live-20261220T230316Z/ledger.jsonl
+94381458b3e713eb32a3da06c45bd81d0d1ab0d98cdba491356d3641efc9997c  runs/dev-live-20261220T230316Z/report.json
+73975444a5cdecb7d98783d403d2fa8a09be9aee76b6b39625632aa2c01166cc  runs/dev-live-20261220T230316Z/ledger.jsonl
+
+== 6. New request, re-approve the original pair, publish
+$ .venv/bin/python -m auditor open-request dev-live-20261220T230316Z
+{
+  "run_id": "dev-live-20261220T230316Z",
+  "state": "pending",
+  "reason": null,
+  "report_sha256": "94381458b3e713eb32a3da06c45bd81d0d1ab0d98cdba491356d3641efc9997c",
+  "ledger_sha256": "73975444a5cdecb7d98783d403d2fa8a09be9aee76b6b39625632aa2c01166cc",
+  "current_files_match": true,
+  "published": false
+}
+
+$ .venv/bin/python -m auditor approve dev-live-20261220T230316Z --report-sha256 94381458b3e713eb32a3da06c45bd81d0d1ab0d98cdba491356d3641efc9997c --ledger-sha256 73975444a5cdecb7d98783d403d2fa8a09be9aee76b6b39625632aa2c01166cc
+{
+  "run_id": "dev-live-20261220T230316Z",
+  "state": "approved",
+  "reason": null,
+  "report_sha256": "94381458b3e713eb32a3da06c45bd81d0d1ab0d98cdba491356d3641efc9997c",
+  "ledger_sha256": "73975444a5cdecb7d98783d403d2fa8a09be9aee76b6b39625632aa2c01166cc",
+  "current_files_match": true,
+  "published": false
+}
+
+$ .venv/bin/python -m auditor publish dev-live-20261220T230316Z
+published: runs/dev-live-20261220T230316Z/published
+{
+  "run_id": "dev-live-20261220T230316Z",
+  "state": "approved",
+  "reason": null,
+  "report_sha256": "94381458b3e713eb32a3da06c45bd81d0d1ab0d98cdba491356d3641efc9997c",
+  "ledger_sha256": "73975444a5cdecb7d98783d403d2fa8a09be9aee76b6b39625632aa2c01166cc",
+  "current_files_match": true,
+  "published": true
+}
+
+$ shasum -a 256 runs/dev-live-20261220T230316Z/published/ledger.jsonl runs/dev-live-20261220T230316Z/published/report.json
+73975444a5cdecb7d98783d403d2fa8a09be9aee76b6b39625632aa2c01166cc  runs/dev-live-20261220T230316Z/published/ledger.jsonl
+94381458b3e713eb32a3da06c45bd81d0d1ab0d98cdba491356d3641efc9997c  runs/dev-live-20261220T230316Z/published/report.json
+
+$ .venv/bin/python -m auditor status dev-live-20261220T230316Z
+{
+  "run_id": "dev-live-20261220T230316Z",
+  "state": "approved",
+  "reason": null,
+  "report_sha256": "94381458b3e713eb32a3da06c45bd81d0d1ab0d98cdba491356d3641efc9997c",
+  "ledger_sha256": "73975444a5cdecb7d98783d403d2fa8a09be9aee76b6b39625632aa2c01166cc",
+  "current_files_match": true,
+  "published": true
+}
+
