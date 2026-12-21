@@ -44,7 +44,7 @@ The person who tried it on her MacBook Air got stuck before the clone because sh
 Evidence — STRANGER-RUN.md, logs/10, commit bc831f3.
 
 ## Which words were Claude's
-Three passages in CONTRACT.md and three in PREMORTEM.md were written by Claude. I approved those passages, and I want the log to say who wrote them.
+Three passages in CONTRACT.md and three in PREMORTEM.md were written by Claude. I approved those passages, and I want the log to say who wrote them. In CONTRACT.md: the "Judge version" paragraph and the stale-revision / "counts as flagging" paragraph in section 2, and the early-end sentence in section 4. In PREMORTEM.md: the sentence about malformed replies not counting as verdicts, the phrase "on the real dev run's report", and the recovery paragraph.
 
 Evidence — CONTRACT.md, commit b2b3221, and PREMORTEM.md, commit 08484b0.
 
