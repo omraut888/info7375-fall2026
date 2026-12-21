@@ -237,9 +237,11 @@ def render_gap_chart(data):
         b = d["baseline_not_relevant"]
         bx = left + span * b["correct"] / b["answered"]
         g.append(f'<line x1="{bx:.1f}" x2="{bx:.1f}" y1="{y0 - 4}" y2="{y0 + bar_h + 4}" class="baseline"/>'
-                 f'<text x="{bx:.1f}" y="{y0 + bar_h + 18}" class="svg-b" text-anchor="middle">'
-                 f'always \u201cnot relevant\u201d: {b["correct"]}/{b["answered"]} answered calls</text>')
-        y += 30
+                 f'<line x1="{left}" x2="{left + 22}" y1="{y + 4}" y2="{y + 4}" class="baseline"/>'
+                 f'<text x="{left + 30}" y="{y + 8}" class="svg-b">'
+                 f'baseline on the agreement bar: always \u201cnot relevant\u201d matches '
+                 f'{b["correct"]}/{b["answered"]} answered calls</text>')
+        y += 44
         groups.append("".join(g))
     height = y
     return (f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="pass@k versus pass^k per phase" '
@@ -311,13 +313,13 @@ h1{font-size:1.6rem;line-height:1.25;margin:0 0 6px}
 h2{font-size:1.2rem;margin:36px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
 h3{font-size:1rem;margin:18px 0 8px}
 .muted,.t-src{color:var(--muted);font-weight:normal}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin-top:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .card .k{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .card .v{font-size:1.5rem;font-weight:650;font-variant-numeric:tabular-nums}
 .card .s{font-size:.85rem;color:var(--muted)}
 .grid{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.row{display:grid;grid-template-columns:minmax(180px,1.2fr) auto minmax(220px,1fr);gap:10px;align-items:center;padding:5px 10px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:5px 10px;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
 .row.header{font-size:.78rem;color:var(--muted)}
 .row.highlight{background:var(--hl)}
