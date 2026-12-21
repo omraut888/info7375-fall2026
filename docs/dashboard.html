@@ -79,7 +79,7 @@ footer{margin-top:36px;font-size:.82rem;color:var(--muted)}
 <section>
 <h2>The gap: pass@k vs pass^k</h2>
 <p>pass@k counts a posting if any call was right; pass^k only if every call was right. The dashed line marks how often always answering “not relevant” would match the label, per answered call.</p>
-<svg viewBox="0 0 640 334" role="img" aria-label="pass@k versus pass^k per phase" class="chart"><text x="0" y="22" class="svg-h">Dev</text><text x="0" y="47.7" class="svg-l">agreement (calls)</text><rect x="150" y="30" width="400" height="26" class="track"/><rect x="150" y="30" width="352.0" height="26" class="bar agree"/><text x="558" y="47.7" class="svg-v">22/25</text><text x="0" y="83.7" class="svg-l">pass@k (postings)</text><rect x="150" y="66" width="400" height="26" class="track"/><rect x="150" y="66" width="400.0" height="26" class="bar patk"/><text x="558" y="83.7" class="svg-v">5/5</text><text x="0" y="119.7" class="svg-l">pass^k (postings)</text><rect x="150" y="102" width="400" height="26" class="track"/><rect x="150" y="102" width="320.0" height="26" class="bar phatk"/><text x="558" y="119.7" class="svg-v">4/5</text><line x1="390.0" x2="390.0" y1="26" y2="60" class="baseline"/><line x1="150" x2="172" y1="142" y2="142" class="baseline"/><text x="180" y="146" class="svg-b">baseline on the agreement bar: always “not relevant” matches 15/25 answered calls</text><text x="0" y="174" class="svg-h">Held-out</text><text x="0" y="199.7" class="svg-l">agreement (calls)</text><rect x="150" y="182" width="400" height="26" class="track"/><rect x="150" y="182" width="356.0" height="26" class="bar agree"/><text x="558" y="199.7" class="svg-v">89/100</text><text x="0" y="235.7" class="svg-l">pass@k (postings)</text><rect x="150" y="218" width="400" height="26" class="track"/><rect x="150" y="218" width="360.0" height="26" class="bar patk"/><text x="558" y="235.7" class="svg-v">18/20</text><text x="0" y="271.7" class="svg-l">pass^k (postings)</text><rect x="150" y="254" width="400" height="26" class="track"/><rect x="150" y="254" width="340.0" height="26" class="bar phatk"/><text x="558" y="271.7" class="svg-v">17/20</text><line x1="507.4" x2="507.4" y1="178" y2="212" class="baseline"/><line x1="150" x2="172" y1="294" y2="294" class="baseline"/><text x="180" y="298" class="svg-b">baseline on the agreement bar: always “not relevant” matches 84/94 answered calls</text></svg>
+<svg viewBox="0 0 680 350" role="img" aria-label="pass@k versus pass^k per phase" class="chart"><text x="0" y="22" class="svg-h">Dev</text><text x="0" y="47.7" class="svg-l">agreement (answered calls)</text><rect x="190" y="30" width="400" height="26" class="track"/><rect x="190" y="30" width="352.0" height="26" class="bar agree" data-mark="agreement" data-phase="dev" data-num="22" data-den="25"/><text x="598" y="47.7" class="svg-v">22/25</text><text x="0" y="83.7" class="svg-l">pass@k (postings)</text><rect x="190" y="66" width="400" height="26" class="track"/><rect x="190" y="66" width="400.0" height="26" class="bar patk"/><text x="598" y="83.7" class="svg-v">5/5</text><text x="0" y="119.7" class="svg-l">pass^k (postings)</text><rect x="190" y="102" width="400" height="26" class="track"/><rect x="190" y="102" width="320.0" height="26" class="bar phatk"/><text x="598" y="119.7" class="svg-v">4/5</text><line x1="430.0" x2="430.0" y1="26" y2="60" class="baseline" data-mark="baseline" data-phase="dev" data-num="15" data-den="25"/><line x1="190" x2="212" y1="142" y2="142" class="baseline"/><text x="220" y="146" class="svg-b">baseline on the agreement bar: always “not relevant” matches 15/25 answered calls</text><text x="0" y="174" class="svg-h">Held-out</text><text x="0" y="199.7" class="svg-l">agreement (answered calls)</text><rect x="190" y="182" width="400" height="26" class="track"/><rect x="190" y="182" width="378.7" height="26" class="bar agree" data-mark="agreement" data-phase="heldout" data-num="89" data-den="94"/><text x="598" y="199.7" class="svg-v">89/94</text><text x="190" y="220" class="svg-b">6 calls returned no verdict (billing errors); counting them as failures gives 89/100.</text><text x="0" y="251.7" class="svg-l">pass@k (postings)</text><rect x="190" y="234" width="400" height="26" class="track"/><rect x="190" y="234" width="360.0" height="26" class="bar patk"/><text x="598" y="251.7" class="svg-v">18/20</text><text x="0" y="287.7" class="svg-l">pass^k (postings)</text><rect x="190" y="270" width="400" height="26" class="track"/><rect x="190" y="270" width="340.0" height="26" class="bar phatk"/><text x="598" y="287.7" class="svg-v">17/20</text><line x1="547.4" x2="547.4" y1="178" y2="212" class="baseline" data-mark="baseline" data-phase="heldout" data-num="84" data-den="94"/><line x1="190" x2="212" y1="310" y2="310" class="baseline"/><text x="220" y="314" class="svg-b">baseline on the agreement bar: always “not relevant” matches 84/94 answered calls</text></svg>
 </section>
 
 <section>
@@ -98,10 +98,10 @@ footer{margin-top:36px;font-size:.82rem;color:var(--muted)}
 <ul class="limits"><li>5 dev postings and 20 held-out postings, 5 calls each.</li><li>One labeler (Om) made every hand label.</li><li>All faults were built from two postings, one per phase.</li><li>6 held-out slots have no judge verdict because of billing errors.</li><li>The judge prompt differs from the one used in the Nov. 23 run (it adds “invalid_input”), so no comparison with that run is claimed.</li><li>One model and one prompt; nothing here says how other judges, models or postings would behave.</li></ul>
 </section>
 
-<footer>Dashboard generated from commit <code>7dfd34f</code> by tools/make_dashboard.py, from runs/, fixtures/postings.json and logs/07_controlled_failure_console.txt. The data block embedded in this page holds every number shown.</footer>
+<footer>Dashboard generated from commit <code>0ccbbb6</code> by tools/make_dashboard.py, from runs/, fixtures/postings.json and logs/07_controlled_failure_console.txt. The data block embedded in this page holds every number shown.</footer>
 </main>
 <script type="application/json" id="dashboard-data">{
- "source_commit": "7dfd34f",
+ "source_commit": "0ccbbb6",
  "aliases": {
   "stripe_8130876": "A17",
   "stripe_8175656": "H07"
@@ -958,7 +958,29 @@ footer{margin-top:36px;font-size:.82rem;color:var(--muted)}
    "reason": null,
    "source": "gate.jsonl"
   }
- ]
+ ],
+ "gap_chart": {
+  "dev": {
+   "agreement": {
+    "num": 22,
+    "den": 25
+   },
+   "baseline": {
+    "num": 15,
+    "den": 25
+   }
+  },
+  "heldout": {
+   "agreement": {
+    "num": 89,
+    "den": 94
+   },
+   "baseline": {
+    "num": 84,
+    "den": 94
+   }
+  }
+ }
 }</script>
 </body>
 </html>
