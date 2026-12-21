@@ -304,3 +304,37 @@ def test_sections_in_order(generated):
     assert -1 not in pos, dict(zip(heads, pos))
     assert pos == sorted(pos)
     assert "tools/make_dashboard.py" in t
+
+
+def _gap_marks(html_text, cls):
+    svg = re.search(r'<svg[^>]*aria-label="pass@k versus pass\^k per phase".*?</svg>', html_text, re.S)
+    assert svg, "gap chart SVG not found"
+    marks = {}
+    for tag in re.findall(r"<(?:rect|line)\b[^>]*>", svg.group(0)):
+        if f'data-mark="{cls}"' in tag:
+            a = dict(re.findall(r'data-(phase|num|den)="([^"]*)"', tag))
+            marks[a["phase"]] = (int(a["num"]), int(a["den"]))
+    return marks
+
+
+def test_gap_chart_agreement_and_baseline_share_a_denominator(generated):
+    """Section 3 plots agreement over answered calls, the same denominator as the baseline."""
+    h = generated["html"]
+    data = data_block(h)
+    bars, base = _gap_marks(h, "agreement"), _gap_marks(h, "baseline")
+    for phase in RUNS:
+        rc = recount(generated["root"], phase)
+        answered = rc["agreement"]["answered"]
+        assert bars[phase] == (rc["agreement"]["passed"], answered), phase
+        assert base[phase] == (rc["baseline_not_relevant"]["correct"], answered), phase
+        assert bars[phase][1] == base[phase][1], phase
+        g = data["gap_chart"][phase]
+        assert g["agreement"] == {"num": bars[phase][0], "den": bars[phase][1]}
+        assert g["baseline"] == {"num": base[phase][0], "den": base[phase][1]}
+    ho = recount(generated["root"], "heldout")
+    assert bars["heldout"] == (89, 94) and base["heldout"] == (84, 94)
+    assert bars["dev"] == (22, 25) and base["dev"] == (15, 25)
+    t = " ".join(visible_text(h).split())
+    assert t.count("agreement (answered calls)") == len(RUNS)
+    assert (f'{ho["no_verdict"]} calls returned no verdict (billing errors); counting them as failures gives '
+            f'{ho["agreement"]["passed"]}/{ho["agreement"]["total"]}.') in t
