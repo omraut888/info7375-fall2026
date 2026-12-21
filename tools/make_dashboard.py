@@ -4,7 +4,8 @@
 
 Reads only committed files: runs/*/ledger.jsonl, the plan/report/gate files of
 the live dev and held-out runs, fixtures/postings.json, and
-logs/07_controlled_failure_console.txt. Verdicts are parsed from each ledger
+logs/07_controlled_failure_console.txt (and, if one is committed, the
+claude-sonnet-5-5 held-out run of CONTRACT-AMENDMENT-1). Verdicts are parsed from each ledger
 result entry's raw reply text. Writes exactly one file, docs/dashboard.html,
 which is self-contained (inline CSS and SVG, no scripts that run, no network).
 Makes zero API calls and imports no network library; it does not import auditor/.
@@ -23,6 +24,8 @@ GATE_RUN = RUNS["dev"]
 LOG07 = "logs/07_controlled_failure_console.txt"
 ALIASES = {"stripe_8130876": "A17", "stripe_8175656": "H07"}
 LIVE_CAP = 140
+OPUS, SONNET = "claude-opus-5-5", "claude-sonnet-5-5"   # D38; an entry with no judge_model is opus
+SONNET_CAP = 115                                        # CONTRACT-AMENDMENT-1
 NOT_RELEVANT = "not relevant"
 FAULT_ORDER = ("empty", "whitespace", "missing", "wrong_type")
 
@@ -44,8 +47,12 @@ def _verdict(entry):
     return v if v in ("relevant", NOT_RELEVANT, "invalid_input") else None
 
 
-def phase_data(root, phase):
-    run_id = RUNS[phase]
+def _model(entry):
+    return entry.get("judge_model", OPUS)
+
+
+def phase_data(root, phase, run_id=None):
+    run_id = run_id or RUNS[phase]
     run = root / "runs" / run_id
     labels = {p["id"]: p["label"] for p in json.loads((root / "fixtures" / "postings.json").read_text())}
     plan = json.loads((run / "plan.json").read_text())
@@ -106,14 +113,75 @@ def phase_data(root, phase):
     return data
 
 
-def live_attempts(root):
+def live_attempts(root, model=OPUS):
+    """Live attempt entries of one judge model across every ledger in runs/ (D14, D38)."""
     n = 0
     for ledger in sorted((root / "runs").glob("*/ledger.jsonl")):
         for line in ledger.read_text().splitlines():
             if line.strip():
                 e = json.loads(line)
-                n += e["entry"] == "attempt" and e.get("mode") == "live"
+                n += e["entry"] == "attempt" and e.get("mode") == "live" and _model(e) == model
     return n
+
+
+def _git(root, *args):
+    try:
+        out = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout if out.returncode == 0 else None
+
+
+def committed_sonnet_run(root):
+    """The latest claude-sonnet-5-5 live held-out run whose plan, ledger and report
+    are committed and unchanged in git; None if there is none."""
+    found = []
+    for plan_file in sorted((root / "runs").glob("*/plan.json")):
+        plan = json.loads(plan_file.read_text())
+        if (plan.get("judge_model") == SONNET and plan.get("phase") == "heldout"
+                and plan.get("mode") == "live"):
+            rel = f"runs/{plan_file.parent.name}"
+            files = [f"{rel}/{n}" for n in ("plan.json", "ledger.jsonl", "report.json")]
+            tracked = _git(root, "ls-files", "--", *files)
+            dirty = _git(root, "status", "--porcelain", "--", rel)
+            if tracked is not None and len(tracked.split()) == 3 and dirty == "":
+                found.append(plan_file.parent.name)
+    return found[-1] if found else None
+
+
+def _prompt_shas(root, run_id):
+    return {e["judge_prompt_sha256"] for e in _jsonl(root / "runs" / run_id / "ledger.jsonl")
+            if e["entry"] == "result"}
+
+
+def _metrics(d):
+    return {"agreement_answered": {"num": d["agreement"]["passed"], "den": d["agreement"]["answered"]},
+            "baseline": {"num": d["baseline_not_relevant"]["correct"], "den": d["baseline_not_relevant"]["answered"]},
+            "no_verdict": d["no_verdict"],
+            "pass_at_k": d["pass_at_k"], "pass_hat_k": d["pass_hat_k"],
+            "flips_total": sum(p["flips"] for p in d["postings"]),
+            "postings_with_flips": sum(1 for p in d["postings"] if p["flips"]),
+            "faults_safe": {"safe": d["fault_totals"]["safe"],
+                            "total": sum(len(f["results"]) for f in d["faults"])}}
+
+
+def comparison_data(root, opus_heldout):
+    """Opus vs sonnet on the frozen held-out set, or None if no sonnet run is committed."""
+    run_id = committed_sonnet_run(root)
+    if run_id is None:
+        return None
+    sonnet = phase_data(root, "heldout", run_id)
+    opus_plan = json.loads((root / "runs" / RUNS["heldout"] / "plan.json").read_text())
+    sonnet_plan = json.loads((root / "runs" / run_id / "plan.json").read_text())
+    shas = _prompt_shas(root, RUNS["heldout"]) | _prompt_shas(root, run_id)
+    # Only draw the comparison if the two runs really are the same audit with a different model.
+    assert opus_plan["slots"] == sonnet_plan["slots"], "sonnet run planned different calls"
+    assert [p["id"] for p in opus_heldout["postings"]] == [p["id"] for p in sonnet["postings"]]
+    assert len(shas) == 1, f"the runs used different judge prompts: {sorted(shas)}"
+    return {"runs": {OPUS: RUNS["heldout"], SONNET: run_id}, "prompt_sha256": shas.pop(),
+            "planned_calls": sonnet_plan["planned_calls"], "sonnet": sonnet,
+            "metrics": {OPUS: _metrics(opus_heldout), SONNET: _metrics(sonnet)},
+            "sonnet_budget": {"used": live_attempts(root, SONNET), "cap": SONNET_CAP}}
 
 
 def gate_data(root):
@@ -132,7 +200,9 @@ def gate_data(root):
     return events
 
 
-def source_commit(root):
+def source_commit(root, commit=None):
+    if commit is not None:
+        return commit
     try:
         out = subprocess.run(["git", "-C", str(root), "rev-parse", "--short", "HEAD"],
                              capture_output=True, text=True, timeout=10)
@@ -141,11 +211,11 @@ def source_commit(root):
         return "unknown"
 
 
-def build_data(root):
+def build_data(root, commit=None):
     phases = {p: phase_data(root, p) for p in RUNS}
     faults = [f for p in phases.values() for f in p["faults"]]
-    return {
-        "source_commit": source_commit(root),
+    data = {
+        "source_commit": source_commit(root, commit),
         "aliases": ALIASES,
         "phases": phases,
         "faults_total": {"safe": sum(f["results"].count("safe") for f in faults),
@@ -159,6 +229,10 @@ def build_data(root):
                                        "den": d["baseline_not_relevant"]["answered"]}}
                       for p, d in phases.items()},
     }
+    comparison = comparison_data(root, phases["heldout"])
+    if comparison is not None:                 # absent: the page is exactly what it was before D38
+        data["comparison"] = comparison
+    return data
 
 
 # ---------- rendering ----------
@@ -316,6 +390,51 @@ def render_timeline(data):
     return f'<ol class="timeline">{"".join(items)}</ol>'
 
 
+def render_comparison(data):
+    c = data["comparison"]
+    opus_d, son_d = data["phases"]["heldout"], c["sonnet"]
+    rows = []
+    for po, ps in zip(opus_d["postings"], son_d["postings"]):
+        def cells(p):
+            out = []
+            for v, cl in zip(p["verdicts"], p["cells"]):
+                sym, name = CELL[cl]
+                tip = f"{name}: {v}" if v else name
+                out.append(f'<span class="cell {cl}" title="{attr(tip)}" aria-label="{attr(tip)}">{sym}</span>')
+            return "".join(out)
+        rows.append(f'<div class="row cmp"><div class="pid">{esc(short_id(po["id"]))}</div>'
+                    f'<div class="cells">{cells(po)}</div><div class="cells">{cells(ps)}</div>'
+                    f'<div class="badges"><span class="badge">flips {po["flips"]} · {ps["flips"]}</span></div></div>')
+    m = c["metrics"]
+
+    def two(key, f=lambda x: x):
+        return f'<td>{esc(f(m[OPUS][key]))}</td><td>{esc(f(m[SONNET][key]))}</td>'
+    nd = lambda x: f'{x["num"]}/{x["den"]}'
+    pt = lambda x: f'{x["passed"]}/{x["total"]}'
+    st = lambda x: f'{x["safe"]}/{x["total"]}'
+    table = ('<div class="scroll"><table class="faults"><thead><tr><th scope="col">measure</th>'
+             f'<th scope="col">{OPUS}</th><th scope="col">{SONNET}</th></tr></thead><tbody>'
+             f'<tr><th scope="row">agreement (answered calls)</th>{two("agreement_answered", nd)}</tr>'
+             f'<tr><th scope="row">always “not relevant” baseline (answered calls)</th>{two("baseline", nd)}</tr>'
+             f'<tr><th scope="row">calls with no verdict</th>{two("no_verdict", str)}</tr>'
+             f'<tr><th scope="row">pass@k (postings)</th>{two("pass_at_k", pt)}</tr>'
+             f'<tr><th scope="row">pass^k (postings)</th>{two("pass_hat_k", pt)}</tr>'
+             f'<tr><th scope="row">flips (all postings)</th>{two("flips_total", str)}</tr>'
+             f'<tr><th scope="row">postings with any flip</th>{two("postings_with_flips", str)}</tr>'
+             f'<tr><th scope="row">fault calls safe</th>{two("faults_safe", st)}</tr>'
+             '</tbody></table></div>')
+    sb = c["sonnet_budget"]
+    intro = (f'<p>Both runs used the frozen judge prompt (prompt hash <code>{esc(c["prompt_sha256"][:12])}…</code>) '
+             f'on the same {opus_d["pass_at_k"]["total"]} held-out postings and the same {c["planned_calls"]} planned calls; '
+             f'only the judge model differs. Runs: {esc(c["runs"][OPUS])} and {esc(c["runs"][SONNET])}. '
+             f'The sonnet run used {sb["used"]} of its {sb["cap"]}-attempt budget (CONTRACT-AMENDMENT-1).</p>')
+    head = (f'<div class="row cmp header"><div class="pid">posting</div><div class="cells">{OPUS}</div>'
+            f'<div class="cells">{SONNET}</div><div class="badges">flips</div></div>')
+    return f'{intro}{table}<h3>Per posting</h3><div class="grid">{head}{"".join(rows)}</div>'
+
+
+CSS_COMPARISON = ".row.cmp{grid-template-columns:minmax(0,1.2fr) auto auto minmax(0,.6fr)}\n"
+
 CSS = """
 :root{--bg:#fbfbfa;--fg:#1d1f21;--muted:#62666b;--card:#ffffff;--line:#dcdcd8;--track:#ececea;
 --match:#1f8a4c;--wrong:#c8372d;--none:#8f949a;--agree:#5b6b7f;--patk:#3b7dd8;--phatk:#1f8a4c;--hl:#fff4d6}
@@ -397,6 +516,13 @@ def render(data):
         "The judge prompt differs from the one used in the Nov. 23 run (it adds \u201cinvalid_input\u201d), so no comparison with that run is claimed.",
         "One model and one prompt; nothing here says how other judges, models or postings would behave.",
     ]
+    comparison, css = "", CSS
+    if "comparison" in data:
+        css = CSS + CSS_COMPARISON
+        limits[-1] = ("Two models on one prompt and one set of held-out postings; nothing here says how other "
+                      "judges, models or postings would behave.")
+        comparison = ("\n<section>\n<h2>Same cases, cheaper judge: opus vs sonnet</h2>\n"
+                      + render_comparison(data) + "\n</section>\n")
     blob = json.dumps(data, indent=1, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -405,7 +531,7 @@ def render(data):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Reliability dashboard \u2014 agent-reliability-audit</title>
-<style>{CSS}</style>
+<style>{css}</style>
 </head>
 <body>
 <main>
@@ -439,7 +565,7 @@ def render(data):
 <p>The dev report was edited after approval, with zero live calls. Hashes are shortened to their first characters.</p>
 {render_timeline(data)}
 </section>
-
+{comparison}
 <section>
 <h2>Limits</h2>
 <ul class="limits">{"".join(f"<li>{esc(x)}</li>" for x in limits)}</ul>
@@ -453,10 +579,11 @@ def render(data):
 """
 
 
-def generate(root=REPO):
+def generate(root=REPO, commit=None):
+    """Write <root>/docs/dashboard.html. commit overrides the footer's source commit (tests)."""
     root = Path(root)
     out = root / "docs" / "dashboard.html"
-    text = render(build_data(root))
+    text = render(build_data(root, commit))
     out.parent.mkdir(exist_ok=True)
     out.write_text(text, encoding="utf-8")
     return out
