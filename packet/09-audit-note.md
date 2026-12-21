@@ -25,7 +25,7 @@ Reviewer: Claude (claude.ai chat), December 20, 2026. Reviewed the docs, logs, r
 8. The new prompt helped A17 — false positive as a conclusion. A17 went from 5/5 wrong to 3/5 wrong. With five calls on each date, I can report the difference. I can't pin it on the prompt change.
 
 ## Failed cases
-A17 was wrong on three of five calls and flipped twice. Three held-out slots failed because of billing, so there was no judge verdict to score on those slots. Five other held-out calls also failed; they are listed with their reasons in [07-evidence.md](07-evidence.md). Another 56 planned held-out calls never ran. The held-out run was incomplete.
+A17 was wrong on three of five calls and flipped twice. Six held-out slots failed with billing errors (three when the API first returned "credit balance is too low", three more when I resumed without checking), so there was no judge verdict to score on those slots. Five other held-out calls were wrong: the judge called palantir_26e23f5d not relevant on all five calls, with zero flips. After I bought credits and confirmed access, the rest of the held-out run completed.
 
 ## Gap Account
 A reviewer can read what I saved in the ledger. From the files alone, they can't verify that the replies really came from the API or see what was on my screen when I reviewed the report. They can question why I labeled H07 the way I did, but five calls agreeing with me don't settle whether my label was right. This run also can't tell them how the judge will behave next month or how a different model would handle the same postings.

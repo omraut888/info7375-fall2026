@@ -7,7 +7,7 @@
 * I ran the full suite and read logs/00 and logs/08. The early tests failed on missing behavior with zero collection errors. They passed after implementation.
 * I ran a fresh clone on my machine. I got 110 passing tests and the replay matched the dev report. (logs/09)
 * I read the stranger-run output. That's where I picked up the Git prerequisite and the stub-budget limit. I checked that her name was gone from the corrected log after the first version failed that check. (STRANGER-RUN.md, bbdb000)
-* The freeze is recorded at c62ca61, before the held-out run. I ran one curl check to confirm access before the final resume.
+* The freeze is recorded at c62ca61, before the held-out run. I ran curl checks to confirm access and resumed only after one succeeded.
 
 ## Not checked
 * I haven't read auditor/ line by line. Claude Code wrote it. My checks were through tests and runs.
@@ -23,7 +23,7 @@
 * The Palantir posting ending in 26e23f5d was wrong five times with zero flips. A stable verdict can still be wrong.
 * I was the only labeler. I rejected H07 over the two-year minimum, and another person might weigh that differently.
 * The gate shows the hashes matched. What I actually read is something I have to account for myself.
-* In the held-out run documented so far, three slots failed on billing and 56 calls never ran. I have no verdicts to score for those slots.
+* Six held-out slots failed with billing errors, so I have no judge verdicts for them. The held-out agreement is 89 of 100 including those six, or 89 of the 94 calls the judge actually answered.
 
 ## Signed or withheld
 Withheld for now. I stand behind the checks above, and I still owe myself a review of D23–D36 before I sign.

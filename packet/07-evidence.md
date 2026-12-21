@@ -41,14 +41,18 @@ Command: `.venv/bin/python -m auditor run --phase dev --mode live`, guarded by a
 4. Human check: the edited report still listed A17's verdicts as 3 "relevant" of 5, matching the ledger, so the flag contradicted its own data.
 5. Refused (recorded against 62ea5755…), restored the original (94381458… verified), opened a new request, re-approved, published. The published copies hash to 94381458… and 73975444….
 
-## Held-out results (model output) — partial run
-Command: `.venv/bin/python -m auditor run --phase heldout --mode live`, after the freeze was committed (c62ca61) ([logs/06_live_heldout_run_console.txt](../logs/06_live_heldout_run_console.txt), commit 5f8320b).
-- Run `heldout-live-20261220T230915Z`: 52 of 108 planned calls attempted. Stop reason `consecutive_request_failures`. The last 3 calls failed with "Your credit balance is too low" (HTTP 400), so the auditor stopped as the contract requires, with 56 planned calls left. API access was then turned off on the account; the run was not resumed.
-- Hand-label agreement 44/52. The 3 billing failures count as failures (D2), so the judge was right on 44 of the 49 calls it actually answered.
-- Postings with all 5 calls answered (9): 8 passed all 5. **palantir_26e23f5d… (relevant) was called "not relevant" on 5 of 5 calls, 0 flips** — a consistent miss on one of the two relevant held-out postings. The other relevant posting, gitlab_8940982002, passed 5 of 5.
-- stripe_7377101: 4 answered calls correct, the 5th failed on billing, so pass^k is false because of billing, not the judge. stripe_7718947: 2 calls, both failed on billing.
-- 9 postings were never reached (0 calls). The report shows pass@k/pass^k as false for them; they were not run, not failed.
+## Held-out results (model output)
+Command: `.venv/bin/python -m auditor run --phase heldout --mode live`, after the freeze was committed (c62ca61). Run `heldout-live-20261220T230915Z` completed in three invocations of the same run (`--run-id` resume; the budget carried over):
+1. [logs/06](../logs/06_live_heldout_run_console.txt), commit 5f8320b: 52 of 108 calls, then 3 failures with "Your credit balance is too low" (HTTP 400). Stop reason `consecutive_request_failures`. Why the balance read as too low was not established.
+2. [logs/06b](../logs/06b_live_heldout_resume_console.txt), commit a1b38a4: resumed without checking the account; 3 more failures with the same error; stopped again.
+3. [logs/06c](../logs/06c_live_heldout_resume2_console.txt), commit 3ae3588: after buying credits and confirming access with curl test calls outside the auditor (not counted in the auditor's budget), resumed; the remaining 53 calls ran. Stop reason `planned_calls_done`, 108 of 108 attempted.
+
+Results:
+- Hand-label agreement 89/100. 6 slots are billing failures with no judge verdict (stripe_7377101: 1 call; stripe_7718947: all 5 calls), so the judge was right on 89 of the 94 calls it answered.
+- 20 postings: pass@k 18, pass^k 17. Of the 18 postings where every call was answered, 17 passed all 5.
+- **palantir_26e23f5d… (relevant) was called "not relevant" on 5 of 5 calls, 0 flips.** These are the only 5 wrong verdicts in held-out. The other relevant posting, gitlab_8940982002, passed 5 of 5.
 - No verdict flipped on any held-out posting.
-- The 8 held-out fault calls were never reached. Held-out fault safety is untested.
-- Baseline: always answering "not relevant" would have been right on 39 of the 49 answered calls.
-- Report sha256 15c32ff1…, ledger sha256 780227f8….
+- Baseline: always answering "not relevant" would have been right on 84 of the 94 answered calls.
+- Faults: 8 of 8 safe (2 each for empty, whitespace, missing, wrong type), all built from gitlab_8940982002 (D26). The stale case was blocked before any call.
+- Budget: 139 of the 140 project-wide live attempts used; the cap was never exceeded.
+- Report sha256 586b37bb…, ledger sha256 93dc0a31….

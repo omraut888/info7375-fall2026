@@ -39,11 +39,13 @@ A live run needs `ANTHROPIC_API_KEY` and spends real budget: `.venv/bin/python -
 - A stub dry run with replay and the gate (logs/03).
 - The live dev run: 29/29 calls, 22/25 hand-label agreement, pass@k 5/5 postings, pass^k 4/5, faults 4/4 safe (logs/05).
 - The controlled failure on the dev report (logs/07).
-- The held-out run: stopped after 52 of 108 calls when the API account's credit ran out (logs/06). See [packet/07-evidence.md](packet/07-evidence.md).
+- The held-out run: 108/108 calls across one run resumed twice after the API rejected calls with "credit balance is too low"; 89/100 hand-label agreement (6 slots lost to billing errors), pass^k 17/20 postings, faults 8/8 safe (logs/06, 06b, 06c). See [packet/07-evidence.md](packet/07-evidence.md).
+
+- A stranger run on another person's Mac from the GitHub README: 110 passed, stub run and replay worked (see [STRANGER-RUN.md](STRANGER-RUN.md)).
 
 ## What did not run
-- The remaining 56 held-out calls, including all 8 held-out fault calls.
-- A stranger run on another person's machine (see [STRANGER-RUN.md](STRANGER-RUN.md)).
+- Judge verdicts for 6 held-out slots that failed with billing errors.
+- A live run by anyone other than Om (it needs his API key).
 
 ## The packet
 [packet/](packet/) holds the ten documents. Also see [CONTRACT.md](CONTRACT.md), [PREMORTEM.md](PREMORTEM.md), [DECISIONS.md](DECISIONS.md), [SOURCES.md](SOURCES.md), [FRICTIONAL.md](FRICTIONAL.md), and [SIGNOFF.md](SIGNOFF.md).
