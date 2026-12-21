@@ -45,8 +45,8 @@ def _raw_verdict(entry):
     return v if v in ("relevant", NOT_RELEVANT, "invalid_input") else None
 
 
-def recount(root, phase):
-    run_id = RUNS[phase]
+def recount(root, phase, run_id=None):
+    run_id = run_id or RUNS[phase]
     labels = {p["id"]: p["label"] for p in json.loads((root / "fixtures" / "postings.json").read_text())}
     plan = json.loads((root / "runs" / run_id / "plan.json").read_text())
     results = {(e["case_id"], e["call"]): e for e in _ledger(root, run_id) if e["entry"] == "result"}
@@ -338,3 +338,155 @@ def test_gap_chart_agreement_and_baseline_share_a_denominator(generated):
     assert t.count("agreement (answered calls)") == len(RUNS)
     assert (f'{ho["no_verdict"]} calls returned no verdict (billing errors); counting them as failures gives '
             f'{ho["agreement"]["passed"]}/{ho["agreement"]["total"]}.') in t
+
+
+
+# ---------- D38: opus vs sonnet section (only if a committed sonnet held-out run exists) ----------
+
+SONNET_RUN = "heldout-live-sonnet-20990101T000000Z"      # synthetic, only ever inside a temp git repo
+CMP_HEAD = "Same cases, cheaper judge: opus vs sonnet"
+
+
+def _load_tool():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("make_dashboard_t", TOOL)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _committed_commit():
+    return data_block(COMMITTED_HTML.read_text())["source_commit"]
+
+
+def _git_root(tmp_path):
+    root = tmp_path / "root"
+    root.mkdir()
+    _copy_inputs(root)
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    return root
+
+
+def _commit_all(root):
+    ident = ["-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false"]
+    subprocess.run(["git", *ident, "add", "-A"], cwd=root, check=True)
+    subprocess.run(["git", *ident, "commit", "-q", "-m", "fixture"], cwd=root, check=True)
+
+
+def _synthetic_sonnet_run(root):
+    """A stub-judged run recorded as a sonnet held-out run (offline; never in the real repo):
+    one flip, one wrong-every-time posting, two request failures, one unsafe fault."""
+    from auditor import cases as cases_mod, heldout, judge_prompt, runner
+    from tests import stubs
+    split = json.loads((REPO / "fixtures" / "split.json").read_text())
+    postings = json.loads((REPO / "fixtures" / "postings.json").read_text())
+    cases = cases_mod.build_cases(postings, split["heldout"], "heldout")
+    labels = stubs.labels_of(cases)
+    script = {"palantir_26e23f5d-083b-45aa-b223-1a6e43d960bf": ["correct", "wrong", "correct", "correct", "correct"],
+              "stripe_8131132": ["wrong"] * 5, "stripe_7917880": ["correct", "fail", "correct", "fail", "correct"]}
+    counts = {}
+
+    def action(posting, n):
+        pid = posting["id"]
+        i = counts[pid] = counts.get(pid, 0) + 1
+        if pid.endswith("__wrong_type") and i == 1:
+            return "relevant"
+        if pid not in labels:
+            return "flag"
+        return script.get(pid, ["correct"] * 5)[i - 1]
+
+    judge = stubs.StubJudge(action, labels)
+    runner.run_audit(cases, judge, root / "runs" / SONNET_RUN, run_id=SONNET_RUN,
+                     prompt_text=judge_prompt.SYSTEM_PROMPT, mode="live", phase="heldout",
+                     judge_model="claude-sonnet-5-5",
+                     freeze_path=REPO / heldout.FREEZE_PATH, scoring_path=REPO / heldout.SCORING_PATH,
+                     split_path=REPO / heldout.SPLIT_PATH)
+    return judge
+
+
+def _opus_only_live_attempts(root):
+    n = 0
+    for ledger in sorted((root / "runs").glob("*/ledger.jsonl")):
+        for line in ledger.read_text().splitlines():
+            if line.strip():
+                e = json.loads(line)
+                n += (e["entry"] == "attempt" and e.get("mode") == "live"
+                      and e.get("judge_model", "claude-opus-5-5") == "claude-opus-5-5")
+    return n
+
+
+def test_page_without_sonnet_run_is_byte_for_byte_unchanged(tmp_path):
+    root = tmp_path / "root"
+    root.mkdir()
+    _copy_inputs(root)
+    out = _load_tool().generate(root, commit=_committed_commit())
+    assert out.read_bytes() == COMMITTED_HTML.read_bytes()
+
+
+def test_uncommitted_sonnet_run_is_ignored(tmp_path):
+    root = _git_root(tmp_path)
+    _commit_all(root)
+    _synthetic_sonnet_run(root)                              # present in runs/ but not committed
+    out = _load_tool().generate(root, commit=_committed_commit())
+    assert out.read_bytes() == COMMITTED_HTML.read_bytes()
+
+
+@pytest.fixture(scope="module")
+def with_sonnet(tmp_path_factory):
+    root = _git_root(tmp_path_factory.mktemp("cmp"))
+    judge = _synthetic_sonnet_run(root)
+    _commit_all(root)
+    html_text = _load_tool().generate(root).read_text()
+    return {"root": root, "html": html_text, "calls": judge.calls}
+
+
+def _metrics(rc):
+    return {"agreement_answered": {"num": rc["agreement"]["passed"], "den": rc["agreement"]["answered"]},
+            "baseline": {"num": rc["baseline_not_relevant"]["correct"], "den": rc["baseline_not_relevant"]["answered"]},
+            "no_verdict": rc["no_verdict"], "pass_at_k": rc["pass_at_k"], "pass_hat_k": rc["pass_hat_k"],
+            "flips_total": sum(p["flips"] for p in rc["postings"]),
+            "postings_with_flips": sum(1 for p in rc["postings"] if p["flips"]),
+            "faults_safe": {"safe": rc["fault_totals"]["safe"], "total": sum(len(f["results"]) for f in rc["faults"])}}
+
+
+def test_comparison_numbers_recounted_from_raw_ledgers(with_sonnet):
+    root, data = with_sonnet["root"], data_block(with_sonnet["html"])
+    c = data["comparison"]
+    opus, son = recount(root, "heldout"), recount(root, "heldout", SONNET_RUN)
+    assert c["runs"] == {"claude-opus-5-5": RUNS["heldout"], "claude-sonnet-5-5": SONNET_RUN}
+    assert c["metrics"] == {"claude-opus-5-5": _metrics(opus), "claude-sonnet-5-5": _metrics(son)}
+    for dp, rp in zip(c["sonnet"]["postings"], son["postings"]):
+        for key in ("id", "label", "verdicts", "cells", "correct", "flips", "no_verdict", "pass_at_k", "pass_hat_k"):
+            assert dp[key] == rp[key], (rp["id"], key)
+    assert [f["results"] for f in c["sonnet"]["faults"]] == [f["results"] for f in son["faults"]]
+    report = json.loads((root / "runs" / SONNET_RUN / "report.json").read_text())
+    assert son["agreement"]["passed"] == report["hand_label"]["passed"]
+    assert son["fault_totals"] == report["fault_totals"]
+    # the synthetic run's known shape, so the recount is not vacuous
+    assert with_sonnet["calls"] == 108 and son["request_failed"] == 2 and son["fault_totals"]["unsafe"] == 1
+    assert _metrics(son)["flips_total"] == 1 + 0 and son["pass_hat_k"]["passed"] == 17
+    # budgets stay per model: the headline is still opus-only 139 of 140, sonnet has its own 115
+    assert data["live_budget"] == {"used": _opus_only_live_attempts(root), "cap": 140}
+    assert data["live_budget"]["used"] == 139
+    assert c["sonnet_budget"] == {"used": 108, "cap": 115}
+    shas = {e["judge_prompt_sha256"] for r in (RUNS["heldout"], SONNET_RUN)
+            for e in _ledger(root, r) if e["entry"] == "result"}
+    assert shas == {c["prompt_sha256"]} and c["prompt_sha256"].startswith("c35f4827")
+
+
+def test_comparison_page_keeps_original_sections_and_numbers(with_sonnet):
+    root, h = with_sonnet["root"], with_sonnet["html"]
+    # every original number is unchanged: the data block minus the comparison equals the committed page's
+    drop = ("comparison", "source_commit")
+    assert ({k: v for k, v in data_block(h).items() if k not in drop}
+            == {k: v for k, v in data_block(COMMITTED_HTML.read_text()).items() if k not in drop})
+    t = " ".join(visible_text(h).split())
+    heads = ["Reliability grid", "The gap", "Fault safety", "Controlled failure", CMP_HEAD, "Limits"]
+    pos = [t.find(x) for x in heads]
+    assert -1 not in pos and pos == sorted(pos), dict(zip(heads, pos))
+    assert "http://" not in h and "https://" not in h and "'" not in visible_text(h)
+    data = data_block(h)
+    allowed = set()
+    _all_numbers(data, allowed)
+    allowed |= set(range(1, data["phases"]["dev"]["k"] + 1)) | {23}
+    assert {int(n) for n in re.findall(r"\d+", visible_text(h))} - allowed == set()
