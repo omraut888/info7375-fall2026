@@ -12,7 +12,7 @@ Each item is labeled by kind: **code inspection**, **fixture/stub output**, **mo
 - [logs/03_stub_dry_run.txt](../logs/03_stub_dry_run.txt): stub run, replay (numbers matched), approve, publish, and a second run refused. Labeled STUB.
 
 ## Live dev run (model output)
-Command: `.venv/bin/python -m auditor run --phase dev --mode live`, guarded by a check that the key starts with `sk-ant-` ([logs/05_live_dev_run_console.txt](../logs/05_live_dev_run_console.txt)).
+Command: `.venv/bin/python -m auditor run --phase dev --mode live`, run from Om's terminal behind a shell check that the key looked valid (the check itself is not captured in any log) ([logs/05_live_dev_run_console.txt](../logs/05_live_dev_run_console.txt)).
 - Run `dev-live-20261220T230316Z`: 29 of 29 planned calls, stop reason `planned_calls_done`.
 - Hand-label agreement 22/25. pass@k 5/5 postings; pass^k 4/5 postings.
 - Per posting: gitlab_8704363002 (relevant) 5/5; palantir_2e6b0ac8… (relevant) 5/5; stripe_8130876 / A17 (not relevant) 2/5 correct, 2 flips; stripe_8175656 / H07 (not relevant) 5/5; stripe_8336717 (not relevant) 5/5.
@@ -43,9 +43,9 @@ Command: `.venv/bin/python -m auditor run --phase dev --mode live`, guarded by a
 
 ## Held-out results (model output)
 Command: `.venv/bin/python -m auditor run --phase heldout --mode live`, after the freeze was committed (c62ca61). Run `heldout-live-20261220T230915Z` completed in three invocations of the same run (`--run-id` resume; the budget carried over):
-1. [logs/06](../logs/06_live_heldout_run_console.txt), commit 5f8320b: 52 of 108 calls, then 3 failures with "Your credit balance is too low" (HTTP 400). Stop reason `consecutive_request_failures`. Why the balance read as too low was not established.
+1. [logs/06](../logs/06_live_heldout_run_console.txt), commit 5f8320b: 52 of 108 calls; the last 3 of those failed with "Your credit balance is too low" (HTTP 400). Stop reason `consecutive_request_failures`. Why the balance read as too low was not established.
 2. [logs/06b](../logs/06b_live_heldout_resume_console.txt), commit a1b38a4: resumed without checking the account; 3 more failures with the same error; stopped again.
-3. [logs/06c](../logs/06c_live_heldout_resume2_console.txt), commit 3ae3588: after buying credits and confirming access with curl test calls outside the auditor (not counted in the auditor's budget), resumed; the remaining 53 calls ran. Stop reason `planned_calls_done`, 108 of 108 attempted.
+3. [logs/06c](../logs/06c_live_heldout_resume2_console.txt), commit 3ae3588: after buying credits and confirming access with curl test calls outside the auditor (not counted in the auditor's budget; human observation, the curl output was not saved in the repo), resumed; the remaining 53 calls ran. Stop reason `planned_calls_done`, 108 of 108 attempted.
 
 Results:
 - Hand-label agreement 89/100. 6 slots are billing failures with no judge verdict (stripe_7377101: 1 call; stripe_7718947: all 5 calls), so the judge was right on 89 of the 94 calls it answered.

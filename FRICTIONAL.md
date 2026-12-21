@@ -81,7 +81,7 @@ Evidence — e666c39 and c975047.
 ## Git used my Ticker identity
 The subtree merge went in under my Ticker identity. I fixed it in 78e3dc6 and left the existing JS5 commits alone so their hashes would stay intact.
 
-Evidence — 78e3dc6 and the preserved JS5 history.
+Evidence — commit 78e3dc6 in the course repo (omraut888/info7375-fall2026), not in this repo; the preserved JS5 history there.
 
 ## I put the wrong thing in the stranger log
 The first version had my commands in it instead of her output, because my clipboard still held the command block. The name check printed 1, Claude spotted it, and the grep showed the matching line was my own command. I rewrote the log with her actual output.

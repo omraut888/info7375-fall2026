@@ -20,7 +20,7 @@
 ## Not claiming
 * I can't say the prompt change helped A17. It went from five wrong to three wrong, and I don't know why.
 * All four dev faults came from one posting. My results are limited to the model, prompt, and postings I ran.
-* The Palantir posting ending in 26e23f5d was wrong five times with zero flips. A stable verdict can still be wrong.
+* The Palantir posting whose ID starts with 26e23f5d was wrong five times with zero flips. A stable verdict can still be wrong.
 * I was the only labeler. I rejected H07 over the two-year minimum, and another person might weigh that differently.
 * The gate shows the hashes matched. What I actually read is something I have to account for myself.
 * Six held-out slots failed with billing errors, so I have no judge verdicts for them. The held-out agreement is 89 of 100 including those six, or 89 of the 94 calls the judge actually answered.
