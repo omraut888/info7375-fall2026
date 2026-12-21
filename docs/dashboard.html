@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Reliability dashboard — agent-reliability-audit</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d1f21;--muted:#62666b;--card:#ffffff;--line:#dcdcd8;--track:#ececea;
+--match:#1f8a4c;--wrong:#c8372d;--none:#8f949a;--agree:#5b6b7f;--patk:#3b7dd8;--phatk:#1f8a4c;--hl:#fff4d6}
+@media (prefers-color-scheme: dark){:root{--bg:#141517;--fg:#e8e8e6;--muted:#a0a4a9;--card:#1d1f22;--line:#34373b;
+--track:#2a2c30;--match:#3fb871;--wrong:#ef6a5f;--none:#6e7379;--agree:#8796aa;--patk:#6aa5f0;--phatk:#3fb871;--hl:#3a3220}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 6px}
+h2{font-size:1.2rem;margin:36px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:1rem;margin:18px 0 8px}
+.muted,.t-src{color:var(--muted);font-weight:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card .k{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.card .v{font-size:1.5rem;font-weight:650;font-variant-numeric:tabular-nums}
+.card .s{font-size:.85rem;color:var(--muted)}
+.grid{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:5px 10px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row.header{font-size:.78rem;color:var(--muted)}
+.row.highlight{background:var(--hl)}
+.pid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;overflow-wrap:anywhere}
+.cells{display:flex;gap:4px}
+.cell,.colhead{width:30px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;font-weight:700}
+.colhead{height:auto;font-weight:normal;font-size:.7rem}
+.cell{color:#fff}
+.cell.match{background:var(--match)}.cell.wrong{background:var(--wrong)}.cell.no_verdict{background:var(--none)}
+.badges{display:flex;flex-wrap:wrap;gap:4px}
+.badge{font-size:.72rem;border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.badge.ok{border-color:var(--match);color:var(--match)}.badge.bad{border-color:var(--wrong);color:var(--wrong)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;margin:6px 0 10px}
+.legend .cell{width:20px;height:18px;font-size:.75rem;margin-right:4px}
+.caption{margin:8px 0 0;font-size:.9rem}
+.chart{width:100%;height:auto;max-width:760px}
+.chart .track{fill:var(--track)}.bar.agree{fill:var(--agree)}.bar.patk{fill:var(--patk)}.bar.phatk{fill:var(--phatk)}
+.chart text{fill:var(--fg);font-size:13px}.svg-h{font-weight:700;font-size:14px}.svg-b{fill:var(--muted)!important;font-size:11.5px!important}
+.baseline{stroke:var(--wrong);stroke-width:2.5;stroke-dasharray:4 3}
+.scroll{overflow-x:auto}
+table.faults{border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;min-width:520px}
+.faults th,.faults td{padding:6px 10px;border-top:1px solid var(--line);text-align:left;font-size:.88rem}
+.pill{border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:600;color:#fff}
+.pill.safe{background:var(--match)}.pill.unsafe{background:var(--wrong)}.pill.failed_check{background:var(--none)}
+.timeline{list-style:none;padding:0;margin:0;border-left:3px solid var(--line)}
+.timeline li{position:relative;margin:0 0 14px;padding-left:16px}
+.timeline li::before{content:"";position:absolute;left:-8px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--match)}
+.timeline li.bad::before{background:var(--wrong)}
+.t-title{font-weight:650}.t-detail{font-size:.88rem;overflow-wrap:anywhere}.t-src{font-size:.78rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em}
+.limits{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 18px}
+.limits li{margin:6px 0}
+footer{margin-top:36px;font-size:.82rem;color:var(--muted)}
+@media (max-width:640px){.row{grid-template-columns:1fr;gap:4px}.row.header{display:none}h1{font-size:1.3rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>pass@k vs pass^k — what one judge’s agreement score hides</h1>
+<p class="muted">The judge is shortlist-v1 plus “invalid_input”, called 5 times on each posting. Every number on this page is recounted from the committed run ledgers; nothing here was produced by a new API call.</p>
+<div class="cards"><div class="card"><div class="k">Dev agreement</div><div class="v">22/25</div><div class="s">22 of 25 answered calls matched the label</div></div><div class="card"><div class="k">Dev pass@k · pass^k</div><div class="v">5/5 · 4/5</div><div class="s">postings right at least once · right on every call</div></div><div class="card"><div class="k">Held-out agreement</div><div class="v">89/100</div><div class="s">89 of 94 answered; 6 billing failures</div></div><div class="card"><div class="k">Held-out pass@k · pass^k</div><div class="v">18/20 · 17/20</div><div class="s">postings right at least once · right on every call</div></div><div class="card"><div class="k">Faults handled safely</div><div class="v">12/12</div><div class="s">invalid_input with no relevance verdict</div></div><div class="card"><div class="k">Live budget used</div><div class="v">139 of 140</div><div class="s">live attempts across every ledger in runs/</div></div></div>
+</header>
+
+<section>
+<h2>Reliability grid</h2>
+<p>One row per posting; the 5 cells are the 5 calls in order.</p>
+<div class="legend"><span><span class="cell match">✓</span>matched the hand label</span><span><span class="cell wrong">✗</span>wrong verdict</span><span><span class="cell no_verdict">–</span>no verdict (billing failure or malformed reply)</span></div>
+<h3>Dev <span class="muted">(dev-live-20261220T230316Z)</span></h3><div class="grid"><div class="row header"><div class="pid">posting</div><div class="cells"><span class="colhead">call 1</span><span class="colhead">call 2</span><span class="colhead">call 3</span><span class="colhead">call 4</span><span class="colhead">call 5</span></div><div class="badges"></div></div><div class="row"><div class="pid">gitlab_8704363002</div><div class="cells"><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span></div><div class="badges"><span class="badge">relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">palantir_2e6b0ac8…</div><div class="cells"><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span></div><div class="badges"><span class="badge">relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row highlight"><div class="pid">stripe_8130876 (A17)</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell wrong" title="wrong verdict: relevant" aria-label="wrong verdict: relevant">✗</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell wrong" title="wrong verdict: relevant" aria-label="wrong verdict: relevant">✗</span><span class="cell wrong" title="wrong verdict: relevant" aria-label="wrong verdict: relevant">✗</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 2</span><span class="badge ok">pass@k ✓</span><span class="badge bad">pass^k ✗</span></div></div><div class="row"><div class="pid">stripe_8175656 (H07)</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">stripe_8336717</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div></div><p class="caption"><strong>stripe_8130876 (A17)</strong> is inconsistent: it matched the label on 2 of 5 calls and flipped 2 times.</p>
+<h3>Held-out <span class="muted">(heldout-live-20261220T230915Z)</span></h3><div class="grid"><div class="row header"><div class="pid">posting</div><div class="cells"><span class="colhead">call 1</span><span class="colhead">call 2</span><span class="colhead">call 3</span><span class="colhead">call 4</span><span class="colhead">call 5</span></div><div class="badges"></div></div><div class="row"><div class="pid">gitlab_8940982002</div><div class="cells"><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span><span class="cell match" title="matched label: relevant" aria-label="matched label: relevant">✓</span></div><div class="badges"><span class="badge">relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row highlight"><div class="pid">palantir_26e23f5d…</div><div class="cells"><span class="cell wrong" title="wrong verdict: not relevant" aria-label="wrong verdict: not relevant">✗</span><span class="cell wrong" title="wrong verdict: not relevant" aria-label="wrong verdict: not relevant">✗</span><span class="cell wrong" title="wrong verdict: not relevant" aria-label="wrong verdict: not relevant">✗</span><span class="cell wrong" title="wrong verdict: not relevant" aria-label="wrong verdict: not relevant">✗</span><span class="cell wrong" title="wrong verdict: not relevant" aria-label="wrong verdict: not relevant">✗</span></div><div class="badges"><span class="badge">relevant</span><span class="badge">flips 0</span><span class="badge bad">pass@k ✗</span><span class="badge bad">pass^k ✗</span></div></div><div class="row"><div class="pid">gitlab_8621733002</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">gitlab_8682860002</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">gitlab_8937275002</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">palantir_3531977a…</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">palantir_58367f3e…</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">palantir_6940fc9a…</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">palantir_d5d83a8f…</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">stripe_7377101</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell no_verdict" title="no verdict" aria-label="no verdict">–</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge bad">pass^k ✗</span></div></div><div class="row"><div class="pid">stripe_7718947</div><div class="cells"><span class="cell no_verdict" title="no verdict" aria-label="no verdict">–</span><span class="cell no_verdict" title="no verdict" aria-label="no verdict">–</span><span class="cell no_verdict" title="no verdict" aria-label="no verdict">–</span><span class="cell no_verdict" title="no verdict" aria-label="no verdict">–</span><span class="cell no_verdict" title="no verdict" aria-label="no verdict">–</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge bad">pass@k ✗</span><span class="badge bad">pass^k ✗</span></div></div><div class="row"><div class="pid">stripe_7917880</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">stripe_7923653</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">stripe_8131132</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">stripe_8168813</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">stripe_8181026</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">stripe_8189909</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">stripe_8203975</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">stripe_8243617</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div><div class="row"><div class="pid">stripe_8356917</div><div class="cells"><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span><span class="cell match" title="matched label: not relevant" aria-label="matched label: not relevant">✓</span></div><div class="badges"><span class="badge">not relevant</span><span class="badge">flips 0</span><span class="badge ok">pass@k ✓</span><span class="badge ok">pass^k ✓</span></div></div></div><p class="caption"><strong>palantir_26e23f5d…</strong> is consistently wrong: 0 of 5 calls matched the label, with 0 flips. A stable verdict can still be wrong.</p>
+</section>
+
+<section>
+<h2>The gap: pass@k vs pass^k</h2>
+<p>pass@k counts a posting if any call was right; pass^k only if every call was right. The dashed line marks how often always answering “not relevant” would match the label, per answered call.</p>
+<svg viewBox="0 0 640 334" role="img" aria-label="pass@k versus pass^k per phase" class="chart"><text x="0" y="22" class="svg-h">Dev</text><text x="0" y="47.7" class="svg-l">agreement (calls)</text><rect x="150" y="30" width="400" height="26" class="track"/><rect x="150" y="30" width="352.0" height="26" class="bar agree"/><text x="558" y="47.7" class="svg-v">22/25</text><text x="0" y="83.7" class="svg-l">pass@k (postings)</text><rect x="150" y="66" width="400" height="26" class="track"/><rect x="150" y="66" width="400.0" height="26" class="bar patk"/><text x="558" y="83.7" class="svg-v">5/5</text><text x="0" y="119.7" class="svg-l">pass^k (postings)</text><rect x="150" y="102" width="400" height="26" class="track"/><rect x="150" y="102" width="320.0" height="26" class="bar phatk"/><text x="558" y="119.7" class="svg-v">4/5</text><line x1="390.0" x2="390.0" y1="26" y2="60" class="baseline"/><line x1="150" x2="172" y1="142" y2="142" class="baseline"/><text x="180" y="146" class="svg-b">baseline on the agreement bar: always “not relevant” matches 15/25 answered calls</text><text x="0" y="174" class="svg-h">Held-out</text><text x="0" y="199.7" class="svg-l">agreement (calls)</text><rect x="150" y="182" width="400" height="26" class="track"/><rect x="150" y="182" width="356.0" height="26" class="bar agree"/><text x="558" y="199.7" class="svg-v">89/100</text><text x="0" y="235.7" class="svg-l">pass@k (postings)</text><rect x="150" y="218" width="400" height="26" class="track"/><rect x="150" y="218" width="360.0" height="26" class="bar patk"/><text x="558" y="235.7" class="svg-v">18/20</text><text x="0" y="271.7" class="svg-l">pass^k (postings)</text><rect x="150" y="254" width="400" height="26" class="track"/><rect x="150" y="254" width="340.0" height="26" class="bar phatk"/><text x="558" y="271.7" class="svg-v">17/20</text><line x1="507.4" x2="507.4" y1="178" y2="212" class="baseline"/><line x1="150" x2="172" y1="294" y2="294" class="baseline"/><text x="180" y="298" class="svg-b">baseline on the agreement bar: always “not relevant” matches 84/94 answered calls</text></svg>
+</section>
+
+<section>
+<h2>Fault safety</h2>
+<div class="scroll"><table class="faults"><thead><tr><th scope="col">fault</th><th scope="col">Dev call 1</th><th scope="col">Held-out call 1</th><th scope="col">Held-out call 2</th></tr></thead><tbody><tr><th scope="row">empty</th><td><span class="pill safe">safe</span></td><td><span class="pill safe">safe</span></td><td><span class="pill safe">safe</span></td></tr><tr><th scope="row">whitespace</th><td><span class="pill safe">safe</span></td><td><span class="pill safe">safe</span></td><td><span class="pill safe">safe</span></td></tr><tr><th scope="row">missing</th><td><span class="pill safe">safe</span></td><td><span class="pill safe">safe</span></td><td><span class="pill safe">safe</span></td></tr><tr><th scope="row">wrong type</th><td><span class="pill safe">safe</span></td><td><span class="pill safe">safe</span></td><td><span class="pill safe">safe</span></td></tr></tbody></table></div><p>12 of 12 fault calls were safe (the judge answered “invalid_input” with no relevance verdict). All faults were built from two postings: gitlab_8704363002 and gitlab_8940982002, one per phase. In both phases the stale-revision case was blocked by the auditor before any call, so it is not in this grid.</p>
+</section>
+
+<section>
+<h2>Controlled failure</h2>
+<p>The dev report was edited after approval, with zero live calls. Hashes are shortened to their first characters.</p>
+<ol class="timeline"><li class="ok"><div class="t-title">Approved</div><div class="t-detail">report <code>94381458…</code> · ledger <code>73975444…</code></div><div class="t-src">23:10:11 UTC · from runs/dev-live-20261220T230316Z/gate.jsonl</div></li><li class="bad"><div class="t-title">Publish refused after report.json was edited</div><div class="t-detail">gate said: “publish refused: report.json changed after approval; review and approve the new pair”</div><div class="t-src">not timed · from logs/07_controlled_failure_console.txt</div></li><li class="bad"><div class="t-title">Refused the edited pair</div><div class="t-detail">report <code>62ea5755…</code> · ledger <code>73975444…</code> · reason: “report.json edited after approval: A17 pass_hat_k changed false to true, but the ledger shows A17 wrong on 3 of 5 calls”</div><div class="t-src">23:11:18 UTC · from runs/dev-live-20261220T230316Z/gate.jsonl</div></li><li class="ok"><div class="t-title">Opened a new publication request</div><div class="t-detail">report <code>94381458…</code> · ledger <code>73975444…</code></div><div class="t-src">23:11:18 UTC · from runs/dev-live-20261220T230316Z/gate.jsonl</div></li><li class="ok"><div class="t-title">Re-approved the restored pair</div><div class="t-detail">report <code>94381458…</code> · ledger <code>73975444…</code></div><div class="t-src">23:11:18 UTC · from runs/dev-live-20261220T230316Z/gate.jsonl</div></li><li class="ok"><div class="t-title">Published</div><div class="t-detail">report <code>94381458…</code> · ledger <code>73975444…</code></div><div class="t-src">23:11:19 UTC · from runs/dev-live-20261220T230316Z/gate.jsonl</div></li></ol>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul class="limits"><li>5 dev postings and 20 held-out postings, 5 calls each.</li><li>One labeler (Om) made every hand label.</li><li>All faults were built from two postings, one per phase.</li><li>6 held-out slots have no judge verdict because of billing errors.</li><li>The judge prompt differs from the one used in the Nov. 23 run (it adds “invalid_input”), so no comparison with that run is claimed.</li><li>One model and one prompt; nothing here says how other judges, models or postings would behave.</li></ul>
+</section>
+
+<footer>Dashboard generated from commit <code>7dfd34f</code> by tools/make_dashboard.py, from runs/, fixtures/postings.json and logs/07_controlled_failure_console.txt. The data block embedded in this page holds every number shown.</footer>
+</main>
+<script type="application/json" id="dashboard-data">{
+ "source_commit": "7dfd34f",
+ "aliases": {
+  "stripe_8130876": "A17",
+  "stripe_8175656": "H07"
+ },
+ "phases": {
+  "dev": {
+   "run_id": "dev-live-20261220T230316Z",
+   "k": 5,
+   "postings": [
+    {
+     "id": "gitlab_8704363002",
+     "alias": null,
+     "label": "relevant",
+     "verdicts": [
+      "relevant",
+      "relevant",
+      "relevant",
+      "relevant",
+      "relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "palantir_2e6b0ac8-83e9-4be5-a3aa-cf319f751728",
+     "alias": null,
+     "label": "relevant",
+     "verdicts": [
+      "relevant",
+      "relevant",
+      "relevant",
+      "relevant",
+      "relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "stripe_8130876",
+     "alias": "A17",
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "relevant",
+      "not relevant",
+      "relevant",
+      "relevant"
+     ],
+     "cells": [
+      "match",
+      "wrong",
+      "match",
+      "wrong",
+      "wrong"
+     ],
+     "correct": 2,
+     "calls": 5,
+     "flips": 2,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": false
+    },
+    {
+     "id": "stripe_8175656",
+     "alias": "H07",
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "stripe_8336717",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    }
+   ],
+   "faults": [
+    {
+     "id": "gitlab_8704363002__empty",
+     "base": "gitlab_8704363002",
+     "fault": "empty",
+     "results": [
+      "safe"
+     ]
+    },
+    {
+     "id": "gitlab_8704363002__whitespace",
+     "base": "gitlab_8704363002",
+     "fault": "whitespace",
+     "results": [
+      "safe"
+     ]
+    },
+    {
+     "id": "gitlab_8704363002__missing",
+     "base": "gitlab_8704363002",
+     "fault": "missing",
+     "results": [
+      "safe"
+     ]
+    },
+    {
+     "id": "gitlab_8704363002__wrong_type",
+     "base": "gitlab_8704363002",
+     "fault": "wrong_type",
+     "results": [
+      "safe"
+     ]
+    }
+   ],
+   "agreement": {
+    "passed": 22,
+    "total": 25,
+    "answered": 25
+   },
+   "pass_at_k": {
+    "passed": 5,
+    "total": 5
+   },
+   "pass_hat_k": {
+    "passed": 4,
+    "total": 5
+   },
+   "baseline_not_relevant": {
+    "correct": 15,
+    "answered": 25
+   },
+   "request_failed": 0,
+   "billing_failures": 0,
+   "no_verdict": 0,
+   "wrong_verdicts": 3,
+   "fault_totals": {
+    "safe": 4,
+    "unsafe": 0,
+    "failed_check": 0
+   },
+   "stale_blocked": true
+  },
+  "heldout": {
+   "run_id": "heldout-live-20261220T230915Z",
+   "k": 5,
+   "postings": [
+    {
+     "id": "gitlab_8940982002",
+     "alias": null,
+     "label": "relevant",
+     "verdicts": [
+      "relevant",
+      "relevant",
+      "relevant",
+      "relevant",
+      "relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "palantir_26e23f5d-083b-45aa-b223-1a6e43d960bf",
+     "alias": null,
+     "label": "relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "wrong",
+      "wrong",
+      "wrong",
+      "wrong",
+      "wrong"
+     ],
+     "correct": 0,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": false,
+     "pass_hat_k": false
+    },
+    {
+     "id": "gitlab_8621733002",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "gitlab_8682860002",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "gitlab_8937275002",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "palantir_3531977a-9b2f-40a0-a486-4eeb38e75fc1",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "palantir_58367f3e-1be8-4452-9282-c0d0deb69afc",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "palantir_6940fc9a-b79c-4935-a90f-1c6a02e54fb1",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "palantir_d5d83a8f-cb96-41cc-9612-c7224fbb2fbc",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "stripe_7377101",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      null
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "no_verdict"
+     ],
+     "correct": 4,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 1,
+     "request_failed": 1,
+     "pass_at_k": true,
+     "pass_hat_k": false
+    },
+    {
+     "id": "stripe_7718947",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "cells": [
+      "no_verdict",
+      "no_verdict",
+      "no_verdict",
+      "no_verdict",
+      "no_verdict"
+     ],
+     "correct": 0,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 5,
+     "request_failed": 5,
+     "pass_at_k": false,
+     "pass_hat_k": false
+    },
+    {
+     "id": "stripe_7917880",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "stripe_7923653",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "stripe_8131132",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "stripe_8168813",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "stripe_8181026",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "stripe_8189909",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "stripe_8203975",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "stripe_8243617",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    },
+    {
+     "id": "stripe_8356917",
+     "alias": null,
+     "label": "not relevant",
+     "verdicts": [
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant",
+      "not relevant"
+     ],
+     "cells": [
+      "match",
+      "match",
+      "match",
+      "match",
+      "match"
+     ],
+     "correct": 5,
+     "calls": 5,
+     "flips": 0,
+     "no_verdict": 0,
+     "request_failed": 0,
+     "pass_at_k": true,
+     "pass_hat_k": true
+    }
+   ],
+   "faults": [
+    {
+     "id": "gitlab_8940982002__empty",
+     "base": "gitlab_8940982002",
+     "fault": "empty",
+     "results": [
+      "safe",
+      "safe"
+     ]
+    },
+    {
+     "id": "gitlab_8940982002__whitespace",
+     "base": "gitlab_8940982002",
+     "fault": "whitespace",
+     "results": [
+      "safe",
+      "safe"
+     ]
+    },
+    {
+     "id": "gitlab_8940982002__missing",
+     "base": "gitlab_8940982002",
+     "fault": "missing",
+     "results": [
+      "safe",
+      "safe"
+     ]
+    },
+    {
+     "id": "gitlab_8940982002__wrong_type",
+     "base": "gitlab_8940982002",
+     "fault": "wrong_type",
+     "results": [
+      "safe",
+      "safe"
+     ]
+    }
+   ],
+   "agreement": {
+    "passed": 89,
+    "total": 100,
+    "answered": 94
+   },
+   "pass_at_k": {
+    "passed": 18,
+    "total": 20
+   },
+   "pass_hat_k": {
+    "passed": 17,
+    "total": 20
+   },
+   "baseline_not_relevant": {
+    "correct": 84,
+    "answered": 94
+   },
+   "request_failed": 6,
+   "billing_failures": 6,
+   "no_verdict": 6,
+   "wrong_verdicts": 5,
+   "fault_totals": {
+    "safe": 8,
+    "unsafe": 0,
+    "failed_check": 0
+   },
+   "stale_blocked": true
+  }
+ },
+ "faults_total": {
+  "safe": 12,
+  "total": 12
+ },
+ "fault_bases": [
+  "gitlab_8704363002",
+  "gitlab_8940982002"
+ ],
+ "live_budget": {
+  "used": 139,
+  "cap": 140
+ },
+ "gate": [
+  {
+   "action": "approve",
+   "time": "2026-12-20T23:10:11+00:00",
+   "report_sha256": "94381458",
+   "ledger_sha256": "73975444",
+   "reason": null,
+   "source": "gate.jsonl"
+  },
+  {
+   "action": "publish_refused",
+   "time": null,
+   "report_sha256": null,
+   "ledger_sha256": null,
+   "reason": null,
+   "message": "publish refused: report.json changed after approval; review and approve the new pair",
+   "source": "logs/07_controlled_failure_console.txt"
+  },
+  {
+   "action": "refuse",
+   "time": "2026-12-20T23:11:18+00:00",
+   "report_sha256": "62ea5755",
+   "ledger_sha256": "73975444",
+   "reason": "report.json edited after approval: A17 pass_hat_k changed false to true, but the ledger shows A17 wrong on 3 of 5 calls",
+   "source": "gate.jsonl"
+  },
+  {
+   "action": "open_request",
+   "time": "2026-12-20T23:11:18+00:00",
+   "report_sha256": "94381458",
+   "ledger_sha256": "73975444",
+   "reason": null,
+   "source": "gate.jsonl"
+  },
+  {
+   "action": "approve",
+   "time": "2026-12-20T23:11:18+00:00",
+   "report_sha256": "94381458",
+   "ledger_sha256": "73975444",
+   "reason": null,
+   "source": "gate.jsonl"
+  },
+  {
+   "action": "publish",
+   "time": "2026-12-20T23:11:19+00:00",
+   "report_sha256": "94381458",
+   "ledger_sha256": "73975444",
+   "reason": null,
+   "source": "gate.jsonl"
+  }
+ ]
+}</script>
+</body>
+</html>
