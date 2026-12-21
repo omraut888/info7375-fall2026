@@ -185,7 +185,8 @@ def test_committed_ledgers_without_model_field_count_as_opus():
     runs = REPO / "runs"
     assert runner.project_attempts(runs, "live") == 139                  # unchanged signature and number
     assert runner.project_attempts(runs, "live", OPUS) == 139
-    assert runner.project_attempts(runs, "live", SONNET) == 0
+    # the committed sonnet run (heldout-live-sonnet-20261221T012910Z, b72d00a) spent 108 of its own 115
+    assert runner.project_attempts(runs, "live", SONNET) == 108
     assert runner.project_attempts(runs, "stub", OPUS) == 58
     assert runner.project_attempts(runs, "stub", SONNET) == 0
 
@@ -352,9 +353,12 @@ def test_network_imports_still_only_in_live_py():
 
 
 # M11
-def _runs_copy(tmp_path):
+def _runs_copy(tmp_path, with_sonnet=True):
     runs = tmp_path / "runs"
     for d in (REPO / "runs").iterdir():
+        if not with_sonnet and (d / "plan.json").is_file() and \
+                json.loads((d / "plan.json").read_text()).get("judge_model") == SONNET:
+            continue
         if (d / "ledger.jsonl").is_file():
             (runs / d.name).mkdir(parents=True)
             shutil.copy2(d / "ledger.jsonl", runs / d.name / "ledger.jsonl")
@@ -365,12 +369,15 @@ def _snapshot(root):
     return sorted((str(p.relative_to(root)), p.stat().st_size) for p in root.rglob("*"))
 
 
-@pytest.mark.parametrize("model, used, cap", [(SONNET, 0, 115), (OPUS, 139, 140)])
-def test_plan_only_prints_plan_and_budget_and_makes_no_call(tmp_path, monkeypatch, capsys, model, used, cap):
+@pytest.mark.parametrize("model, used, cap, with_sonnet", [(SONNET, 0, 115, False), (SONNET, 108, 115, True),
+                                                         (OPUS, 139, 140, True)],
+                         ids=["sonnet-fresh", "sonnet-after-run", "opus"])
+def test_plan_only_prints_plan_and_budget_and_makes_no_call(tmp_path, monkeypatch, capsys, model, used, cap,
+                                                            with_sonnet):
     from auditor import __main__ as cli_main
     calls = _no_network(monkeypatch)
     monkeypatch.setattr(live, "live_judge", lambda *a, **kw: calls.append("live") or pytest.fail("live"))
-    runs = _runs_copy(tmp_path)
+    runs = _runs_copy(tmp_path, with_sonnet)
     before = _snapshot(runs)
     code = cli_main.main(["run", "--phase", "heldout", "--mode", "live", "--judge-model", model,
                           "--plan-only", "--runs-dir", str(runs)])
