@@ -9,6 +9,7 @@ Offline only: no network, no API key.
 import hashlib
 import html
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -34,15 +35,17 @@ def _ledger(root, run_id):
     return [json.loads(l) for l in (root / "runs" / run_id / "ledger.jsonl").read_text().splitlines() if l.strip()]
 
 
-def _raw_verdict(entry):
-    """Verdict parsed from the raw reply text, or None when there is no verdict."""
-    if entry is None or entry["status"] != "ok" or not entry.get("raw_reply"):
-        return None
+def _raw_kind(entry, posting):
+    """(kind, verdict) from the raw reply text: kind is "ok", "malformed" (the API answered but the
+    reply fails the frozen judge's own validator, auditor/judge_prompt.validate, hashed into the
+    freeze) or "request_failed" (no answer at all)."""
+    from auditor import judge_prompt
+    if entry is None or entry["status"] != "ok":
+        return "request_failed", None
     try:
-        v = json.loads(entry["raw_reply"]).get("verdict")
-    except (ValueError, AttributeError):
-        return None
-    return v if v in ("relevant", NOT_RELEVANT, "invalid_input") else None
+        return "ok", judge_prompt.validate(entry.get("raw_reply"), posting)["verdict"]
+    except judge_prompt.JudgmentInvalid:
+        return "malformed", None
 
 
 def recount(root, phase, run_id=None):
@@ -50,32 +53,36 @@ def recount(root, phase, run_id=None):
     labels = {p["id"]: p["label"] for p in json.loads((root / "fixtures" / "postings.json").read_text())}
     plan = json.loads((root / "runs" / run_id / "plan.json").read_text())
     results = {(e["case_id"], e["call"]): e for e in _ledger(root, run_id) if e["entry"] == "result"}
+    posting_of = {c["case_id"]: c["posting"] for c in plan["cases"]}
     order = {}
     for case_id, call in plan["slots"]:
         order.setdefault(case_id, []).append(call)
     postings, faults = [], []
     for case_id, calls in order.items():
         entries = [results.get((case_id, c)) for c in calls]
-        verdicts = [_raw_verdict(e) for e in entries]
+        kinds = [_raw_kind(e, posting_of[case_id]) for e in entries]
+        verdicts = [v for _, v in kinds]
         if "__" in case_id:
             base, fault = case_id.split("__")
             res = ["safe" if v == "invalid_input" else "failed_check" if v is None else "unsafe" for v in verdicts]
             faults.append({"id": case_id, "base": base, "fault": fault, "results": res})
             continue
         label = labels[case_id]
-        cells = ["no_verdict" if v is None else "match" if v == label else "wrong" for v in verdicts]
+        cells = ["malformed" if k == "malformed" else "no_verdict" if v is None else "match" if v == label
+                 else "wrong" for k, v in kinds]
         valid = [v for v in verdicts if v is not None]
         flips = len(valid) - Counter(valid).most_common(1)[0][1] if valid else 0
         correct = cells.count("match")
         postings.append({
             "id": case_id, "label": label, "verdicts": verdicts, "cells": cells,
             "correct": correct, "calls": len(calls), "flips": flips,
-            "no_verdict": cells.count("no_verdict"),
+            "no_verdict": cells.count("no_verdict") + cells.count("malformed"),     # as report.json counts it
+            "malformed": cells.count("malformed"),
             "request_failed": sum(1 for e in entries if e is not None and e["status"] == "request_failed"),
             "wrong": cells.count("wrong"),
             "pass_at_k": correct >= 1, "pass_hat_k": correct == plan["k"] and len(calls) == plan["k"],
         })
-    answered = sum(p["calls"] - p["no_verdict"] for p in postings)
+    answered = sum(p["calls"] - p["request_failed"] for p in postings)        # the API answered (incl. malformed)
     return {
         "run_id": run_id, "k": plan["k"], "postings": postings, "faults": faults,
         "agreement": {"passed": sum(p["correct"] for p in postings), "total": sum(p["calls"] for p in postings),
@@ -83,7 +90,7 @@ def recount(root, phase, run_id=None):
         "pass_at_k": {"passed": sum(p["pass_at_k"] for p in postings), "total": len(postings)},
         "pass_hat_k": {"passed": sum(p["pass_hat_k"] for p in postings), "total": len(postings)},
         "baseline_not_relevant": {
-            "correct": sum(p["calls"] - p["no_verdict"] for p in postings if p["label"] == NOT_RELEVANT),
+            "correct": sum(p["calls"] - p["request_failed"] for p in postings if p["label"] == NOT_RELEVANT),
             "answered": answered},
         "request_failed": sum(p["request_failed"] for p in postings),
         "no_verdict": sum(p["no_verdict"] for p in postings),
@@ -98,7 +105,8 @@ def live_attempts(root):
         for line in ledger.read_text().splitlines():
             if line.strip():
                 e = json.loads(line)
-                n += e["entry"] == "attempt" and e.get("mode") == "live"
+                n += (e["entry"] == "attempt" and e.get("mode") == "live"
+                      and e.get("judge_model", "claude-opus-5-5") == "claude-opus-5-5")   # D38: per model
     return n
 
 
@@ -130,7 +138,14 @@ def _copy_inputs(dst):
 
 def _snapshot(root):
     return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted(root.rglob("*")) if p.is_file()}
+            for p in sorted(root.rglob("*")) if p.is_file() and ".git" not in p.relative_to(root).parts}
+
+
+def _init_and_commit(root):
+    ident = ["-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false"]
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    subprocess.run(["git", *ident, "add", "-A"], cwd=root, check=True)
+    subprocess.run(["git", *ident, "commit", "-q", "-m", "evidence"], cwd=root, check=True)
 
 
 @pytest.fixture(scope="module")
@@ -139,6 +154,7 @@ def generated(tmp_path_factory):
     assert TOOL.exists(), "tools/make_dashboard.py does not exist yet"
     root = tmp_path_factory.mktemp("dash")
     _copy_inputs(root)
+    _init_and_commit(root)                     # committed like the repo, so a committed sonnet run is seen
     before = _snapshot(root)
     banned = ("anthropic", "httpx", "httpx2", "httpcore", "httpcore2", "requests", "urllib3",
               "aiohttp", "websockets", "smtplib", "ftplib", "auditor.live")
@@ -154,7 +170,7 @@ out = mod.generate({str(root)!r})
 print("OUT", out)
 print("LOADED", sorted(m for m in sys.modules if m.split(".")[0] in {banned!r} or m in {banned!r}))
 """
-    env = {"PATH": "/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1"}  # no ANTHROPIC_API_KEY passed
+    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHONDONTWRITEBYTECODE": "1"}  # no ANTHROPIC_API_KEY
     proc = subprocess.run([sys.executable, "-I", "-c", script], capture_output=True, text=True, env=env, cwd=root)
     assert proc.returncode == 0, proc.stderr
     after = _snapshot(root)
@@ -415,25 +431,44 @@ def _opus_only_live_attempts(root):
     return n
 
 
+PRE_EXTENSION_HTML_COMMIT = "48e8dca"      # the last docs/dashboard.html before any sonnet run existed
+
+
+def _pre_extension_html():
+    return subprocess.run(["git", "-C", str(REPO), "show", f"{PRE_EXTENSION_HTML_COMMIT}:docs/dashboard.html"],
+                          capture_output=True, check=True).stdout
+
+
+def _drop_sonnet_runs(root):
+    for plan in (root / "runs").glob("*/plan.json"):
+        if json.loads(plan.read_text()).get("judge_model") == "claude-sonnet-5-5":
+            shutil.rmtree(plan.parent)
+
+
 def test_page_without_sonnet_run_is_byte_for_byte_unchanged(tmp_path):
     root = tmp_path / "root"
     root.mkdir()
     _copy_inputs(root)
-    out = _load_tool().generate(root, commit=_committed_commit())
-    assert out.read_bytes() == COMMITTED_HTML.read_bytes()
+    _drop_sonnet_runs(root)
+    pre = _pre_extension_html()
+    out = _load_tool().generate(root, commit=data_block(pre.decode())["source_commit"])
+    assert out.read_bytes() == pre
 
 
 def test_uncommitted_sonnet_run_is_ignored(tmp_path):
     root = _git_root(tmp_path)
+    _drop_sonnet_runs(root)
     _commit_all(root)
     _synthetic_sonnet_run(root)                              # present in runs/ but not committed
-    out = _load_tool().generate(root, commit=_committed_commit())
-    assert out.read_bytes() == COMMITTED_HTML.read_bytes()
+    pre = _pre_extension_html()
+    out = _load_tool().generate(root, commit=data_block(pre.decode())["source_commit"])
+    assert out.read_bytes() == pre
 
 
 @pytest.fixture(scope="module")
 def with_sonnet(tmp_path_factory):
     root = _git_root(tmp_path_factory.mktemp("cmp"))
+    _drop_sonnet_runs(root)                                  # the synthetic run stands alone on the sonnet budget
     judge = _synthetic_sonnet_run(root)
     _commit_all(root)
     html_text = _load_tool().generate(root).read_text()
@@ -443,7 +478,10 @@ def with_sonnet(tmp_path_factory):
 def _metrics(rc):
     return {"agreement_answered": {"num": rc["agreement"]["passed"], "den": rc["agreement"]["answered"]},
             "baseline": {"num": rc["baseline_not_relevant"]["correct"], "den": rc["baseline_not_relevant"]["answered"]},
-            "no_verdict": rc["no_verdict"], "pass_at_k": rc["pass_at_k"], "pass_hat_k": rc["pass_hat_k"],
+            "request_failed": rc["request_failed"],
+            "malformed": sum(p["malformed"] for p in rc["postings"]),
+            "wrong_verdicts": rc["wrong_verdicts"],
+            "pass_at_k": rc["pass_at_k"], "pass_hat_k": rc["pass_hat_k"],
             "flips_total": sum(p["flips"] for p in rc["postings"]),
             "postings_with_flips": sum(1 for p in rc["postings"] if p["flips"]),
             "faults_safe": {"safe": rc["fault_totals"]["safe"], "total": sum(len(f["results"]) for f in rc["faults"])}}
@@ -490,3 +528,71 @@ def test_comparison_page_keeps_original_sections_and_numbers(with_sonnet):
     _all_numbers(data, allowed)
     allowed |= set(range(1, data["phases"]["dev"]["k"] + 1)) | {23}
     assert {int(n) for n in re.findall(r"\d+", visible_text(h))} - allowed == set()
+
+
+
+# ---------- the committed sonnet run (heldout-live-sonnet-20261221T012910Z) ----------
+
+REAL_SONNET = "heldout-live-sonnet-20261221T012910Z"
+
+
+def test_real_comparison_recounted_from_raw_ledgers(generated):
+    root, c = generated["root"], data_block(generated["html"])["comparison"]
+    assert c["runs"] == {"claude-opus-5-5": RUNS["heldout"], "claude-sonnet-5-5": REAL_SONNET}
+    opus, son = recount(root, "heldout"), recount(root, "heldout", REAL_SONNET)
+    assert c["metrics"] == {"claude-opus-5-5": _metrics(opus), "claude-sonnet-5-5": _metrics(son)}
+    # recounted values (raw replies, frozen validator); also equal to the sonnet run's own report
+    report = json.loads((root / "runs" / REAL_SONNET / "report.json").read_text())
+    assert (son["agreement"]["passed"], son["agreement"]["total"], son["agreement"]["answered"]) == (94, 100, 100)
+    assert report["hand_label"] == {"passed": 94, "total": 100}
+    assert (son["pass_at_k"]["passed"], son["pass_hat_k"]["passed"]) == (19, 18)
+    assert son["request_failed"] == 0 and sum(p["flips"] for p in son["postings"]) == 0
+    assert son["fault_totals"] == {"safe": 8, "unsafe": 0, "failed_check": 0} == report["fault_totals"]
+    for p in son["postings"]:
+        r = report["per_posting"][p["id"]]
+        assert (p["flips"], p["no_verdict"], p["pass_at_k"], p["pass_hat_k"]) == \
+               (r["flips"], r["no_verdict"], r["pass_at_k"], r["pass_hat_k"]), p["id"]
+    assert c["sonnet_budget"] == {"used": 108, "cap": 115}
+    assert data_block(generated["html"])["live_budget"] == {"used": 139, "cap": 140}
+
+
+def test_like_for_like_subset_from_raw_ledgers(generated):
+    """pass^k and agreement on the postings where BOTH models got an API answer on every call."""
+    root, h = generated["root"], generated["html"]
+    lfl = data_block(h)["comparison"]["like_for_like"]
+    opus, son = recount(root, "heldout"), recount(root, "heldout", REAL_SONNET)
+    o, s_ = {p["id"]: p for p in opus["postings"]}, {p["id"]: p for p in son["postings"]}
+    both = [pid for pid in o if o[pid]["request_failed"] == 0 and s_[pid]["request_failed"] == 0]
+    assert lfl["postings"] == both and len(both) == 18
+    assert lfl["excluded"] == [pid for pid in o if pid not in both] == ["stripe_7377101", "stripe_7718947"]
+    for model, by in (("claude-opus-5-5", o), ("claude-sonnet-5-5", s_)):
+        assert lfl[model]["pass_hat_k"] == {"passed": sum(by[p]["pass_hat_k"] for p in both), "total": len(both)}
+        assert lfl[model]["agreement"] == {"passed": sum(by[p]["correct"] for p in both),
+                                           "total": sum(by[p]["calls"] for p in both)}
+    assert lfl["claude-opus-5-5"]["pass_hat_k"]["passed"] == 17 and lfl["claude-sonnet-5-5"]["pass_hat_k"]["passed"] == 16
+    assert lfl["claude-opus-5-5"]["agreement"] == {"passed": 85, "total": 90}
+    assert lfl["claude-sonnet-5-5"]["agreement"] == {"passed": 84, "total": 90}
+    t = " ".join(visible_text(h).split())
+    assert "like-for-like" in t
+    assert ("opus\u2019s headline pass^k 17/20 includes 2 postings hurt by billing errors "
+            "(stripe_7377101, stripe_7718947), so the 20-posting comparison is not like-for-like") in t
+
+
+def test_malformed_reply_shown_as_a_format_failure_not_a_wrong_verdict(generated):
+    root, h = generated["root"], generated["html"]
+    son = recount(root, "heldout", REAL_SONNET)
+    g = next(p for p in son["postings"] if p["id"] == "gitlab_8940982002")
+    assert g["cells"] == ["match", "malformed", "match", "match", "match"] and g["wrong"] == 0
+    ledger = {(e["case_id"], e["call"]): e for e in _ledger(root, REAL_SONNET) if e["entry"] == "result"}
+    reason = ledger[("gitlab_8940982002", 2)]["failure_reason"]
+    assert reason == "malformed reply: claim 2 must have exactly ['claim', 'contradicted_by', 'quote']"
+    c = data_block(h)["comparison"]
+    row = next(p for p in c["sonnet"]["postings"] if p["id"] == "gitlab_8940982002")
+    assert row["cells"] == g["cells"]
+    assert c["metrics"]["claude-sonnet-5-5"]["malformed"] == 1
+    assert c["metrics"]["claude-sonnet-5-5"]["wrong_verdicts"] == 5      # palantir only; the malformed call is not one
+    section = h[h.index("Same cases, cheaper judge"):h.index("<h2>Limits</h2>")]
+    assert section.count('class="cell malformed"') == 1
+    t = " ".join(visible_text(section).split())
+    assert "malformed reply (format failure, not a verdict)" in t
+    assert "claim 2 must have exactly [claim, contradicted_by, quote]" in t
