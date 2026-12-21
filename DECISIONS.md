@@ -141,3 +141,7 @@ D36 CLI (decided during implementation by Claude Code, pending Om's
     fixtures/split.json to be committed and clean (D10). Replay writes
     <run>/replay_report.json. An extra command, open-request, exposes
     gate.open_request (D12).
+D37 Dashboard (decided by Claude Code, pending Om's review): the
+    dashboard is a read-only view generated from the committed ledgers
+    (tools/make_dashboard.py -> docs/dashboard.html); a test
+    (tests/test_dashboard.py) recounts every number from the raw ledgers.
