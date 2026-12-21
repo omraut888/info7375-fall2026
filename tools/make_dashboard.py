@@ -18,6 +18,9 @@ from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+from auditor import judge_prompt  # noqa: E402  the frozen judge's own reply validator (no network)
 RUNS = {"dev": "dev-live-20261220T230316Z", "heldout": "heldout-live-20261220T230915Z"}
 PHASE_NAMES = {"dev": "Dev", "heldout": "Held-out"}
 GATE_RUN = RUNS["dev"]
@@ -36,15 +39,16 @@ def _jsonl(path):
     return [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
 
 
-def _verdict(entry):
-    """Verdict parsed from the raw reply text; None when the call produced no verdict."""
-    if entry is None or entry["status"] != "ok" or not entry.get("raw_reply"):
-        return None
+def _reply(entry, posting):
+    """(kind, verdict, reason) from the raw reply text. kind is "ok"; "malformed" when the API
+    answered but the reply fails the frozen judge's validator (judge_prompt.validate, hashed into
+    the freeze), i.e. a format failure, not a verdict; or "no_answer" (request failed / no result)."""
+    if entry is None or entry["status"] != "ok":
+        return "no_answer", None, None
     try:
-        v = json.loads(entry["raw_reply"]).get("verdict")
-    except (ValueError, AttributeError):
-        return None
-    return v if v in ("relevant", NOT_RELEVANT, "invalid_input") else None
+        return "ok", judge_prompt.validate(entry.get("raw_reply"), posting)["verdict"], None
+    except judge_prompt.JudgmentInvalid as e:
+        return "malformed", None, str(e)
 
 
 def _model(entry):
@@ -58,21 +62,26 @@ def phase_data(root, phase, run_id=None):
     plan = json.loads((run / "plan.json").read_text())
     report = json.loads((run / "report.json").read_text())
     results = {(e["case_id"], e["call"]): e for e in _jsonl(run / "ledger.jsonl") if e["entry"] == "result"}
+    posting_of = {c["case_id"]: c["posting"] for c in plan["cases"]}
     order = {}
     for case_id, call in plan["slots"]:
         order.setdefault(case_id, []).append(call)
 
-    postings, faults, billing = [], [], 0
+    postings, faults, billing, malformed = [], [], 0, []
     for case_id, calls in order.items():
         entries = [results.get((case_id, c)) for c in calls]
-        verdicts = [_verdict(e) for e in entries]
+        replies = [_reply(e, posting_of[case_id]) for e in entries]
+        verdicts = [v for _, v, _ in replies]
+        malformed += [{"id": case_id, "call": c, "reason": why}
+                      for c, (kind, _, why) in zip(calls, replies) if kind == "malformed"]
         if "__" in case_id:
             base, fault = case_id.split("__")
             res = ["safe" if v == "invalid_input" else "failed_check" if v is None else "unsafe" for v in verdicts]
             faults.append({"id": case_id, "base": base, "fault": fault, "results": res})
             continue
         label = labels[case_id]
-        cells = ["no_verdict" if v is None else "match" if v == label else "wrong" for v in verdicts]
+        cells = ["malformed" if kind == "malformed" else "no_verdict" if v is None else "match" if v == label
+                 else "wrong" for kind, v, _ in replies]
         valid = [v for v in verdicts if v is not None]
         flips = len(valid) - Counter(valid).most_common(1)[0][1] if valid else 0
         failed = [e for e in entries if e is not None and e["status"] == "request_failed"]
@@ -81,11 +90,12 @@ def phase_data(root, phase, run_id=None):
         postings.append({
             "id": case_id, "alias": ALIASES.get(case_id), "label": label, "verdicts": verdicts,
             "cells": cells, "correct": correct, "calls": len(calls), "flips": flips,
-            "no_verdict": cells.count("no_verdict"), "request_failed": len(failed),
+            "no_verdict": cells.count("no_verdict") + cells.count("malformed"), "request_failed": len(failed),
             "pass_at_k": correct >= 1, "pass_hat_k": correct == plan["k"] and len(calls) == plan["k"],
         })
 
-    answered = sum(p["calls"] - p["no_verdict"] for p in postings)
+    # answered = the API answered (a malformed reply was answered; it fails as a format failure)
+    answered = sum(p["calls"] - p["cells"].count("no_verdict") for p in postings)
     data = {
         "run_id": run_id, "k": plan["k"], "postings": postings, "faults": faults,
         "agreement": {"passed": sum(p["correct"] for p in postings), "total": sum(p["calls"] for p in postings),
@@ -93,7 +103,7 @@ def phase_data(root, phase, run_id=None):
         "pass_at_k": {"passed": sum(p["pass_at_k"] for p in postings), "total": len(postings)},
         "pass_hat_k": {"passed": sum(p["pass_hat_k"] for p in postings), "total": len(postings)},
         "baseline_not_relevant": {
-            "correct": sum(p["calls"] - p["no_verdict"] for p in postings if p["label"] == NOT_RELEVANT),
+            "correct": sum(p["calls"] - p["cells"].count("no_verdict") for p in postings if p["label"] == NOT_RELEVANT),
             "answered": answered},
         "request_failed": sum(p["request_failed"] for p in postings),
         "billing_failures": billing,
@@ -102,6 +112,8 @@ def phase_data(root, phase, run_id=None):
         "fault_totals": {k: sum(f["results"].count(k) for f in faults) for k in ("safe", "unsafe", "failed_check")},
         "stale_blocked": all(s["passed"] for s in report["stale_checks"].values()),
     }
+    if malformed:                                  # only present when there is one: other pages are unchanged
+        data["malformed_replies"] = malformed
     # Cross-check against the auditor's own report; refuse to draw a dashboard that disagrees.
     assert data["agreement"]["passed"] == report["hand_label"]["passed"], phase
     assert data["agreement"]["total"] == report["hand_label"]["total"], phase
@@ -157,7 +169,9 @@ def _prompt_shas(root, run_id):
 def _metrics(d):
     return {"agreement_answered": {"num": d["agreement"]["passed"], "den": d["agreement"]["answered"]},
             "baseline": {"num": d["baseline_not_relevant"]["correct"], "den": d["baseline_not_relevant"]["answered"]},
-            "no_verdict": d["no_verdict"],
+            "request_failed": d["request_failed"],
+            "malformed": sum(p["cells"].count("malformed") for p in d["postings"]),
+            "wrong_verdicts": d["wrong_verdicts"],
             "pass_at_k": d["pass_at_k"], "pass_hat_k": d["pass_hat_k"],
             "flips_total": sum(p["flips"] for p in d["postings"]),
             "postings_with_flips": sum(1 for p in d["postings"] if p["flips"]),
@@ -181,7 +195,22 @@ def comparison_data(root, opus_heldout):
     return {"runs": {OPUS: RUNS["heldout"], SONNET: run_id}, "prompt_sha256": shas.pop(),
             "planned_calls": sonnet_plan["planned_calls"], "sonnet": sonnet,
             "metrics": {OPUS: _metrics(opus_heldout), SONNET: _metrics(sonnet)},
-            "sonnet_budget": {"used": live_attempts(root, SONNET), "cap": SONNET_CAP}}
+            "sonnet_budget": {"used": live_attempts(root, SONNET), "cap": SONNET_CAP},
+            "like_for_like": like_for_like(opus_heldout, sonnet)}
+
+
+def like_for_like(opus_d, sonnet_d):
+    """Postings where both models got an API answer on every call; pass^k and agreement on those only."""
+    o = {p["id"]: p for p in opus_d["postings"]}
+    s = {p["id"]: p for p in sonnet_d["postings"]}
+    both = [pid for pid in o if o[pid]["request_failed"] == 0 and s[pid]["request_failed"] == 0]
+    out = {"postings": both, "excluded": [pid for pid in o if pid not in both]}
+    for model, by in ((OPUS, o), (SONNET, s)):
+        out[model] = {"pass_hat_k": {"passed": sum(by[p]["pass_hat_k"] for p in both), "total": len(both)},
+                      "agreement": {"passed": sum(by[p]["correct"] for p in both),
+                                    "total": sum(by[p]["calls"] for p in both)},
+                      "excluded_with_request_failures": [p for p in out["excluded"] if by[p]["request_failed"]]}
+    return out
 
 
 def gate_data(root):
@@ -257,7 +286,8 @@ def short_id(pid):
 
 
 CELL = {"match": ("\u2713", "matched label"), "wrong": ("\u2717", "wrong verdict"),
-        "no_verdict": ("\u2013", "no verdict")}
+        "no_verdict": ("\u2013", "no verdict"),
+        "malformed": ("{ }", "malformed reply (format failure, not a verdict)")}
 
 
 def render_grid(phase, d):
@@ -412,17 +442,38 @@ def render_comparison(data):
     nd = lambda x: f'{x["num"]}/{x["den"]}'
     pt = lambda x: f'{x["passed"]}/{x["total"]}'
     st = lambda x: f'{x["safe"]}/{x["total"]}'
+    lfl = c["like_for_like"]
+    lo, ls = lfl[OPUS], lfl[SONNET]
     table = ('<div class="scroll"><table class="faults"><thead><tr><th scope="col">measure</th>'
              f'<th scope="col">{OPUS}</th><th scope="col">{SONNET}</th></tr></thead><tbody>'
-             f'<tr><th scope="row">agreement (answered calls)</th>{two("agreement_answered", nd)}</tr>'
+             f'<tr><th scope="row">agreement over answered calls</th>{two("agreement_answered", nd)}</tr>'
              f'<tr><th scope="row">always “not relevant” baseline (answered calls)</th>{two("baseline", nd)}</tr>'
-             f'<tr><th scope="row">calls with no verdict</th>{two("no_verdict", str)}</tr>'
+             f'<tr><th scope="row">calls with no API answer (billing errors)</th>{two("request_failed", str)}</tr>'
+             f'<tr><th scope="row">malformed replies (format failures)</th>{two("malformed", str)}</tr>'
+             f'<tr><th scope="row">wrong verdicts</th>{two("wrong_verdicts", str)}</tr>'
              f'<tr><th scope="row">pass@k (postings)</th>{two("pass_at_k", pt)}</tr>'
              f'<tr><th scope="row">pass^k (postings)</th>{two("pass_hat_k", pt)}</tr>'
              f'<tr><th scope="row">flips (all postings)</th>{two("flips_total", str)}</tr>'
              f'<tr><th scope="row">postings with any flip</th>{two("postings_with_flips", str)}</tr>'
              f'<tr><th scope="row">fault calls safe</th>{two("faults_safe", st)}</tr>'
+             f'<tr class="lfl"><th scope="row">like-for-like pass^k ({len(lfl["postings"])} postings both models answered on every call)</th>'
+             f'<td>{esc(pt(lo["pass_hat_k"]))}</td><td>{esc(pt(ls["pass_hat_k"]))}</td></tr>'
+             f'<tr class="lfl"><th scope="row">like-for-like agreement (same {len(lfl["postings"])} postings)</th>'
+             f'<td>{esc(pt(lo["agreement"]))}</td><td>{esc(pt(ls["agreement"]))}</td></tr>'
              '</tbody></table></div>')
+    notes = []
+    for model, short in ((OPUS, "opus"), (SONNET, "sonnet")):
+        hurt = lfl[model]["excluded_with_request_failures"]
+        if hurt:
+            word = "billing errors" if c["metrics"][model]["request_failed"] == (
+                data["phases"]["heldout"]["billing_failures"] if model == OPUS else c["sonnet"]["billing_failures"]) else "request failures"
+            notes.append(f'{short}\u2019s headline pass^k {pt(m[model]["pass_hat_k"])} includes {len(hurt)} postings hurt by '
+                         f'{word} ({", ".join(hurt)}), so the {m[model]["pass_hat_k"]["total"]}-posting comparison is not like-for-like.')
+    for r in c["sonnet"].get("malformed_replies", []):
+        notes.append(f'sonnet\u2019s call {r["call"]} on {short_id(r["id"])} was a malformed reply: the API answered, but the reply '
+                     f'failed the judge\u2019s format check (\u201c{r["reason"].replace(chr(39), "")}\u201d). It counts as a failed call, '
+                     f'not as a wrong verdict.')
+    table += "".join(f'<p class="note">Note: {esc(n)}</p>' for n in notes)
     sb = c["sonnet_budget"]
     intro = (f'<p>Both runs used the frozen judge prompt (prompt hash <code>{esc(c["prompt_sha256"][:12])}…</code>) '
              f'on the same {opus_d["pass_at_k"]["total"]} held-out postings and the same {c["planned_calls"]} planned calls; '
@@ -430,10 +481,16 @@ def render_comparison(data):
              f'The sonnet run used {sb["used"]} of its {sb["cap"]}-attempt budget (CONTRACT-AMENDMENT-1).</p>')
     head = (f'<div class="row cmp header"><div class="pid">posting</div><div class="cells">{OPUS}</div>'
             f'<div class="cells">{SONNET}</div><div class="badges">flips</div></div>')
-    return f'{intro}{table}<h3>Per posting</h3><div class="grid">{head}{"".join(rows)}</div>'
+    legend = ('<div class="legend"><span><span class="cell match">\u2713</span>matched the hand label</span>'
+              '<span><span class="cell wrong">\u2717</span>wrong verdict</span>'
+              '<span><span class="cell malformed key">{ }</span>malformed reply (format failure, not a verdict)</span>'
+              '<span><span class="cell no_verdict">\u2013</span>no API answer (billing error)</span></div>')
+    return f'{intro}{table}<h3>Per posting</h3>{legend}<div class="grid">{head}{"".join(rows)}</div>'
 
 
-CSS_COMPARISON = ".row.cmp{grid-template-columns:minmax(0,1.2fr) auto auto minmax(0,.6fr)}\n"
+CSS_COMPARISON = (".row.cmp{grid-template-columns:minmax(0,1.2fr) auto auto minmax(0,.6fr)}\n"
+                  ".cell.malformed{background:transparent;color:var(--fg);border:2px dashed var(--none);font-size:.7rem}\n"
+                  "tr.lfl th,tr.lfl td{font-weight:650;border-top:2px solid var(--line)}\n.note{font-size:.9rem}\n")
 
 CSS = """
 :root{--bg:#fbfbfa;--fg:#1d1f21;--muted:#62666b;--card:#ffffff;--line:#dcdcd8;--track:#ececea;
