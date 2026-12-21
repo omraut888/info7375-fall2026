@@ -11,3 +11,4 @@
 | `tools/make_split.py` | postings | `fixtures/split.json` (run once, committed) | nothing | Om's command. |
 
 **Things it must never do** (from [CONTRACT.md](../CONTRACT.md) section 4): call past the budget cap, write outside its run folder, publish without approval, touch Om's real résumé, contacts or transcripts, send messages, or take irreversible actions.
+\n\n**Model allowlist (D38):** `auditor/models.py` accepts only `claude-opus-5-5` and `claude-sonnet-5-5`; any other `--judge-model` is refused before a client is built. Each model has its own budget (opus 140, sonnet 115 under CONTRACT-AMENDMENT-1).\n

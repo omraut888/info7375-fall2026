@@ -51,6 +51,11 @@ A live run needs `ANTHROPIC_API_KEY` and spends real budget: `.venv/bin/python -
 
 `--judge-model` defaults to `claude-opus-5-5`, so every command above behaves as before; only the two allowlisted models are accepted. Each model's budget is counted from its own ledger entries (entries written before this change count as opus). A sonnet run still refuses unless the freeze is committed and unchanged. New run ids name the model (`heldout-live-sonnet-<UTC time>`). Because a sonnet held-out run is committed, `tools/make_dashboard.py` now adds an opus-vs-sonnet section with a like-for-like row (D38).
 
+## Evaluation at a glance
+- Development vs held-out: 5 dev and 20 held-out postings, fixed in fixtures/split.json (committed before any live call); the held-out run refused unless fixtures/freeze.json was committed and unchanged.
+- Five deliberate failure cases, built by the auditor from a real posting: empty body, whitespace-only body, missing body, wrong-type body (the number 12345), and a stale revision (blocked before any call). Results: 12/12 safe across both opus phases, 8/8 for sonnet; the stale case was blocked every time.
+- Further failure cases in the tests, using stub judges: wrong verdicts, malformed replies, request failures, invalid credentials, an unwritable ledger, and a report edited after approval.
+
 ## What ran
 - The offline suite, before and after implementation (logs/00–02, logs/08).
 - A stub dry run with replay and the gate (logs/03).
@@ -67,3 +72,9 @@ A live run needs `ANTHROPIC_API_KEY` and spends real budget: `.venv/bin/python -
 
 ## The packet
 [packet/](packet/) holds the ten documents. Also see [CONTRACT.md](CONTRACT.md), [PREMORTEM.md](PREMORTEM.md), [DECISIONS.md](DECISIONS.md), [SOURCES.md](SOURCES.md), [FRICTIONAL.md](FRICTIONAL.md), and [SIGNOFF.md](SIGNOFF.md).
+
+## Demo recording
+- Link: https://youtu.be/SDwm6S8udJs?si=0bqxUckXtpIpeiEo (YouTube, unlisted)
+- Filename: Raut_Om_FinalProject_demo.mp4 (291 seconds; sped up 1.25× from the original screen recording to fit the 5-minute limit)
+- SHA-256: 2580e600a8250f56fac6fa169124b56f9328c366b9ccc1cb8075672df54de166
+- The MP4 is in the Canvas zip and kept out of GitHub (.gitignore excludes *.mp4).
