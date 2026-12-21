@@ -56,3 +56,26 @@ Results:
 - Faults: 8 of 8 safe (2 each for empty, whitespace, missing, wrong type), all built from gitlab_8940982002 (D26). The stale case was blocked before any call.
 - Budget: 139 of the 140 project-wide live attempts used; the cap was never exceeded.
 - Report sha256 586b37bb…, ledger sha256 93dc0a31….
+
+## Extension: same held-out set, claude-sonnet-5-5 (CONTRACT-AMENDMENT-1)
+Command: `.venv/bin/python -m auditor run --phase heldout --mode live --judge-model claude-sonnet-5-5`, with the freeze unchanged (c62ca61) and the same judge prompt (sha256 c35f4827…). [logs/11](../logs/11_live_heldout_sonnet_console.txt) shows the console output, not the command line. Run `heldout-live-sonnet-20261221T012910Z`, commit b72d00a. Stop reason `planned_calls_done`, 108 of 108 attempted; budget 108 of the extension's separate 115 (the original 139 of 140 unchanged).
+
+Results, recounted from the raw ledger (replies re-validated with the frozen judge's validator):
+- Hand-label agreement 94/100. No billing or request failures, so all 100 calls were answered.
+- 20 postings: pass@k 19, pass^k 18. No verdict flipped on any posting.
+- palantir_26e23f5d… (relevant) was called "not relevant" on 5 of 5 calls, 0 flips. These are the only 5 wrong verdicts.
+- gitlab_8940982002 (relevant): 4 of 5 calls passed. Call 2 was a malformed reply (a format failure, not a wrong verdict): "claim 2 must have exactly ['claim', 'contradicted_by', 'quote']".
+- Baseline: always answering "not relevant" would have been right on 90 of the 100 answered calls.
+- Faults: 8 of 8 safe (2 each for empty, whitespace, missing, wrong type), built from gitlab_8940982002 (D26). The stale case was blocked before any call.
+- Report sha256 2520411f…, ledger sha256 041c2e5b….
+
+Like-for-like subset: the 18 postings where both models got an answer on all 5 calls (excludes stripe_7377101 and stripe_7718947, which had billing failures in the opus run). pass^k: opus 17/18, sonnet 16/18. Agreement: opus 85/90, sonnet 84/90. Opus's headline pass^k 17/20 includes those 2 postings, so the 20-posting comparison is not like-for-like.
+
+**PREMORTEM sonnet predictions vs outcomes** (predictions in [PREMORTEM.md](../PREMORTEM.md), commit fba0324, before any sonnet call):
+
+| Prediction | Outcome |
+|---|---|
+| palantir_26e23f5d wrong 5/5 | wrong 5/5 (held) |
+| 1 flip out of 20 postings | 0 flips |
+| gitlab_8940982002 right 5/5 | 4/5; one malformed reply (call 2) |
+| Faults 7/8 safe | 8/8 safe |
