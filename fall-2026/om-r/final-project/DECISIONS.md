@@ -141,3 +141,23 @@ D36 CLI (decided during implementation by Claude Code, pending Om's
     fixtures/split.json to be committed and clean (D10). Replay writes
     <run>/replay_report.json. An extra command, open-request, exposes
     gate.open_request (D12).
+D37 Dashboard (decided by Claude Code, pending Om's review): the
+    dashboard is a read-only view generated from the committed ledgers
+    (tools/make_dashboard.py -> docs/dashboard.html); a test
+    (tests/test_dashboard.py) recounts every number from the raw ledgers.
+D38 Second judge model (decided by Claude Code, pending Om's review;
+    CONTRACT-AMENDMENT-1): `run --judge-model` picks the judge model,
+    allowlisted in auditor/models.py (claude-opus-5-5, the default, and
+    claude-sonnet-5-5); any other model is refused before a client is
+    built. The model is recorded in plan.json, on every ledger entry and
+    in the report, and is sent in the live request; the served model must
+    match it. Project budgets are counted per judge model (and per mode,
+    D23): claude-opus-5-5 keeps the 140 cap, claude-sonnet-5-5 has its own
+    115 starting at 0, and neither counts toward the other. An entry or
+    plan without a judge_model field (everything before D38) is
+    claude-opus-5-5. Prompt, scoring, split, freeze checks and request
+    settings are unchanged. New run ids add the model name for a
+    non-default model (heldout-live-sonnet-<UTC time>). --plan-only prints
+    the plan and per-model budget and stops before any call or file. The
+    dashboard adds an opus-vs-sonnet section only once a sonnet held-out
+    run is committed; its live-budget headline counts opus attempts only.

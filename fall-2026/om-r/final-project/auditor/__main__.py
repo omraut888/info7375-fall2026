@@ -2,7 +2,9 @@
 
 `run` needs --phase dev|heldout and --mode live|stub. Stub mode uses the
 offline stub judge and never touches the network; live mode is the only path
-to auditor/live.py.
+to auditor/live.py. --judge-model picks an allowlisted judge model (default
+claude-opus-5-5, D38); --plan-only prints the plan and budget and stops before
+any call or file.
 """
 import argparse
 import hashlib
@@ -13,7 +15,7 @@ from functools import partial
 from pathlib import Path
 
 from . import cases as cases_mod
-from . import gate, heldout, judge_prompt, permissions, replay, runner
+from . import gate, heldout, judge_prompt, models, permissions, replay, runner
 from .errors import AuditorError
 
 REPO = Path(__file__).resolve().parents[1]
@@ -30,8 +32,9 @@ def _fixture_json(name):
     return json.loads(path.read_text())
 
 
-def _new_run_id(runs_dir, phase, mode):
-    base = f"{phase}-{mode}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+def _new_run_id(runs_dir, phase, mode, judge_model=models.DEFAULT_JUDGE_MODEL):
+    tag = models.RUN_ID_TAGS[judge_model]                 # None for the default model: ids unchanged (D36, D38)
+    base = "-".join(x for x in (phase, mode, tag, datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')) if x)
     run_id, n = base, 2
     while (runs_dir / run_id).exists():
         run_id, n = f"{base}-{n}", n + 1
@@ -43,15 +46,21 @@ def cmd_run(args):
     split = heldout.load_split(heldout.SPLIT_PATH)
     postings = _fixture_json("postings.json")
     cases = cases_mod.build_cases(postings, split[args.phase], args.phase)
+    model = models.check_allowed(args.judge_model)
     if args.mode == "live":
         heldout.require_committed(heldout.SPLIT_PATH)        # D10: split committed before any live call
+    if args.plan_only:
+        judge = None
+        if args.phase == "heldout":                          # D11, D19: report a freeze problem now, offline
+            runner._check_heldout(judge_prompt.SYSTEM_PROMPT, None, None, None)
+    elif args.mode == "live":
         from . import live
-        judge = partial(live.live_judge, mode="live")
+        judge = partial(live.live_judge, mode="live", model=model)
     else:
         from .stub_judge import make_stub_judge
         judge = make_stub_judge(cases)
 
-    run_id = args.run_id or _new_run_id(runs_dir, args.phase, args.mode)
+    run_id = args.run_id or _new_run_id(runs_dir, args.phase, args.mode, model)
     run_dir = runs_dir / run_id
     k = K
     planned = len(runner.plan_slots(cases, k, args.phase))
@@ -60,20 +69,27 @@ def cmd_run(args):
     if (run_dir / runner.LEDGER_NAME).is_file():
         done_here = sum(e.get("entry") == runner.ENTRY_ATTEMPT
                         for e in runner.read_ledger_file(run_dir / runner.LEDGER_NAME))
-    project = runner.project_attempts(runs_dir, args.mode)
+    project = runner.project_attempts(runs_dir, args.mode, model)
+    project_cap = runner.project_cap(model)
     normal = sum(c["kind"] == "normal" for c in cases)
     print(f"{'STUB' if args.mode == 'stub' else 'LIVE'} run {run_id}  phase={args.phase}  mode={args.mode}")
     print(f"judge prompt: {judge_prompt.PROMPT_VERSION}  sha256 {judge_prompt.PROMPT_SHA256}")
     print(f"planned calls: {planned} ({normal} postings x {k} + "
           f"{planned - normal * k} fault calls; stale case blocked before any call)")
-    print(f"budget remaining: run {max(cap - done_here, 0)} of {cap}; project {max(runner.PROJECT_BUDGET - project, 0)} "
-          f"of {runner.PROJECT_BUDGET} ({args.mode} attempts so far: {project})")
+    print(f"budget remaining: run {max(cap - done_here, 0)} of {cap}; project {max(project_cap - project, 0)} "
+          f"of {project_cap} ({args.mode} attempts so far: {project})")
+    if model != models.DEFAULT_JUDGE_MODEL or args.plan_only:
+        print(f"judge model: {model}; budget: {project} of {project_cap} used "
+              f"({args.mode} attempts with this model, D38)")
     if args.mode == "stub":
         print("stub mode: offline stub judge, zero live calls; live budget untouched (D23)")
+    if args.plan_only:
+        print("plan only: no call made, no file written")
+        return 0
     sys.stdout.flush()
 
     report = runner.run_audit(cases, judge, run_dir, run_id=run_id, prompt_text=judge_prompt.SYSTEM_PROMPT,
-                              k=k, mode=args.mode, phase=args.phase)
+                              k=k, mode=args.mode, phase=args.phase, judge_model=model)
     hl = report["hand_label"]
     print(f"label: {report['label']}")
     print(f"stop reason: {report['stop_reason']}; calls attempted {report['calls_attempted']}, "
@@ -142,7 +158,13 @@ def build_parser():
     r = add("run", "run the audit (prints planned calls and budget remaining first)")
     r.add_argument("--phase", required=True, choices=["dev", "heldout"])
     r.add_argument("--mode", required=True, choices=["live", "stub"])
-    r.add_argument("--run-id", help="resume this run id (default: a new <phase>-<mode>-<UTC time> id)")
+    r.add_argument("--run-id", help="resume this run id (default: a new <phase>-<mode>-<UTC time> id; "
+                                    "a non-default model adds its name, e.g. heldout-live-sonnet-<UTC time>)")
+    r.add_argument("--judge-model", default=models.DEFAULT_JUDGE_MODEL, choices=models.ALLOWED_JUDGE_MODELS,
+                   help="judge model to call (default: claude-opus-5-5); each model has its own project "
+                        "budget: claude-opus-5-5 140, claude-sonnet-5-5 115 (D38)")
+    r.add_argument("--plan-only", action="store_true",
+                   help="print the planned calls and budget, then stop: no call, no run folder")
     r.set_defaults(func=cmd_run)
 
     rp = add("replay", "rebuild a run's report from its ledger with zero live calls")

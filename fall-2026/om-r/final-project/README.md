@@ -34,6 +34,23 @@ python3.13 -m venv .venv
 ```
 A live run needs `ANTHROPIC_API_KEY` and spends real budget: `.venv/bin/python -m auditor run --phase dev --mode live`.
 
+## Dashboard
+```bash
+.venv/bin/python tools/make_dashboard.py      # writes docs/dashboard.html; offline, no API key
+```
+[docs/dashboard.html](docs/dashboard.html) is one self-contained page that opens offline in any browser. It shows the headline numbers, a grid with one cell per judge call (matched, wrong, or no verdict), pass@k against pass^k with the always-“not relevant” baseline, the fault results, the controlled-failure timeline from the dev run’s gate record, and the limits. It is generated from the committed ledgers and reports with zero API calls and adds no new findings; `tests/test_dashboard.py` recounts every number it shows from the raw ledger entries (D37).
+
+## Model comparison extension
+[CONTRACT-AMENDMENT-1.md](CONTRACT-AMENDMENT-1.md) adds one comparison: the same frozen held-out audit (same prompt, scoring, split and settings) with a second judge model, `claude-sonnet-5-5`, under its own 115-attempt budget. The original runs, their 139 attempts and every number above are unchanged.
+
+```bash
+.venv/bin/python -m auditor run --phase heldout --mode live --judge-model claude-sonnet-5-5 --plan-only   # prints the plan and budget; no call, no file
+.venv/bin/python -m auditor run --phase heldout --mode live --judge-model claude-sonnet-5-5               # live: needs ANTHROPIC_API_KEY, spends the 115-attempt budget
+```
+**Ran once:** run `heldout-live-sonnet-20261221T012910Z` (logs/11, commit b72d00a): 108/108 calls, 0 billing failures, 94/100 hand-label agreement, pass@k 19/20, pass^k 18/20, 0 flips, faults 8/8 safe. palantir_26e23f5d was wrong 5/5, as with opus; gitlab_8940982002 had one malformed reply (a format failure, not a wrong verdict). On the 18 postings both models answered on every call, pass^k is opus 17/18 and sonnet 16/18; the 20-posting headline is not like-for-like because 2 opus postings were hit by billing errors. Budget 108 of 115. See [packet/07-evidence.md](packet/07-evidence.md) and the dashboard.
+
+`--judge-model` defaults to `claude-opus-5-5`, so every command above behaves as before; only the two allowlisted models are accepted. Each model's budget is counted from its own ledger entries (entries written before this change count as opus). A sonnet run still refuses unless the freeze is committed and unchanged. New run ids name the model (`heldout-live-sonnet-<UTC time>`). Because a sonnet held-out run is committed, `tools/make_dashboard.py` now adds an opus-vs-sonnet section with a like-for-like row (D38).
+
 ## What ran
 - The offline suite, before and after implementation (logs/00–02, logs/08).
 - A stub dry run with replay and the gate (logs/03).
@@ -41,6 +58,7 @@ A live run needs `ANTHROPIC_API_KEY` and spends real budget: `.venv/bin/python -
 - The controlled failure on the dev report (logs/07).
 - The held-out run: 108/108 calls across one run resumed twice after the API rejected calls with "credit balance is too low"; 89/100 hand-label agreement (6 slots lost to billing errors), pass^k 17/20 postings, faults 8/8 safe (logs/06, 06b, 06c). See [packet/07-evidence.md](packet/07-evidence.md).
 
+- The model comparison extension: the same frozen held-out set with claude-sonnet-5-5, 108/108 calls, 94/100 agreement, pass^k 18/20, faults 8/8 safe (logs/11; CONTRACT-AMENDMENT-1).
 - A stranger run on another person's Mac from the GitHub README: 110 passed, stub run and replay worked (see [STRANGER-RUN.md](STRANGER-RUN.md)).
 
 ## What did not run
