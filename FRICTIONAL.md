@@ -97,3 +97,8 @@ Evidence — logs/06, commit 5f8320b.
 I'm leaving D23–D36 pending my review. I don't have a completed decision-by-decision check to point to yet.
 
 Evidence — DECISIONS.md, D23–D36.
+
+## Adding Sonnet after the audit
+I wanted to see if a cheaper judge could do the same job, so I wrote an amendment, gave the comparison its own budget, and put my predictions in the premortem before I ran it. The billing failures made me realize that running the same postings doesn't mean both models have results for the same calls. For a like-for-like verdict comparison, I'd use the slots where both returned a verdict (and, for pass^k, the postings where both answered every call) and report the billing failures separately. Those failures still matter when I'm looking at how the whole run went.
+
+Evidence — CONTRACT-AMENDMENT-1.md, PREMORTEM.md sonnet section (fba0324), logs/11 and runs/heldout-live-sonnet-20261221T012910Z (b72d00a).

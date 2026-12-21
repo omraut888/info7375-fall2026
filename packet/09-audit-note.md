@@ -12,6 +12,8 @@ H07 surprised me the most. The judge had called it relevant in both JS3 and JS4,
 
 Controlled failure: I expected the gate to refuse publication after I changed the approved `report.json`, name the changed file, and copy nothing into `published/`. All three happened ([logs/07_controlled_failure_console.txt](../logs/07_controlled_failure_console.txt)). The gate caught it by comparing the current file hashes with the ones I approved.
 
+Sonnet extension (predictions in PREMORTEM.md, written before any sonnet call): only 1 of my 4 Sonnet predictions held. That surprised me because I'd used the Opus run as my guide and expected more of its behavior to carry over on the same postings.
+
 ## Reviewer findings (each judged genuine or false positive)
 Reviewer: Claude (claude.ai chat), December 20, 2026. Reviewed the docs, logs, reports, and commits. The review didn't cover the code.
 
