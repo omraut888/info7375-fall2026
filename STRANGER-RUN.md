@@ -4,3 +4,4 @@ Someone who didn't help build the project cloned it from GitHub around 23:41 UTC
 
 Her terminal output, with her username removed: [logs/10_stranger_run_output.txt](logs/10_stranger_run_output.txt).
 \n\nShe ran the version at final-project commit 654c25b (110 tests). She did not test anything added after that, including the dashboard and the sonnet comparison.\n
+I re-checked the final version myself from a fresh GitHub clone; the output is in [logs/12_final_fresh_clone_github.txt](logs/12_final_fresh_clone_github.txt).
