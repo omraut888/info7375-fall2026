@@ -153,6 +153,11 @@ def build_data(root):
         "fault_bases": sorted({f["base"] for f in faults}),
         "live_budget": {"used": live_attempts(root), "cap": LIVE_CAP},
         "gate": gate_data(root),
+        # Section 3: agreement and baseline share one denominator, the answered calls.
+        "gap_chart": {p: {"agreement": {"num": d["agreement"]["passed"], "den": d["agreement"]["answered"]},
+                          "baseline": {"num": d["baseline_not_relevant"]["correct"],
+                                       "den": d["baseline_not_relevant"]["answered"]}}
+                      for p, d in phases.items()},
     }
 
 
@@ -217,11 +222,13 @@ def render_grid(phase, d):
 
 
 def render_gap_chart(data):
-    """Bars: share of postings passing pass@k and pass^k, plus call-level agreement, per phase."""
-    width, bar_h, gap, left, top = 640, 26, 10, 150, 30
+    """Bars per phase: agreement over answered calls (same denominator as the baseline), pass@k, pass^k."""
+    width, bar_h, gap, left, top = 680, 26, 10, 190, 30
     groups, y = [], top
     for phase, d in data["phases"].items():
-        bars = [("agreement (calls)", d["agreement"]["passed"], d["agreement"]["total"], "agree"),
+        gc = data["gap_chart"][phase]
+        assert gc["agreement"]["den"] == gc["baseline"]["den"], phase
+        bars = [("agreement (answered calls)", gc["agreement"]["num"], gc["agreement"]["den"], "agree"),
                 ("pass@k (postings)", d["pass_at_k"]["passed"], d["pass_at_k"]["total"], "patk"),
                 ("pass^k (postings)", d["pass_hat_k"]["passed"], d["pass_hat_k"]["total"], "phatk")]
         span = width - left - 90
@@ -229,18 +236,26 @@ def render_gap_chart(data):
         y0 = y
         for name, num, den, cls in bars:
             w = span * num / den
+            mark = (f' data-mark="agreement" data-phase="{phase}" data-num="{num}" data-den="{den}"'
+                    if cls == "agree" else "")
             g.append(f'<text x="0" y="{y + bar_h * 0.68:.1f}" class="svg-l">{esc(name)}</text>'
                      f'<rect x="{left}" y="{y}" width="{span}" height="{bar_h}" class="track"/>'
-                     f'<rect x="{left}" y="{y}" width="{w:.1f}" height="{bar_h}" class="bar {cls}"/>'
+                     f'<rect x="{left}" y="{y}" width="{w:.1f}" height="{bar_h}" class="bar {cls}"{mark}/>'
                      f'<text x="{left + span + 8}" y="{y + bar_h * 0.68:.1f}" class="svg-v">{num}/{den}</text>')
             y += bar_h + gap
-        b = d["baseline_not_relevant"]
-        bx = left + span * b["correct"] / b["answered"]
-        g.append(f'<line x1="{bx:.1f}" x2="{bx:.1f}" y1="{y0 - 4}" y2="{y0 + bar_h + 4}" class="baseline"/>'
+            if cls == "agree" and d["no_verdict"]:
+                g.append(f'<text x="{left}" y="{y + 2}" class="svg-b">{d["no_verdict"]} calls returned no verdict '
+                         f'(billing errors); counting them as failures gives '
+                         f'{d["agreement"]["passed"]}/{d["agreement"]["total"]}.</text>')
+                y += 16
+        b = gc["baseline"]
+        bx = left + span * b["num"] / b["den"]
+        g.append(f'<line x1="{bx:.1f}" x2="{bx:.1f}" y1="{y0 - 4}" y2="{y0 + bar_h + 4}" class="baseline" '
+                 f'data-mark="baseline" data-phase="{phase}" data-num="{b["num"]}" data-den="{b["den"]}"/>'
                  f'<line x1="{left}" x2="{left + 22}" y1="{y + 4}" y2="{y + 4}" class="baseline"/>'
                  f'<text x="{left + 30}" y="{y + 8}" class="svg-b">'
                  f'baseline on the agreement bar: always \u201cnot relevant\u201d matches '
-                 f'{b["correct"]}/{b["answered"]} answered calls</text>')
+                 f'{b["num"]}/{b["den"]} answered calls</text>')
         y += 44
         groups.append("".join(g))
     height = y
