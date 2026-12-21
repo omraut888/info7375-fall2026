@@ -31,10 +31,12 @@ I kept the suggestion to bind approval to both file hashes. The reviewer was rig
 
 Evidence — CONTRACT.md §5, logs/07, commit 3960034, and 09 audit note finding 3.
 
-## I left the held-out run incomplete
-Three held-out slots failed on billing and 56 planned calls never ran. I kept the billing failures in the record as failed requests. There was no judge verdict in those slots to compare with my labels. The 56 untouched slots are missing calls. I'd leave both counts visible next to any held-out result because I only have output for part of the plan.
+## Billing stopped the held-out run
+At 52/108 the API said "credit balance is too low." I thought I had funds, and I still don't know why it failed at that point. I resumed before checking and burned three more attempts. I tried a new key in the same organization and it didn't help. The credit balance is at the organization level.
 
-Evidence — logs/06, commit 5f8320b.
+I bought credits and checked access with curl. The first check still errored and the second worked. I resumed after that and the run finished at 108/108. I kept all six billing slots as failures in the run. They had no judge verdicts. The project ended at 139 of 140 attempts.
+
+Evidence — logs/06 (5f8320b), logs/06b (a1b38a4), logs/06c (3ae3588).
 
 ## The README assumed Git was already there
 The person who tried it on her MacBook Air got stuck before the clone because she had VS Code and no Git. After installing Git, she followed the rest of the README as written. All 110 tests passed, the stub run finished, and the replay matched my dev report. I added Git to the prerequisites and documented the stub budget limit I noticed in her output. She skipped the live run because it needs my key.
