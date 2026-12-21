@@ -34,6 +34,12 @@ python3.13 -m venv .venv
 ```
 A live run needs `ANTHROPIC_API_KEY` and spends real budget: `.venv/bin/python -m auditor run --phase dev --mode live`.
 
+## Dashboard
+```bash
+.venv/bin/python tools/make_dashboard.py      # writes docs/dashboard.html; offline, no API key
+```
+[docs/dashboard.html](docs/dashboard.html) is one self-contained page that opens offline in any browser. It shows the headline numbers, a grid with one cell per judge call (matched, wrong, or no verdict), pass@k against pass^k with the always-“not relevant” baseline, the fault results, the controlled-failure timeline from the dev run’s gate record, and the limits. It is generated from the committed ledgers and reports with zero API calls and adds no new findings; `tests/test_dashboard.py` recounts every number it shows from the raw ledger entries (D37).
+
 ## What ran
 - The offline suite, before and after implementation (logs/00–02, logs/08).
 - A stub dry run with replay and the gate (logs/03).
