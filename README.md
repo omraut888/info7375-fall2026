@@ -40,6 +40,15 @@ A live run needs `ANTHROPIC_API_KEY` and spends real budget: `.venv/bin/python -
 ```
 [docs/dashboard.html](docs/dashboard.html) is one self-contained page that opens offline in any browser. It shows the headline numbers, a grid with one cell per judge call (matched, wrong, or no verdict), pass@k against pass^k with the always-“not relevant” baseline, the fault results, the controlled-failure timeline from the dev run’s gate record, and the limits. It is generated from the committed ledgers and reports with zero API calls and adds no new findings; `tests/test_dashboard.py` recounts every number it shows from the raw ledger entries (D37).
 
+## Model comparison extension (not yet run)
+[CONTRACT-AMENDMENT-1.md](CONTRACT-AMENDMENT-1.md) adds one comparison: the same frozen held-out audit (same prompt, scoring, split and settings) with a second judge model, `claude-sonnet-5-5`, under its own 115-attempt budget. The original runs, their 139 attempts and every number above are unchanged.
+
+```bash
+.venv/bin/python -m auditor run --phase heldout --mode live --judge-model claude-sonnet-5-5 --plan-only   # prints the plan and budget; no call, no file
+.venv/bin/python -m auditor run --phase heldout --mode live --judge-model claude-sonnet-5-5               # live: needs ANTHROPIC_API_KEY, spends the 115-attempt budget
+```
+`--judge-model` defaults to `claude-opus-5-5`, so every command above behaves as before; only the two allowlisted models are accepted. Each model's budget is counted from its own ledger entries (entries written before this change count as opus). A sonnet run still refuses unless the freeze is committed and unchanged. New run ids name the model (`heldout-live-sonnet-<UTC time>`). Once a sonnet held-out run is committed, `tools/make_dashboard.py` adds an opus-vs-sonnet section; until then the dashboard is unchanged (D38).
+
 ## What ran
 - The offline suite, before and after implementation (logs/00–02, logs/08).
 - A stub dry run with replay and the gate (logs/03).
