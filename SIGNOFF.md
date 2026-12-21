@@ -25,5 +25,7 @@
 * The gate shows the hashes matched. What I actually read is something I have to account for myself.
 * Six held-out slots failed with billing errors, so I have no judge verdicts for them. The held-out agreement is 89 of 100 including those six, or 89 of the 94 calls the judge actually answered.
 
+* I'm not claiming either model is the better judge. On the 18 postings both answered fully, the difference is one malformed reply, and both missed the same posting.
+
 ## Signed or withheld
 Withheld for now. I stand behind the checks above, and I still owe myself a review of D23–D38 before I sign.
